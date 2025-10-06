@@ -15,3 +15,12 @@ export const signupValidation = [
     .isLength({ min: 6 }).withMessage("Password must be at least 6 characters"),
 
 ]
+
+export const signinValidation = [
+    body('email')
+    .normalizeEmail()
+    .isEmail().withMessage("Please enter a valid email"),
+
+    body('password')
+    .notEmpty().withMessage("password must be required"),
+]

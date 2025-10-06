@@ -54,3 +54,41 @@ export const signup = async (req, res, next) => {
         res.status(500).json({ message: "Something went wrong", error: error.message });
     }
 };
+
+export const signIn = async (req, res, next) => {
+    try {
+        const { email, password } = req.body;
+      
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                fieldErrors: { email: ["Email not registered"] },
+            });
+        }
+
+        const isMatch = bcrypt.compareSync(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                fieldErrors: { password: ["Invalid password"] },
+            });
+        }
+       
+        const safeUser = await User.findById(user._id).select("-password");
+
+       
+        res.status(200).json({
+            message: "Login successful",
+            user: safeUser,
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            success: false,
+            message: "Something went wrong",
+            error: error.message,
+        });
+    }
+};

@@ -1,7 +1,8 @@
 import axios from "axios";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+
 
 
 const SignUp = () => {
@@ -129,7 +130,7 @@ const SignUp = () => {
             id="password"
             type={showPassword ? "text" : "password"}
             placeholder="Enter password"
-            className={`border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition`}
+            className={`border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition w-full`}
             name="password"
             value={formData.password}
             onChange={handleChange}
@@ -137,10 +138,10 @@ const SignUp = () => {
             autoComplete="new-password"
           />
           <div
-            className="absolute right-3 top-1/2 cursor-pointer text-gray-500"
+            className="absolute right-3 top-1/2 cursor-pointer text-gray-500 hover:text-gray-700"
             onClick={() => setShowPassword(!showPassword)}
           >
-            {showPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
+            {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
           </div>
           {renderFieldErrors("password")}
         </div>
@@ -184,7 +185,7 @@ const SignUp = () => {
 
       <p className="text-center text-gray-600 mt-4">
         Already have an account?{" "}
-        <Link to="/sign-in">
+        <Link to="/signin">
           <span className="text-indigo-600 hover:text-indigo-700 font-medium transition block">
             Sign In
           </span>
