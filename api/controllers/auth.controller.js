@@ -1,13 +1,27 @@
 import User from "../models/user.model.js";
+import bcrypt from "bcryptjs";
 
 export const signup = async (req, res) => {
-    const { username, email, password } = req.body;
-    const newUser = new User({ username, email, password });
-    await newUser.save();
-    const user = await User.findById(newUser._id).select("-password");
+    try {
+        const { username, email, password } = req.body;
+        console.log(username, email, password);
 
-    res.status(201).json({
-        message: "User created successfully",
-        user,
-    });
-}
+        const salt = bcrypt.genSaltSync(10); // <- synchronous
+        console.log(`salt: ${salt}`);
+
+        const hashedPassword = bcrypt.hashSync(password, salt);
+
+        const newUser = new User({ username, email, password: hashedPassword });
+        await newUser.save();
+
+        const user = await User.findById(newUser._id).select("-password");
+
+        res.status(201).json({
+            message: "User created successfully",
+            user,
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Something went wrong", error: error.message });
+    }
+};
