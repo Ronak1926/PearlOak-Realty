@@ -20,7 +20,15 @@ export const signup = async (req, res, next) => {
             });
         } catch (error) {
             // Handle duplicate key error from Mongo/Mongoose
-            // error.code === 11000 and error.keyPattern / error.keyValue indicate the fields
+            // error.code === 11000 for duplicate value and error.keyPattern / error.keyValue indicate the fields
+            /* 
+            {
+                "code": 11000,
+                "keyPattern": { "email": 1 },
+                "keyValue": { "email": "existing@example.com" },
+                "message": "E11000 duplicate key error collection: mydb.users index: email_1 dup key: { email: \"existing@example.com\" }"
+            } 
+            */
             if (error && (error.code === 11000 || error.code === '11000')) {
                 const fieldErrors = {};
                 const keys = Object.keys(error.keyPattern || error.keyValue || {});

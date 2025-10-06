@@ -1,13 +1,16 @@
 import axios from "axios";
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+
 
 const SignUp = () => {
+  const navigate = useNavigate()
   const [formData, setFormData] = useState({ username: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
 
   const renderFieldErrors = (name) => {
     const val = fieldErrors?.[name];
@@ -36,14 +39,14 @@ const SignUp = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
     setSuccess("");
     setFieldErrors({});
 
     try {
       const res = await axios.post("/api/auth/signup", formData);
       setSuccess(res.data.message);
-      console.log(res.data);
+      setFormData({ username: "", email: "", password: "" });
+      navigate("/");
     } catch (err) {
       const data = err.response?.data;
       console.log('Signup error payload:', data);
@@ -85,7 +88,7 @@ const SignUp = () => {
       </h1>
 
       {/* No top-level error banner per UX preference */}
-      {success && <p className="text-green-600 text-center mb-4">{success}</p>}
+      {/* {success && <p className="text-green-600 text-center mb-4">{success}</p>} */}
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-1">
@@ -120,11 +123,11 @@ const SignUp = () => {
           {renderFieldErrors("email")}
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 relative">
           <label htmlFor="password" className="text-xs text-gray-600">Password</label>
           <input
             id="password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Enter password"
             className={`border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition`}
             name="password"
@@ -133,6 +136,12 @@ const SignUp = () => {
             required
             autoComplete="new-password"
           />
+          <div
+            className="absolute right-3 top-1/2 cursor-pointer text-gray-500"
+            onClick={() => setShowPassword(!showPassword)}
+          >
+            {showPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
+          </div>
           {renderFieldErrors("password")}
         </div>
 
