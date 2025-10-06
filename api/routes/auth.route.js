@@ -42,3 +42,19 @@ router.post("/signin", signinValidation, (req, res, next) => {
 })
 
 export default router;
+
+/* 
+{
+  value: 'some invalid input',  // the value sent by user
+  msg: 'Error message',          // validation message
+  param: 'username',             // the name of the field that failed validation
+  location: 'body'               // where the field was found (body, query, params, etc.)
+}
+
+err.param: username
+err.path: username
+err.msg: Username is required
+
+like this 
+in validation error
+*/

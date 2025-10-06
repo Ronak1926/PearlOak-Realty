@@ -1,5 +1,6 @@
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 export const signup = async (req, res, next) => {
     try {
@@ -14,6 +15,17 @@ export const signup = async (req, res, next) => {
         try {
             await newUser.save();
             const user = await User.findById(newUser._id).select("-password");
+
+            // Sign JWT and set cookie
+            const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+            const isProd = process.env.NODE_ENV === "production";
+            res.cookie("token", token, {
+                httpOnly: true,
+                secure: isProd,
+                sameSite: isProd ? "none" : "lax",
+                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+            });
+
             res.status(201).json({
                 message: "User created successfully",
                 user,
@@ -76,6 +88,16 @@ export const signIn = async (req, res, next) => {
         }
        
         const safeUser = await User.findById(user._id).select("-password");
+
+        // Sign JWT and set cookie
+        const token = jwt.sign({ id: safeUser._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+        const isProd = process.env.NODE_ENV === "production";
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: isProd,
+            sameSite: isProd ? "none" : "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        });
 
        
         res.status(200).json({
