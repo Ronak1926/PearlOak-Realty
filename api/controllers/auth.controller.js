@@ -19,7 +19,27 @@ export const signup = async (req, res, next) => {
                 user,
             });
         } catch (error) {
-            next(error);
+            // Handle duplicate key error from Mongo/Mongoose
+            // error.code === 11000 and error.keyPattern / error.keyValue indicate the fields
+            if (error && (error.code === 11000 || error.code === '11000')) {
+                const fieldErrors = {};
+                const keys = Object.keys(error.keyPattern || error.keyValue || {});
+                for (const key of keys) {
+                    if (!fieldErrors[key]) fieldErrors[key] = [];
+                    if (key === 'username') fieldErrors.username.push('Username is already taken');
+                    else if (key === 'email') fieldErrors.email.push('Email is already registered');
+                    else fieldErrors[key].push(`${key} is already in use`);
+                }
+                return res.status(409).json({
+                    success: false,
+                    fieldErrors,
+                });
+            }
+            // Fallback for other errors
+            return res.status(500).json({
+                success: false,
+                message: 'Failed to create user',
+            });
         }
     } catch (error) {
         console.error(error);
