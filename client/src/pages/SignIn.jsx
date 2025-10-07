@@ -5,12 +5,13 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 import { useDispatch, useSelector } from "react-redux";
 import { signInStart, signInFailure, signInSuccess, clearFieldError, clearError } from "../redux/user/userSlice";
+import OAuth from "../components/OAuth";
 
 const SignIn = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [formData, setFormData] = useState({ email: "", password: "" });
-  const { loading, error } = useSelector((state) => state.user);
+  const { loading, error } = useSelector((state) => state.user);  
   const [showPassword, setShowPassword] = useState(false);
 
   const renderFieldErrors = (name) => {
@@ -158,6 +159,7 @@ const SignIn = () => {
             "Sign In"
           )}
         </button>
+        <OAuth/>
       </form>
 
       <p className="text-center text-gray-600 mt-4">
