@@ -35,8 +35,8 @@ const Header = () => {
                     <Link to='/about'>
                         <li className="hover:text-slate-900 cursor-pointer">About</li>
                     </Link>
-                    <Link to='/sign-in'>
-                        <li className="hover:text-slate-900 cursor-pointer">Sign In</li>
+                    <Link to='/signin'>
+                        <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Sign In</li>
                     </Link>
                 </ul>
 

@@ -3,15 +3,18 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
+import { useDispatch, useSelector } from "react-redux";
+import { signInStart, signInFailure, signInSuccess, clearFieldError, clearError } from "../redux/user/userSlice";
+
 const SignIn = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [formData, setFormData] = useState({ email: "", password: "" });
-  const [loading, setLoading] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState({});
+  const { loading, error } = useSelector((state) => state.user);
   const [showPassword, setShowPassword] = useState(false);
 
-  const   renderFieldErrors = (name) => {
-    const val = fieldErrors?.[name];
+  const renderFieldErrors = (name) => {
+    const val = error?.[name];
     if (!val) return null;
     const messages = Array.isArray(val) ? val : [val];
     return (
@@ -30,26 +33,26 @@ const SignIn = () => {
       ...formData,
       [e.target.name]: e.target.value,
     });
-    // clear field-specific error as user edits
-    if (fieldErrors[e.target.name]) {
-      setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }));
+    // clear field-specific error as user edits (redux)
+    if (error && error[e.target.name]) {
+      dispatch(clearFieldError(e.target.name));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setFieldErrors({});
+    dispatch(signInStart());
 
     try {
       const res = await axios.post("/api/auth/signin", formData);
-      console.log("Login success:", res.data);
+      const user = res?.data?.user;
+      dispatch(signInSuccess(user));
       navigate("/"); // redirect to homepage or dashboard
     } catch (err) {
       const data = err.response?.data;
       console.log("Signin error payload:", data);
       if (data?.fieldErrors) {
-        setFieldErrors(data.fieldErrors);
+        dispatch(signInFailure(data.fieldErrors))
       } else if (Array.isArray(data?.errors)) {
         // Fallback for older API shape: errors: string[]
         const mapped = {};
@@ -63,10 +66,12 @@ const SignIn = () => {
             mapped.password.push(msg);
           }
         }
-        setFieldErrors(mapped);
+        dispatch(signInFailure(mapped))
+      } else if (data?.message) {
+        dispatch(signInFailure({ general: [data.message] }))
+      } else {
+        dispatch(signInFailure({ general: ["Something went wrong"] }))
       }
-    } finally {
-      setLoading(false);
     }
   };
 

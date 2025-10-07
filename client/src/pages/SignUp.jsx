@@ -2,19 +2,20 @@ import axios from "axios";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { signInStart, signInSuccess, signInFailure, clearFieldError } from "../redux/user/userSlice";
 
 
 
 const SignUp = () => {
   const navigate = useNavigate()
+  const dispatch = useDispatch();
   const [formData, setFormData] = useState({ username: "", email: "", password: "" });
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState("");
-  const [fieldErrors, setFieldErrors] = useState({});
+  const { loading, error } = useSelector((state) => state.user);
   const [showPassword, setShowPassword] = useState(false);
 
   const renderFieldErrors = (name) => {
-    const val = fieldErrors?.[name];
+    const val = error?.[name];
     if (!val) return null;
     const messages = Array.isArray(val) ? val : [val];
     return (
@@ -31,31 +32,26 @@ const SignUp = () => {
       ...formData,
       [e.target.name]: e.target.value,
     });
-    // clear field-specific error as user edits
-    if (fieldErrors[e.target.name]) {
-      setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }));
+    if (error && error[e.target.name]) {
+      dispatch(clearFieldError(e.target.name));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setSuccess("");
-    setFieldErrors({});
+    dispatch(signInStart());
 
     try {
       const res = await axios.post("/api/auth/signup", formData);
-      setSuccess(res.data.message);
-      setFormData({ username: "", email: "", password: "" });
+      const user = res?.data?.user;
+      dispatch(signInSuccess(user));
       navigate("/");
     } catch (err) {
       const data = err.response?.data;
       console.log('Signup error payload:', data);
       if (data?.fieldErrors) {
-        setFieldErrors(data.fieldErrors);
-        // Do not show top-level banner; only field-level messages
+        dispatch(signInFailure(data.fieldErrors));
       } else if (Array.isArray(data?.errors)) {
-        // Fallback support for older API shape: errors: string[]
         const mapped = {};
         for (const msg of data.errors) {
           const lower = String(msg).toLowerCase();
@@ -70,15 +66,12 @@ const SignUp = () => {
             mapped.password.push(msg);
           }
         }
-        setFieldErrors(mapped);
+        dispatch(signInFailure(mapped));
       } else if (data?.message) {
-        // Avoid banner per UX request; optionally map to a generic field if desired
-        // For now, do nothing so no top message is shown
+        dispatch(signInFailure({ general: [data.message] }));
       } else {
-        // No banner per UX request
+        dispatch(signInFailure({ general: ["Something went wrong"] }));
       }
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -87,9 +80,6 @@ const SignUp = () => {
       <h1 className="text-3xl text-center font-bold mb-6 text-gray-800">
         Sign Up
       </h1>
-
-      {/* No top-level error banner per UX preference */}
-      {/* {success && <p className="text-green-600 text-center mb-4">{success}</p>} */}
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-1">
