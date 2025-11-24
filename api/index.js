@@ -10,12 +10,6 @@ app.use(express.json())
 
 const PORT = process.env.PORT || 3000;
 
-mongoose.connect(process.env.MONGO_URI).then(() => {
-    console.log("Connected to the dataBase");
-}).catch((err) => {
-    console.error(err);
-})
-
 app.use('/api/user', userRouter);
 app.use('/api/auth', authRouter);
 
@@ -29,8 +23,22 @@ app.use((error, req, res, next) => {
     })
 })
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port : ${PORT}`)
-})
+const start = async () => {
+    try {
+        if (!process.env.MONGO_URI) {
+            throw new Error("MONGO_URI is not defined in environment variables");
+        }
+        await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
+        console.log("Connected to the dataBase");
+        app.listen(PORT, () => {
+            console.log(`Server is running on port : ${PORT}`)
+        })
+    } catch (err) {
+        console.error("Failed to start server:", err);
+        process.exit(1);
+    }
+};
+
+start();
 
 

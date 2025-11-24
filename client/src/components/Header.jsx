@@ -35,10 +35,16 @@ const Header = () => {
                     <Link to='/about'>
                         <li className="hover:text-slate-900 cursor-pointer">About</li>
                     </Link>
-                    <Link to='/profile'>
+                    <Link to={currentUser ? '/profile' : '/signin'}>
 
                     {currentUser ? (
-                        <img src={currentUser.avatar} alt="profile" className="rounded-full h-7 w-7 object-cover" />
+                        <img
+                            src={currentUser?.avatar || "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-image-182145777.jpg"}
+                            alt="profile"
+                            className="rounded-full h-7 w-7 object-cover"
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                        />
                     ) : (
                          <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Sign In</li>
                     )}
@@ -72,7 +78,7 @@ const Header = () => {
                         <li className="hover:text-slate-900 cursor-pointer">About</li>
                     </Link>
 
-                    <Link to='/profile'>
+                    <Link to={currentUser ? '/profile' : '/signin'}>
 
                     {currentUser ? (
                         <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Profile</li>
