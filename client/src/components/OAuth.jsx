@@ -38,7 +38,7 @@ const OAuth = () => {
 
     }
     return (
-        <button type='button' onClick={handleGoogleClick} className="bg-red-700 text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity-70 flex items-center justify-center gap-2 transition-all">
+        <button type='button' onClick={handleGoogleClick} className="bg-lux-bg text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity-70 flex items-center justify-center gap-2 transition-all">
             Continue With Google
         </button>
     )

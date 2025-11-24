@@ -8,7 +8,7 @@ export default {
     extend: {
       colors:{
         lux: {
-           bg: "#0b0b0c",
+          bg: "#0b0b0c",
           surface: "#121213",
           card: "#171718",
           gold: "#c7a87b",
