@@ -2,10 +2,10 @@ import { useState } from "react";
 import { LuSearch } from "react-icons/lu";
 import { FaBars, FaTimes } from "react-icons/fa";
 import { Link } from "react-router-dom";
-
+import { useSelector } from "react-redux";
 const Header = () => {
     const [menuOpen, setMenuOpen] = useState(false);
-
+    const {currentUser} = useSelector((state) => state.user)
     return (
         <header className="bg-slate-200 shadow-md">
             <div className="flex justify-between items-center max-w-6xl mx-auto p-3">
@@ -35,8 +35,14 @@ const Header = () => {
                     <Link to='/about'>
                         <li className="hover:text-slate-900 cursor-pointer">About</li>
                     </Link>
-                    <Link to='/signin'>
-                        <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Sign In</li>
+                    <Link to='/profile'>
+
+                    {currentUser ? (
+                        <img src={currentUser.avatar} alt="profile" className="rounded-full h-7 w-7 object-cover" />
+                    ) : (
+                         <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Sign In</li>
+                    )}
+                       
                     </Link>
                 </ul>
 
@@ -65,8 +71,15 @@ const Header = () => {
                     <Link to='/about'>
                         <li className="hover:text-slate-900 cursor-pointer">About</li>
                     </Link>
-                    <Link to='/sign-up'>
-                        <li className="hover:text-slate-900 cursor-pointer">SignUp</li>
+
+                    <Link to='/profile'>
+
+                    {currentUser ? (
+                        <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Profile</li>
+                    ) : (
+                         <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Sign In</li>
+                    )}
+                       
                     </Link>
                   
                 </ul>

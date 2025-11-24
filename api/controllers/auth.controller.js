@@ -134,7 +134,6 @@ export const google = async (req, res) => {
 
 
         if (!user) {
-            // ✅ Generate username safely
             const base =
                 (name || email.split("@")[0] || "user")
                     .toLowerCase()
@@ -146,7 +145,6 @@ export const google = async (req, res) => {
             let candidate = base || `user-${Math.random().toString(36).slice(-4)}`;
             let attempts = 0;
 
-            // ✅ Ensure unique username
             while (attempts < 5) {
                 const exists = await User.findOne({ username: candidate });
                 if (!exists) break;
@@ -154,14 +152,13 @@ export const google = async (req, res) => {
                 attempts++;
             }
 
-            // ✅ Generate random password (for schema)
+            // Generate random password (for schema)
             const randomPassword =
                 Math.random().toString(36).slice(-12) +
                 Math.random().toString(36).slice(-12);
             const salt = bcrypt.genSaltSync(10);
             const hashedPassword = bcrypt.hashSync(randomPassword, salt);
 
-            // ✅ Create new user
             const newUser = new User({
                 username: candidate,
                 email,
@@ -175,9 +172,6 @@ export const google = async (req, res) => {
             await user.save();
         }
 
-
-
-        // ✅ JWT and response
         const safeUser = await User.findById(user._id).select("-password");
         const token = jwt.sign({ id: safeUser._id }, process.env.JWT_SECRET, {
             expiresIn: "7d",
