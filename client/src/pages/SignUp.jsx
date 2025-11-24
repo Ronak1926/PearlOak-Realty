@@ -1,7 +1,8 @@
 import axios from "axios";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { useDispatch, useSelector } from "react-redux";
 import { signInStart, signInSuccess, signInFailure, clearFieldError } from "../redux/user/userSlice";
 import OAuth from "../components/OAuth";
@@ -77,19 +78,19 @@ const SignUp = () => {
   };
 
   return (
-    <div className="p-6 md:max-w-md mx-auto bg-white shadow-lg rounded-xl mt-10">
-      <h1 className="text-3xl text-center font-bold mb-6 text-gray-800">
+    <div className="p-6 md:max-w-md mx-auto bg-lux-card border border-white/10 shadow-lux rounded-xl mt-10">
+      <h1 className="text-3xl text-center font-bold mb-6 text-lux-text font-display">
         Sign Up
       </h1>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-1">
-          <label htmlFor="username" className="text-xs text-gray-600">Username</label>
+          <label htmlFor="username" className="text-xs text-lux-subtle">Username</label>
           <input
             id="username"
             type="text"
             placeholder="Enter username"
-            className={`border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition`}
+            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/10 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
             name="username"
             value={formData.username}
             onChange={handleChange}
@@ -100,12 +101,12 @@ const SignUp = () => {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-xs text-gray-600">Email</label>
+          <label htmlFor="email" className="text-xs text-lux-subtle">Email</label>
           <input
             id="email"
             type="email"
             placeholder="Enter email"
-            className={`border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition`}
+            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/10 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
             name="email"
             value={formData.email}
             onChange={handleChange}
@@ -116,12 +117,12 @@ const SignUp = () => {
         </div>
 
         <div className="flex flex-col gap-1 relative">
-          <label htmlFor="password" className="text-xs text-gray-600">Password</label>
+          <label htmlFor="password" className="text-xs text-lux-subtle">Password</label>
           <input
             id="password"
             type={showPassword ? "text" : "password"}
             placeholder="Enter password"
-            className={`border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition w-full`}
+            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/10 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition w-full`}
             name="password"
             value={formData.password}
             onChange={handleChange}
@@ -129,10 +130,14 @@ const SignUp = () => {
             autoComplete="new-password"
           />
           <div
-            className="absolute right-3 top-1/2 cursor-pointer text-gray-500 hover:text-gray-700"
+            className="absolute right-3 top-1/2 cursor-pointer text-lux-subtle hover:text-lux-text"
             onClick={() => setShowPassword(!showPassword)}
           >
-            {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+            {showPassword ? (
+              <VisibilityOffOutlinedIcon fontSize="small" />
+            ) : (
+              <VisibilityOutlinedIcon fontSize="small" />
+            )}
           </div>
           {renderFieldErrors("password")}
         </div>
@@ -140,7 +145,7 @@ const SignUp = () => {
         <button
           type="submit"
           disabled={loading}
-          className="bg-slate-700 text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
+          className="bg-lux-gold text-black p-3 rounded-lg uppercase hover:bg-lux-goldMuted disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
         >
           {loading ? (
             <>
@@ -175,10 +180,10 @@ const SignUp = () => {
 
       </form>
 
-      <p className="text-center text-gray-600 mt-4">
+      <p className="text-center text-lux-subtle mt-4">
         Already have an account?{" "}
         <Link to="/signin">
-          <span className="text-indigo-600 hover:text-indigo-700 font-medium transition block">
+          <span className="text-lux-gold hover:text-lux-goldMuted font-medium transition block">
             Sign In
           </span>
         </Link>

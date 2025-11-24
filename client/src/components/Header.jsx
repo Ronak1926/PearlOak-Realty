@@ -48,9 +48,7 @@ const Header = () => {
                           className="bg-transparent focus:outline-none w-32 sm:w-40 px-2 text-sm placeholder:text-lux-subtle text-lux-text"
                       />
                   </form>
-                  <Link to='/about' className="hidden sm:block">
-                    <button className="px-4 py-2 rounded-full bg-lux-gold text-black font-medium hover:bg-lux-goldMuted transition-colors">Enquire</button>
-                  </Link>
+                  
 
                   {/* Mobile Hamburger */}
                   <div className="sm:hidden">

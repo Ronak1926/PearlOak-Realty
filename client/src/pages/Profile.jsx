@@ -18,11 +18,11 @@ const Profile = () => {
       </form>
 
       <div className="flex justify-center items-center gap-4 mt-5">
-        <button className="bg-lux-surface text-red-500 border border-white/10 px-5 py-2 rounded-lg shadow-lux hover:bg-red-500 hover:text-white transition focus:ring-2 focus:ring-red-400">
+        <button className="bg-lux-surface text-white border border-white/10 px-5 py-2 rounded-lg shadow-lux hover:text-white transition focus:ring-2 focus:ring-lux-gold">
           Delete account
         </button>
 
-        <button className="bg-lux-surface text-red-500 border border-white/10 px-5 py-2 rounded-lg shadow-lux hover:bg-red-500 hover:text-white transition focus:ring-2 focus:ring-red-400">
+        <button className="bg-lux-surface text-white border border-white/10 px-5 py-2 rounded-lg shadow-lux hover:text-white transition focus:ring-2 focus:ring-lux-gold">
           Sign out
         </button>
       </div>
