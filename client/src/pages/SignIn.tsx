@@ -1,24 +1,42 @@
-import axios from "axios";
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import axios, { AxiosError } from 'axios'
+import React, { ChangeEvent, FormEvent, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
+import { useDispatch, useSelector } from 'react-redux'
+import { signInStart, signInFailure, signInSuccess, clearFieldError } from '@/redux/user/userSlice'
+import OAuth from '@/components/OAuth'
+import type { AppDispatch, RootState } from '@/redux/store'
 
-import { useDispatch, useSelector } from "react-redux";
-import { signInStart, signInFailure, signInSuccess, clearFieldError, clearError } from "../redux/user/userSlice";
-import OAuth from "../components/OAuth";
-
-const SignIn = () => {
+const SignIn: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [formData, setFormData] = useState({ email: "", password: "" });
-  const { loading, error } = useSelector((state) => state.user);  
+
+  interface SignInFormData {
+  email: string;
+  password: string;
+}
+
+interface FieldErrors {
+  [key: string]: string[] | undefined;
+}
+
+  const [formData, setFormData] = useState<SignInFormData>({
+    email: "",
+    password: "",
+  });
+
+  const { loading, error } = useSelector((state: RootState) => state.user);
+
   const [showPassword, setShowPassword] = useState(false);
 
-  const renderFieldErrors = (name) => {
+  // Render field-specific errors from Redux
+  const renderFieldErrors = (name: string) => {
     const val = error?.[name];
     if (!val) return null;
+
     const messages = Array.isArray(val) ? val : [val];
+
     return (
       <ul className="mt-1 space-y-0.5">
         {messages.map((msg, idx) => (
@@ -30,49 +48,55 @@ const SignIn = () => {
     );
   };
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-    // clear field-specific error as user edits (redux)
-    if (error && error[e.target.name]) {
-      dispatch(clearFieldError(e.target.name));
+  // Input change handler
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    // Clear specific error when user begins typing
+    if (error && error[name]) {
+      dispatch(clearFieldError(name));
     }
   };
 
-  const handleSubmit = async (e) => {
+  // Submit handler
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     dispatch(signInStart());
 
     try {
       const res = await axios.post("/api/auth/signin", formData);
       const user = res?.data?.user;
+
       dispatch(signInSuccess(user));
-      navigate("/"); // redirect to homepage or dashboard
+      navigate("/");
     } catch (err) {
-      const data = err.response?.data;
+      const axiosError = err as AxiosError<any>;
+      const data = axiosError.response?.data;
+
       console.log("Signin error payload:", data);
+
       if (data?.fieldErrors) {
-        dispatch(signInFailure(data.fieldErrors))
+        dispatch(signInFailure(data.fieldErrors as FieldErrors));
       } else if (Array.isArray(data?.errors)) {
-        // Fallback for older API shape: errors: string[]
-        const mapped = {};
+        const mapped: FieldErrors = {};
         for (const msg of data.errors) {
-          const lower = String(msg).toLowerCase();
+          const lower = msg.toLowerCase();
           if (lower.includes("email")) {
-            if (!mapped.email) mapped.email = [];
-            mapped.email.push(msg);
+            mapped.email = [...(mapped.email || []), msg];
           } else if (lower.includes("password")) {
-            if (!mapped.password) mapped.password = [];
-            mapped.password.push(msg);
+            mapped.password = [...(mapped.password || []), msg];
           }
         }
-        dispatch(signInFailure(mapped))
+        dispatch(signInFailure(mapped));
       } else if (data?.message) {
-        dispatch(signInFailure({ general: [data.message] }))
+        dispatch(signInFailure({ general: [data.message] }));
       } else {
-        dispatch(signInFailure({ general: ["Something went wrong"] }))
+        dispatch(signInFailure({ general: ["Something went wrong"] }));
       }
     }
   };
@@ -84,6 +108,7 @@ const SignIn = () => {
       </h1>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        {/* Email */}
         <div className="flex flex-col gap-1">
           <label htmlFor="email" className="text-xs text-lux-subtle">
             Email
@@ -102,6 +127,7 @@ const SignIn = () => {
           {renderFieldErrors("email")}
         </div>
 
+        {/* Password */}
         <div className="flex flex-col gap-1 relative">
           <label htmlFor="password" className="text-xs text-lux-subtle">
             Password
@@ -130,6 +156,7 @@ const SignIn = () => {
           {renderFieldErrors("password")}
         </div>
 
+        {/* Submit Button */}
         <button
           type="submit"
           disabled={loading}
@@ -137,7 +164,6 @@ const SignIn = () => {
         >
           {loading ? (
             <>
-              {/* Spinner */}
               <svg
                 className="animate-spin h-5 w-5 text-white"
                 xmlns="http://www.w3.org/2000/svg"
@@ -164,7 +190,8 @@ const SignIn = () => {
             "Sign In"
           )}
         </button>
-        <OAuth/>
+
+        <OAuth />
       </form>
 
       <p className="text-center text-lux-subtle mt-4">

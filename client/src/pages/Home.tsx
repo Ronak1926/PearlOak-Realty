@@ -1,13 +1,14 @@
 import React from 'react'
 import heroImg from "../images/myHome.jpg"
-const Home = () => {
+const Home: React.FC = () => {
   return (
     <main>
       <section
         className="relative overflow-hidden min-h-[70vh] flex items-end"
         style={{
-         backgroundImage:
+          backgroundImage:
             `url(${heroImg})`,
+
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
@@ -29,7 +30,7 @@ const Home = () => {
       <section className="max-w-6xl mx-auto px-4 py-12">
         <h2 className="font-display text-2xl sm:text-3xl">Featured Residences</h2>
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1,2,3].map((i)=> (
+          {[1, 2, 3].map((i) => (
             <div key={i} className="bg-lux-card border border-white/10 rounded-xl p-4 shadow-lux">
               <div className="aspect-[4/3] rounded-lg bg-gradient-to-br from-white/5 to-white/0 border border-white/10" />
               <div className="mt-4 flex items-center justify-between">

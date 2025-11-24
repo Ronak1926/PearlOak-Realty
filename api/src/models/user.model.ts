@@ -1,0 +1,25 @@
+import mongoose, { Schema, Document, Model } from 'mongoose'
+
+export interface IUser extends Document {
+  username: string
+  email: string
+  password: string
+  avatar?: string
+}
+
+const userSchema = new Schema<IUser>(
+  {
+    username: { type: String, required: true, unique: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true },
+    password: { type: String, required: true },
+    avatar: {
+      type: String,
+      default:
+        'https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-image-182145777.jpg',
+    },
+  },
+  { timestamps: true }
+)
+
+const User: Model<IUser> = mongoose.model<IUser>('User', userSchema)
+export default User
