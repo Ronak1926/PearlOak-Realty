@@ -1,93 +1,97 @@
 import { useState } from "react";
-import { LuSearch } from "react-icons/lu";
-import { FaBars, FaTimes } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+
 const Header = () => {
     const [menuOpen, setMenuOpen] = useState(false);
     const {currentUser} = useSelector((state) => state.user)
+    const location = useLocation();
+    const isHome = location.pathname === "/";
     return (
-        <header className="bg-slate-200 shadow-md">
-            <div className="flex justify-between items-center max-w-6xl mx-auto p-3">
+        <header className={`${isHome ? "absolute top-0 left-0 right-0 bg-transparent border-transparent" : "sticky top-0 bg-gradient-to-b from-lux-bg/90 to-transparent backdrop-blur supports-[backdrop-filter]:bg-lux-bg/70 border-b border-white/5"} z-40`}>
+            <div className="max-w-6xl mx-auto px-3 py-3 grid grid-cols-12 items-center gap-3">
                 {/* Logo */}
-                <Link to='/'>
-                    <h1 className="font-bold text-sm sm:text-xl flex flex-wrap">
-                        <span className="text-slate-500">PearlOak</span>
-                        <span className="text-slate-700">Realty</span>
-                    </h1>
-                </Link>
+                <div className="col-span-6 sm:col-span-3 flex">
+                  <Link to='/'>
+                      <h1 className="font-display font-semibold text-lg sm:text-2xl flex flex-wrap tracking-wide">
+                          <span className="text-lux-gold">PearlOak</span>
+                          <span className="text-lux-text ml-1">Realty</span>
+                      </h1>
+                  </Link>
+                </div>
 
-                {/* Search */}
-                <form className="bg-slate-100 p-2 rounded-full flex items-center shadow-sm focus-within:ring-1 focus-within:ring-slate-500">
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        className="bg-transparent focus:outline-none w-24 sm:w-72 px-2 text-sm sm:text-base"
-                    />
-                    <LuSearch className="text-slate-600 text-lg" />
-                </form>
+                {/* Centered Nav */}
+                <nav className="hidden sm:flex col-span-6 justify-center">
+                  <ul className="flex gap-8 font-medium text-lux-text">
+                      <Link to='/'><li className="hover:text-lux-gold transition-colors cursor-pointer">Home</li></Link>
+                      <Link to='/about'><li className="hover:text-lux-gold transition-colors cursor-pointer">About</li></Link>
+                      <Link to={currentUser ? '/profile' : '/signin'}>
+                        {currentUser ? (
+                          <li className="hover:text-lux-gold transition-colors cursor-pointer">Profile</li>
+                        ) : (
+                          <li className="hover:text-lux-gold transition-colors cursor-pointer whitespace-nowrap">Sign In</li>
+                        )}
+                      </Link>
+                  </ul>
+                </nav>
 
-                {/* Desktop Menu */}
-                <ul className="hidden sm:flex gap-6 font-medium text-slate-700">
-                    <Link to='/'>
-                        <li className="hover:text-slate-900 cursor-pointer">Home</li>
-                    </Link>
-                    <Link to='/about'>
-                        <li className="hover:text-slate-900 cursor-pointer">About</li>
-                    </Link>
-                    <Link to={currentUser ? '/profile' : '/signin'}>
+                {/* Right: Transparent Search + CTA */}
+                <div className="col-span-6 sm:col-span-3 flex items-center justify-end gap-3">
+                  <form className="hidden sm:flex border border-white/15 px-3 py-2 rounded-full items-center focus-within:ring-1 focus-within:ring-lux-gold bg-transparent">
+                      <SearchRoundedIcon className="text-lux-subtle" fontSize="small" />
+                      <input
+                          type="text"
+                          placeholder="Search"
+                          className="bg-transparent focus:outline-none w-32 sm:w-40 px-2 text-sm placeholder:text-lux-subtle text-lux-text"
+                      />
+                  </form>
+                  <Link to='/about' className="hidden sm:block">
+                    <button className="px-4 py-2 rounded-full bg-lux-gold text-black font-medium hover:bg-lux-goldMuted transition-colors">Enquire</button>
+                  </Link>
 
-                    {currentUser ? (
-                        <img
-                            src={currentUser?.avatar || "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-image-182145777.jpg"}
-                            alt="profile"
-                            className="rounded-full h-7 w-7 object-cover"
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
-                        />
-                    ) : (
-                         <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Sign In</li>
-                    )}
-                       
-                    </Link>
-                </ul>
-
-                {/* Mobile Hamburger */}
-                <div className="sm:hidden">
-                    {menuOpen ? (
-                        <FaTimes
-                            className="text-2xl cursor-pointer text-slate-700"
-                            onClick={() => setMenuOpen(false)}
-                        />
-                    ) : (
-                        <FaBars
-                            className="text-2xl cursor-pointer text-slate-700"
-                            onClick={() => setMenuOpen(true)}
-                        />
-                    )}
+                  {/* Mobile Hamburger */}
+                  <div className="sm:hidden">
+                      {menuOpen ? (
+                          <CloseRoundedIcon
+                              className="text-2xl cursor-pointer text-lux-text"
+                              onClick={() => setMenuOpen(false)}
+                          />
+                      ) : (
+                          <MenuRoundedIcon
+                              className="text-2xl cursor-pointer text-lux-text"
+                              onClick={() => setMenuOpen(true)}
+                          />
+                      )}
+                  </div>
                 </div>
             </div>
 
             {/* Mobile Dropdown Menu */}
             {menuOpen && (
-                <ul className="sm:hidden bg-slate-100 shadow-md flex flex-col gap-4 py-4 px-6 font-medium text-slate-700">
+                <ul className="sm:hidden bg-lux-card border-t border-white/10 shadow-lux flex flex-col gap-4 py-4 px-6 font-medium text-lux-text">
                     <Link to='/'>
-                        <li className="hover:text-slate-900 cursor-pointer">Home</li>
+                        <li className="hover:text-lux-gold transition-colors cursor-pointer">Home</li>
                     </Link>
                     <Link to='/about'>
-                        <li className="hover:text-slate-900 cursor-pointer">About</li>
+                        <li className="hover:text-lux-gold transition-colors cursor-pointer">About</li>
                     </Link>
 
                     <Link to={currentUser ? '/profile' : '/signin'}>
-
-                    {currentUser ? (
-                        <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Profile</li>
-                    ) : (
-                         <li className="hover:text-slate-900 cursor-pointer whitespace-nowrap">Sign In</li>
-                    )}
-                       
+                        {currentUser ? (
+                            <li className="hover:text-lux-gold transition-colors cursor-pointer whitespace-nowrap">Profile</li>
+                        ) : (
+                            <li className="hover:text-lux-gold transition-colors cursor-pointer whitespace-nowrap">Sign In</li>
+                        )}
                     </Link>
-                  
+                    <li>
+                      <form className="mt-2 flex items-center gap-2 border border-white/15 px-3 py-2 rounded-full bg-transparent">
+                        <SearchRoundedIcon className="text-lux-subtle" fontSize="small" />
+                        <input className="bg-transparent focus:outline-none flex-1 text-sm placeholder:text-lux-subtle text-lux-text" placeholder="Search" />
+                      </form>
+                    </li>
                 </ul>
             )}
         </header>

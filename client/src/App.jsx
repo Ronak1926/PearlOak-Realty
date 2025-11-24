@@ -7,6 +7,7 @@ import About from './pages/About'
 import Profile from './pages/Profile'
 import Header from './components/Header'
 import PrivateRoute from './components/privateRoute'
+import Footer from './components/Footer'
 const App = () => {
   return (
     <BrowserRouter>
@@ -22,6 +23,7 @@ const App = () => {
 
         <Route path='/profile' element={<Profile/>}/>
      </Routes>
+     <Footer/>
     </BrowserRouter>
   )
 }

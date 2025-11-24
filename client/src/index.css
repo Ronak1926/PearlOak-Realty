@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-body{
-    background-color: rgb(241, 245, 241);
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+/* Global theme */
+body {
+  @apply bg-lux-bg text-lux-text font-sans antialiased;
+}
+
+::selection {
+  background: #c7a87b40; /* gold with transparency */
+  color: #e5e5e5;
 }
