@@ -25,17 +25,20 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
 
       return res.status(201).json({ message: 'User created successfully', user })
     } catch (error: any) {
-      if (error && (error.code === 11000 || error.code === '11000')) {
-        const fieldErrors: Record<string, string[]> = {}
-        const keys = Object.keys(error.keyPattern || error.keyValue || {})
-        for (const key of keys) {
-          if (!fieldErrors[key]) fieldErrors[key] = []
-          if (key === 'username') fieldErrors.username.push('Username is already taken')
-          else if (key === 'email') fieldErrors.email.push('Email is already registered')
-          else fieldErrors[key].push(`${key} is already in use`)
-        }
-        return res.status(409).json({ success: false, fieldErrors })
+    if (error && (error.code === 11000 || error.code === '11000')) {
+      const fieldErrors: Record<string, string[]> = {};
+
+      const keys = Object.keys(error.keyPattern || error.keyValue || {});
+      for (const key of keys) {
+        if (!fieldErrors[key]) fieldErrors[key] = [];
+
+        if (key === "username") fieldErrors[key].push("Username is already taken");
+        else if (key === "email") fieldErrors[key].push("Email is already registered");
+        else fieldErrors[key].push(`${key} is already in use`);
       }
+
+      return res.status(409).json({ success: false, fieldErrors });
+    }
       return res.status(500).json({ success: false, message: 'Failed to create user' })
     }
   } catch (error: any) {
