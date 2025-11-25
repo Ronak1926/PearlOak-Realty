@@ -2,5 +2,13 @@
   "name": "realestate-api",
   "private": true,
   "type": "commonjs",
-  "main": "dist/index.js"
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
 }
