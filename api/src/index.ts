@@ -3,12 +3,36 @@ import dotenv from 'dotenv'
 import mongoose from 'mongoose'
 import userRouter from './routes/user.route'
 import authRouter from './routes/auth.route'
-
+import cors, {CorsOptions} from "cors";
 dotenv.config()
 const app = express()
 app.use(express.json())
 
 const PORT = Number(process.env.PORT) || 3000
+
+const isProduction = process.env.NODE_ENV === "production";
+
+const frontendEnv = process.env.FRONTEND_URLS || process.env.FRONTEND_URL || ""
+
+const frontendOrigins = frontendEnv.split(",").map((url) => url.trim()).filter(Boolean);
+
+const devOrigin = "http://localhost:5173"
+
+const allowedOrigins = isProduction ? frontendOrigins : [devOrigin];
+
+const corsOptions : CorsOptions = {
+  origin(origin, callback) {
+    if(!origin) return callback(null, true)
+
+    if(allowedOrigins.includes(origin)) {
+      return callback(null, true)
+    }
+    return callback(new Error(`CORS blocked : ${origin}`));
+  },
+  credentials: true
+}
+app.use(cors(corsOptions));
+
 
 app.use('/api/user', userRouter)
 app.use('/api/auth', authRouter)

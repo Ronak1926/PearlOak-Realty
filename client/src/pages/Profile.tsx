@@ -1,8 +1,20 @@
 import React from 'react'
-import { useSelector } from 'react-redux'
+import { useSelector,useDispatch } from 'react-redux'
 import type { RootState } from '@/redux/store'
+import type { AppDispatch } from '@/redux/store'
+import { signOut } from '@/redux/user/userSlice'
+import { useNavigate } from 'react-router-dom'
 
 const Profile: React.FC = () => {
+
+  const dispatch = useDispatch<AppDispatch>()
+
+  const navigate = useNavigate()
+
+  const handleSignOut = () => {
+    dispatch(signOut())
+    navigate('/')
+  }
   const { currentUser } = useSelector((state: RootState) => state.user)
   return (
     <div className='p-3 max-w-lg mx-auto'>
@@ -21,7 +33,7 @@ const Profile: React.FC = () => {
           Delete account
         </button>
 
-        <button className="bg-lux-surface text-white border border-white/10 px-5 py-2 rounded-lg shadow-lux hover:text-white transition focus:ring-2 focus:ring-lux-gold">
+        <button className="bg-lux-surface text-white border border-white/10 px-5 py-2 rounded-lg shadow-lux hover:text-white transition focus:ring-2 focus:ring-lux-gold" onClick={handleSignOut}>
           Sign out
         </button>
       </div>
