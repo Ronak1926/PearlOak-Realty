@@ -1,4 +1,6 @@
-import axios, { AxiosError } from 'axios'
+import { AxiosError } from 'axios'
+import http from '@/lib/http'
+
 import React, { ChangeEvent, FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
@@ -13,13 +15,13 @@ const SignIn: React.FC = () => {
   const dispatch = useDispatch();
 
   interface SignInFormData {
-  email: string;
-  password: string;
-}
+    email: string;
+    password: string;
+  }
 
-interface FieldErrors {
-  [key: string]: string[] | undefined;
-}
+  interface FieldErrors {
+    [key: string]: string[] | undefined;
+  }
 
   const [formData, setFormData] = useState<SignInFormData>({
     email: "",
@@ -69,7 +71,7 @@ interface FieldErrors {
     dispatch(signInStart());
 
     try {
-      const res = await axios.post("/api/auth/signin", formData);
+      const res = await http.post("/auth/signin", formData);
       const user = res?.data?.user;
 
       dispatch(signInSuccess(user));

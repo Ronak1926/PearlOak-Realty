@@ -1,7 +1,7 @@
 import React from 'react'
 import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { app } from '@/firebase'
-import axios from 'axios'
+import http from '@/lib/http'
 import { useDispatch } from 'react-redux'
 import { signInSuccess } from '@/redux/user/userSlice'
 import { useNavigate } from 'react-router-dom'
@@ -16,14 +16,13 @@ const OAuth: React.FC = () => {
       const auth = getAuth(app)
       const result = await signInWithPopup(auth, provider)
 
-      const res = await axios.post(
-        '/api/auth/google',
+      const res = await http.post(
+        '/auth/google',
         {
           name: result.user.displayName,
           email: result.user.email,
           photo: result.user.photoURL,
-        },
-        { withCredentials: true }
+        }
       )
 
       dispatch(signInSuccess(res?.data?.user))

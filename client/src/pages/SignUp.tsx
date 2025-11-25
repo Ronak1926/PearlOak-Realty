@@ -1,4 +1,4 @@
-import axios from 'axios'
+import http from '@/lib/http'
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
@@ -40,7 +40,7 @@ const SignUp: React.FC = () => {
     dispatch(signInStart())
 
     try {
-      const res = await axios.post('/api/auth/signup', formData)
+      const res = await http.post('/auth/signup', formData)
       const user = res?.data?.user
       dispatch(signInSuccess(user))
       navigate('/')
