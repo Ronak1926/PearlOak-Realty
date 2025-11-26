@@ -14,15 +14,14 @@ declare module 'express-serve-static-core' {
 function parseCookies(cookieHeader: string | undefined) {
     const out : Record<string, string> = {}
     if(!cookieHeader) return out
-
     for(const part of cookieHeader.split(';')) {
         const [key, value] = part.split("=")
         if (key && value) {
-            out[key.trim()] = decodeURIComponent(value.trim())            
+            out[key.trim()] = decodeURIComponent(value.trim())
         }
-        console.log("out : " , out)
-        return out
     }
+    console.log("out : ", out)
+    return out
 }
 
 // Middleware to require authentication
