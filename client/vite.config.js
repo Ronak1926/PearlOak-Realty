@@ -4,14 +4,18 @@ import { fileURLToPath, URL } from 'node:url'
 
 // https://vite.dev/config/
 export default defineConfig({
-  server:{
-    proxy: {
-      '/api': {
-        target:"http://localhost:3000",
-        secure: false,
-        changeOrigin: true, 
-    },
+  server: {
+  headers: {
+    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    "Cross-Origin-Embedder-Policy": "unsafe-none"
   },
+  proxy: {
+    "/api": {
+      target: "http://localhost:3000",
+      changeOrigin: true,
+      secure: false,
+    }
+  }
 },
   plugins: [react()],
   resolve: {
