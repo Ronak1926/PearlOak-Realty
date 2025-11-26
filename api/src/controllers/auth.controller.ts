@@ -127,3 +127,70 @@ export const google = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, message: 'Google authentication failed', error })
   }
 }
+
+interface ReqbodyEmail {
+  email: string
+  otp: string
+}
+
+export const verifyOtp = async (req: Request, res: Response) => {
+  try{
+    const {email, otp}: ReqbodyEmail = req.body 
+    const user = await User.findOne({email})
+    if(!user)
+      return res.status(404).json({
+        success:false,
+        message: 'User not found'
+      })
+    
+    if(user.isVerified) 
+      return res.status(200).json({
+          success:true,
+          message: 'Already verified'
+      })
+
+    if(!user.optCode || !user.otpExpires) {
+      return res.status(400).json({
+        success: false,
+        message: "OTP not requested"
+      })
+    }
+    if(user?.otpExpires?.getTime() < Date.now() ) {
+      return res.status(400).json({
+        success: false,
+        message: 'OTP expired'
+      })
+    }
+
+    if(user.optCode !== otp) {
+      return res.status(400).json({
+        success: false, 
+        message: 'Invalid OTP'
+      })
+    }
+
+    user.isVerified = true
+    user.optCode = undefined
+    user.otpExpires = undefined
+     
+    await user.save()
+
+    const safeUser = await User.findById(user._id).select('-password')
+    const token = jwt.sign({id: safeUser!._id}, process.env.JWT_SECRET as string,{expiresIn: '7d'})
+    const isProd = process.env.NODE_ENV === 'production'
+    
+    res.cookie('token',token,{
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? 'none' : 'lax',
+      maxAge: 7*24*60*60*1000
+    })
+
+    return res.status(200).json({success: true, message: 'Email Verified Successfully', user: safeUser})
+  }catch(error: any) {
+    return res.status(500).json({ success: false, message: 'Verification failed', error: error.message })
+  }
+}
+
+
+
