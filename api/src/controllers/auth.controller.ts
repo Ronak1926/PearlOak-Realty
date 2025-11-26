@@ -2,6 +2,7 @@ import User from '../models/user.model'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import type { Request, Response, NextFunction } from 'express'
+import { otpEmailTemplates, sendEmail } from '../utills/mailer'
 
 export const signup = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -9,21 +10,28 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
 
     const salt = bcrypt.genSaltSync(10)
     const hashedPassword = bcrypt.hashSync(password, salt)
-    const newUser = new User({ username, email, password: hashedPassword })
+    // const newUser = new User({ username, email, password: hashedPassword })
+     const otp = (Math.floor(100000 + Math.random() * 900000)).toString()
+
+     const newUser = new User ({
+      username,
+      email,
+      password: hashedPassword,
+      isVerified: false,
+      optCode: otp,
+      otpExpires: new Date(Date.now() + 10 * 60 * 1000),
+     })
     try {
       await newUser.save()
-      const user = await User.findById(newUser._id).select('-password')
-
-      const token = jwt.sign({ id: user!._id }, process.env.JWT_SECRET as string, { expiresIn: '7d' })
-      const isProd = process.env.NODE_ENV === 'production'
-      res.cookie('token', token, {
-        httpOnly: true,
-        secure: isProd,
-        sameSite: isProd ? 'none' : 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+      await sendEmail({
+        to: email,
+        subject: 'Verify your email',
+        html: otpEmailTemplates(otp),
       })
 
-      return res.status(201).json({ message: 'User created successfully', user })
+      return res.status(201).json({
+        success: true,
+        message: 'OTP sent to email. Please verify to complete the singup.', email})
     } catch (error: any) {
     if (error && (error.code === 11000 || error.code === '11000')) {
       const fieldErrors: Record<string, string[]> = {};
@@ -53,6 +61,15 @@ export const signIn = async (req: Request, res: Response) => {
     const user = await User.findOne({ email })
     if (!user) {
       return res.status(401).json({ success: false, fieldErrors: { email: ['Email not registered'] } })
+    }
+
+    if(!user.isVerified) {
+      return res.status(403).json({
+        success: false,
+        fieldErrors: {
+          emails: ['Email not verified.Please verify your email']
+        }
+      })
     }
 
     const isMatch = bcrypt.compareSync(password, user.password)
@@ -189,6 +206,38 @@ export const verifyOtp = async (req: Request, res: Response) => {
     return res.status(200).json({success: true, message: 'Email Verified Successfully', user: safeUser})
   }catch(error: any) {
     return res.status(500).json({ success: false, message: 'Verification failed', error: error.message })
+  }
+}
+
+export const resendOtp = async (req: Request, res: Response) => {
+  try{
+    const {email} = req.body as {email : string}
+    const user = await User.findOne({email})
+    if(!user){
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      })
+    }
+    if(user.isVerified) {
+      return res.status(400).json({
+        success: false,
+        massage: 'User already verified'
+      })
+    }
+
+     const otp = (Math.floor(100000 + Math.random() * 900000)).toString()
+     user.optCode = otp
+     user.otpExpires = new Date(Date.now() + (10*60*1000))
+
+     await user.save()
+     await sendEmail({to: email, subject: 'Your OTP code', html: otpEmailTemplates(otp)})
+     return res.status(200).json({success: true, message: 'OTP resent to email'})
+  } catch(error : any) {
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to resend OTP', error: error.message
+    })
   }
 }
 
