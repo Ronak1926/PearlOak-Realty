@@ -1,33 +1,25 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useSelector,useDispatch } from 'react-redux'
 import type { RootState } from '@/redux/store'
 import type { AppDispatch } from '@/redux/store'
 import { signOut } from '@/redux/user/userSlice'
 import { useNavigate } from 'react-router-dom'
 import http from '@/lib/http'
+import ConfirmModal from '@/components/ConfirmModal'
+
 const Profile: React.FC = () => {
 
   const dispatch = useDispatch<AppDispatch>()
-
   const navigate = useNavigate()
 
-  const handleSignOut = () => {
-    const ok = window.confirm('Are you sure you want to sign out?')
-    if(!ok) return
-    dispatch(signOut())
-    navigate('/')
+  const [confirmType, setConfirmType] = useState<null | 'signout' | 'delete'>(null)
+
+  const handleSignOut = async () => {
+    setConfirmType('signout')
   }
 
   const handleDelete = async () => {
-    try {
-      const ok = window.confirm("This will permanently delete your account. continue?")
-      if(!ok) return
-      await http.delete('/user/me')
-      dispatch(signOut())
-      navigate('/')
-    }catch (e) {
-      console.log('Failed to delete account', e)
-    }
+    setConfirmType('delete')
   }
 
 
@@ -53,7 +45,35 @@ const Profile: React.FC = () => {
           Sign out
         </button>
       </div>
+      <ConfirmModal 
+        open={!!confirmType}
+        title={confirmType === 'delete' ? 'Delete Account' : 'Signout'}
+        description={
+          confirmType === 'delete'? 'This will permanently delete your account. continue?':
+          'Are you sure you want to signout?'
+        }
+
+        confirmText={confirmType === 'delete' ? 'Delete': 'Signout'}
+        confirmVariant={confirmType === 'delete' ? 'danger' : 'primary'}
+        onCancel={() => setConfirmType(null)}
+        onConfirm={async() => {
+          try {
+            if (confirmType === 'delete') {
+               await http.delete('/user/me')
+            }
+            await dispatch(signOut())
+            navigate('/')
+          } catch (e) {
+            if (confirmType === 'delete') {
+              console.log("Failed to delete account" , e)
+            } 
+          } finally {
+              setConfirmType(null)
+          }
+        }}
+      />
     </div>
+
   )
 }
 
