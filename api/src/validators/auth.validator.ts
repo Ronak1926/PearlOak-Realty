@@ -10,3 +10,13 @@ export const signinValidation = [
   body('email').normalizeEmail().isEmail().withMessage('Please enter a valid email'),
   body('password').notEmpty().withMessage('password must be required'),
 ]
+
+
+export const verifyOtpValidation = [
+  body('email').normalizeEmail().isEmail().withMessage('Please enter a valid email'),
+  body('otp').trim().notEmpty().withMessage('OTP is required').isLength({min: 4, max: 8}).withMessage('invalid OTP')
+]
+
+export const resendOtpValidation = [
+  body('email').normalizeEmail().isEmail().withMessage('Please enter a valid email')
+]
