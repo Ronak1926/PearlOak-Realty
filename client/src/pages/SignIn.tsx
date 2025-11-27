@@ -150,9 +150,9 @@ const SignIn: React.FC = () => {
             onClick={() => setShowPassword((prev) => !prev)}
           >
             {showPassword ? (
-              <VisibilityOffOutlinedIcon fontSize="small" />
-            ) : (
               <VisibilityOutlinedIcon fontSize="small" />
+            ) : (
+              <VisibilityOffOutlinedIcon fontSize="small" />
             )}
           </div>
           {renderFieldErrors("password")}

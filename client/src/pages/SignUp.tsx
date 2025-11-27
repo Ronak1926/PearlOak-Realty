@@ -124,9 +124,9 @@ const SignUp: React.FC = () => {
           />
           <div className="absolute right-3 top-1/2 cursor-pointer text-lux-subtle hover:text-lux-text" onClick={() => setShowPassword(!showPassword)}>
             {showPassword ? (
-              <VisibilityOffOutlinedIcon fontSize="small" />
-            ) : (
               <VisibilityOutlinedIcon fontSize="small" />
+            ) : (
+              <VisibilityOffOutlinedIcon fontSize="small" />
             )}
           </div>
           {renderFieldErrors('password')}
