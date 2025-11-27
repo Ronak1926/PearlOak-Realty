@@ -8,13 +8,13 @@ export default {
     extend: {
       colors: {
         lux: {
-          bg: "#0b0b0c",
-          surface: "#121213",
-          card: "#171718",
-          gold: "#c7a87b",
-          goldMuted: "#a88e6a",
-          text: "#e5e5e5",
-          subtle: "#b0b0b0",
+          bg: "var(--lux-bg)",
+          surface: "var(--lux-surface)",
+          card: "var(--lux-card)",
+          gold: "var(--lux-gold)",
+          goldMuted: "var(--lux-gold-muted)",
+          text: "var(--lux-text)",
+          subtle: "var(--lux-subtle)",
         },
       },
       fontFamily: {

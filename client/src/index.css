@@ -4,6 +4,28 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
+:root {
+  --lux-bg: #0b0b0c;
+  --lux-surface: #121213;
+  --lux-card: #171718;
+  --lux-gold: #c7a87b;
+  --lux-gold-muted: #a88e6a;
+  --lux-text: #e5e5e5;
+  --lux-subtle: #b0b0b0;
+  --black-border: rgb(255 255 255 / 0.25);
+}
+
+.light {
+  --lux-bg: #f9f7f4;
+  --lux-surface: #ffffff;
+  --lux-card: #f2ede7;
+  --lux-gold: #b08a57;
+  --lux-gold-muted: #c9b08a;
+  --lux-text: #1a1a1a;
+  --lux-subtle: #5c5c5c;
+  --white-border:rgb(0 0 0 / 0.25);
+}
+
 /* Global theme */
 body {
   @apply bg-lux-bg text-lux-text font-sans antialiased;

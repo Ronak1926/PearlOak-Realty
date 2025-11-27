@@ -13,14 +13,14 @@ const Home: React.FC = () => {
           backgroundPosition: 'center',
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-lux-bg" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-[#0b0b0c]" />
         <div className="max-w-6xl mx-auto px-4 py-20 sm:py-28 relative w-full z-10">
-          <p className="text-lux-gold/90 tracking-[0.35em] uppercase text-[10px] sm:text-xs">Live The Excellence</p>
+          <p className="text-white tracking-[0.35em] uppercase text-[10px] sm:text-xs">Live The Excellence</p>
           <h1 className="font-display text-white leading-[0.95] mt-4 text-6xl sm:text-8xl">
             Timeless
             <span className="block text-lux-gold">Luxury.</span>
           </h1>
-          <p className="max-w-xl text-lux-subtle mt-6 text-base sm:text-lg">Where architectural innovation meets refined elegance — homes crafted for comfort, serenity, and prestige.</p>
+          <p className="max-w-xl text-white/80 mt-6 text-base sm:text-lg">Where architectural innovation meets refined elegance — homes crafted for comfort, serenity, and prestige.</p>
           <div className="mt-8 flex gap-3 sm:gap-4">
             <button className="px-5 sm:px-6 py-2.5 rounded-full bg-lux-gold text-black font-medium hover:bg-lux-goldMuted transition-colors">Explore</button>
             <button className="px-5 sm:px-6 py-2.5 rounded-full border border-white/30 text-white hover:border-lux-gold hover:text-lux-gold transition-colors">Book a Viewing</button>

@@ -5,6 +5,17 @@
     <link rel="icon" type="image/png" href="./public/PearlOakLogo_another.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PearlOak</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const isLight = saved === 'light';
+          const root = document.documentElement;
+          if (isLight) root.classList.add('light');
+          else root.classList.remove('light');
+        } catch (_) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
