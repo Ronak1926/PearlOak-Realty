@@ -2,11 +2,17 @@ import User from '../models/user.model'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import type { Request, Response, NextFunction } from 'express'
-import { otpEmailTemplates, sendEmail } from '../utills/mailer'
+import { otpEmailTemplate, sendEmail } from '../utills/mailer'
 
 export const signup = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username, email, password } = req.body as { username: string; email: string; password: string }
+    console.log("SMTP_HOST:", process.env.SMTP_HOST);
+    console.log("SMTP_PORT:", process.env.SMTP_PORT);
+    console.log("SMTP_USER:", process.env.SMTP_USER);
+    console.log("SMTP_PASS:", process.env.SMTP_PASS ? "LOADED" : "MISSING");
+    console.log("EMAIL_FROM:", process.env.EMAIL_FROM);
+
 
     const salt = bcrypt.genSaltSync(10)
     const hashedPassword = bcrypt.hashSync(password, salt)
@@ -35,7 +41,7 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
          await sendEmail({
           to: email,
           subject: 'Verify your email',
-          html: otpEmailTemplates(otp),
+          html: otpEmailTemplate(otp),
       })
         return res.status(201).json({
           success: true,
@@ -245,7 +251,7 @@ export const resendOtp = async (req: Request, res: Response) => {
      user.otpExpires = new Date(Date.now() + (10*60*1000))
 
      await user.save()
-     await sendEmail({to: email, subject: 'Your OTP code', html: otpEmailTemplates(otp)})
+     await sendEmail({to: email, subject: 'Your OTP code', html: otpEmailTemplate(otp)})
      return res.status(200).json({success: true, message: 'OTP resent to email'})
   } catch(error : any) {
     return res.status(500).json({

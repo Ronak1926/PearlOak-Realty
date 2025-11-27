@@ -1,10 +1,15 @@
-import express, { Request, Response, NextFunction } from 'express'
 import dotenv from 'dotenv'
+dotenv.config()
+if (!process.env.SMTP_HOST) {
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') })
+}
+import express, { Request, Response, NextFunction } from 'express'
 import mongoose from 'mongoose'
 import userRouter from './routes/user.route'
 import authRouter from './routes/auth.route'
 import cors, {CorsOptions} from "cors";
-dotenv.config()
+import path from 'path'
+
 const app = express()
 app.use(express.json())
 
