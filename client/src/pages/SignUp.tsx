@@ -41,9 +41,9 @@ const SignUp: React.FC = () => {
 
     try {
       const res = await http.post('/auth/signup', formData)
-      const user = res?.data?.user
-      dispatch(signInSuccess(user))
-      navigate('/')
+      const email = res?.data?.email || formData.email
+      dispatch(signInSuccess(null))
+      navigate(`/verify-email?email=${encodeURIComponent(email)}`)
     } catch (err: any) {
       const data = err.response?.data
       if (data?.fieldErrors) {

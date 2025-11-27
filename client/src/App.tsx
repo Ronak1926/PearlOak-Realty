@@ -8,7 +8,7 @@ import Profile from './pages/Profile'
 import Header from './components/Header'
 import PrivateRoute from './components/PrivateRoute'
 import Footer from './components/Footer'
-
+import VerifyEmail from './pages/VerifyEmail'
 const App: React.FC = () => {
   return (
     <BrowserRouter>
@@ -17,6 +17,7 @@ const App: React.FC = () => {
         <Route path='/' element={<Home/>}/>
         <Route path='/signin' element={<SignIn/>}/>
         <Route path='/signup' element={<SignUp/>}/>
+        <Route path='/verify-email' element={<VerifyEmail/>}/>
         <Route path='/about' element={<About/>}/>
         <Route element={<PrivateRoute/>}>
           <Route path='/profile' element={<Profile/>} />

@@ -12,6 +12,14 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
     const hashedPassword = bcrypt.hashSync(password, salt)
     // const newUser = new User({ username, email, password: hashedPassword })
      const otp = (Math.floor(100000 + Math.random() * 900000)).toString()
+    
+     const existing = await User.findOne({ $or: [ { email }, { username } ] })
+      if (existing) {
+        const fieldErrors: Record<string, string[]> = {}
+        if (existing.username === username) fieldErrors.username = ['Username is already taken']
+        if (existing.email === email) fieldErrors.email = ['Email is already registered']
+        return res.status(409).json({ success: false, fieldErrors })
+      }
 
      const newUser = new User ({
       username,
@@ -23,15 +31,20 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
      })
     try {
       await newUser.save()
-      await sendEmail({
-        to: email,
-        subject: 'Verify your email',
-        html: otpEmailTemplates(otp),
+      try {
+         await sendEmail({
+          to: email,
+          subject: 'Verify your email',
+          html: otpEmailTemplates(otp),
       })
-
-      return res.status(201).json({
-        success: true,
-        message: 'OTP sent to email. Please verify to complete the singup.', email})
+        return res.status(201).json({
+          success: true,
+          message: 'OTP sent to email. Please verify to complete the singup.', email
+        })
+      } catch (mailErr: any) {
+          console.error('Email sending failed:', mailErr?.message || mailErr)
+          return res.status(201).json({ success: true, message: 'Account created. Failed to send OTP email. Try resend.', email })
+      }      
     } catch (error: any) {
     if (error && (error.code === 11000 || error.code === '11000')) {
       const fieldErrors: Record<string, string[]> = {};
@@ -47,6 +60,7 @@ export const signup = async (req: Request, res: Response, next: NextFunction) =>
 
       return res.status(409).json({ success: false, fieldErrors });
     }
+      console.error('Signup save failed:', error?.message || error)
       return res.status(500).json({ success: false, message: 'Failed to create user' })
     }
   } catch (error: any) {
