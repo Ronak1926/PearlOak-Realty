@@ -26,7 +26,7 @@ const About = () => {
               <span className="text-lux-text font-medium">Builder Schemes for New Homes:</span>
               Verified builders can publish project details, launch offers, payment plans, and exclusive
               schemes—giving buyers clarity before visiting the site.
-            </li> 
+            </li>
 
             <li>
               <span className="text-lux-text font-medium">Individual Sell Listings:</span>
