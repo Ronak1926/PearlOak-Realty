@@ -8,7 +8,7 @@ const router = express.Router();
 router.post(
   '/signup',
   signupValidation,
-  (req: Request, res: Response, next: NextFunction) => {
+  (req: Request, res: Response) => {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
@@ -23,14 +23,14 @@ router.post(
       return res.status(400).json({ success: false, fieldErrors });
     }
 
-    signup(req, res, next);
+    signup(req, res);
   }
 );
 
 router.post(
   '/signin',
   signinValidation,
-  (req: Request, res: Response, next: NextFunction) => {
+  (req: Request, res: Response) => {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
