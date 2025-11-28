@@ -128,3 +128,27 @@ export const deleteProperty= async(req: Request, res: Response) => {
         })
     }
 }
+
+
+export const getProperty = async(req: Request, res: Response) => {
+    try {
+        const {id} = req.params
+        const doc = await Property.findById(id)
+        if(!doc) {
+            return res.status(400).json({
+                success: false,
+                message: "Property Not found!"
+            })
+        }
+        return res.status(200).json({
+            success: true,
+            data: doc
+        })
+    } catch (error:any) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch property",
+            error: error?.message
+        })
+    }
+}

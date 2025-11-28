@@ -3,7 +3,7 @@ import { requireAuth } from "../middleware/auth"
 import { uploadPropetyImages } from "../middleware/upload"
 import { createPropertyValidation, idParamValidation } from "../validators/property.validators"
 import { validationResult } from "express-validator"
-import { createProperty } from "../controllers/property.controller"
+import { createProperty, getProperty } from "../controllers/property.controller"
 import { deleteProperty } from "../controllers/property.controller"
 const router = express.Router()
 
@@ -16,8 +16,17 @@ router.post('/', requireAuth, uploadPropetyImages, createPropertyValidation, (re
     return createProperty(req, res)
 })
 
-
-
+// get by ID
+router.get("/:id", idParamValidation, (req: Request, res: Response) => {
+    const errors = validationResult(req)
+    if(!errors.isEmpty()){
+        return res.status(400).json({
+            success: false,
+            fieldErrors: errors.mapped()
+        })
+    }
+    return getProperty(req, res)
+})
 
 // Delete
 router.delete(':/id', requireAuth, idParamValidation, (req: Request, res: Response) => {
