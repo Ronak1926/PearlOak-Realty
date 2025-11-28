@@ -152,3 +152,30 @@ export const getProperty = async(req: Request, res: Response) => {
         })
     }
 }
+
+
+export const listProperties = async(req: Request, res: Response) => {
+    try {
+        const {owner, city, type, listingType} = req.query as any
+        const filter: any = {}
+        if(owner) filter.owner = owner
+        if(city) filter.city = city
+        if(type) filter.type = type
+        if(listingType) filter.listingType = listingType
+
+        const items = await Property.find(filter).sort({
+            createdAt: -1
+        })
+        return res.status(200).json({
+            success: true,
+            data: items
+        })
+    } catch (error:any) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to list properties",
+            error: error?.message
+        })
+        
+    }
+}

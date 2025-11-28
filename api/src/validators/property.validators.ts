@@ -35,5 +35,12 @@ export const createPropertyValidation = [
   body('privateGarden').optional().isBoolean().toBoolean(),
 ]
 
+export const listQueryValidation = [
+  query('owner').optional().isMongoId(),
+  query('city').optional().isString(),
+  query('type').optional().isIn(['bungalow', 'flat', 'villa', 'commercial', 'shop', 'plot']),
+  query('listingType').optional().isIn(['rent', 'sell']),
+]
+
 
 export const idParamValidation = [param('id').isMongoId()]
