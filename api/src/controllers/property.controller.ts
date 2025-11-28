@@ -1,7 +1,7 @@
 import  type { Request, Response } from "express";
 import Property from '../models/property.model'
 import { validationResult } from "express-validator";
-import { uploadBuffer } from "../utills/cloudinary";
+import { deleteByPublicId, uploadBuffer } from "../utills/cloudinary";
 
 function requiredImageCount(type?:string) {
     if(!type) return 0
@@ -92,5 +92,39 @@ export const createProperty = async(req:Request, res: Response) => {
         })
     } catch(err: any){
         return res.status(500).json({ success: false, message: 'Failed to create property', error: err?.message })
+    }
+}
+
+
+export const deleteProperty= async(req: Request, res: Response) => {
+    try{
+        const {id} = req.params
+        const owner = req.userId
+        const doc = await Property.findById(id)
+        if(!doc) {
+            return res.status(404).json({
+                success: false,
+                message: 'Property not found'
+            })
+        }
+        if(!owner || String(doc.owner) !== String(owner)){
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden'
+            })
+        }
+        await Promise.all((doc.images || []).map((img) => deleteByPublicId(img.publicId)))
+        await doc.deleteOne()
+
+        return res.status(200).json({
+            success: true,
+            message: 'Deleted'
+        })
+    } catch(err: any) {
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to Delete property',
+            error: err?.message
+        })
     }
 }

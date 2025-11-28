@@ -34,3 +34,6 @@ export const createPropertyValidation = [
 
   body('privateGarden').optional().isBoolean().toBoolean(),
 ]
+
+
+export const idParamValidation = [param('id').isMongoId()]

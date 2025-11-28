@@ -1,11 +1,12 @@
 import express, {Request, Response} from "express"
 import { requireAuth } from "../middleware/auth"
 import { uploadPropetyImages } from "../middleware/upload"
-import { createPropertyValidation } from "../validators/property.validators"
+import { createPropertyValidation, idParamValidation } from "../validators/property.validators"
 import { validationResult } from "express-validator"
 import { createProperty } from "../controllers/property.controller"
 const router = express.Router()
 
+//create
 router.post('/', requireAuth, uploadPropetyImages, createPropertyValidation, (req: Request, res: Response) => {
     const errors = validationResult(req)
     if(!errors.isEmpty()){
@@ -13,4 +14,20 @@ router.post('/', requireAuth, uploadPropetyImages, createPropertyValidation, (re
     }
     return createProperty(req, res)
 })
+
+
+
+
+// Delete
+router.delete(':/id', requireAuth, idParamValidation, (req: Request, res: Response) => {
+    const errors = validationResult(req)
+    if(!errors.isEmpty()) return res.status(400).json({
+        success: false, fieldErrors: errors.mapped()
+    })
+    return deleteProperty(req, res)
+})
+
+
 export default router
+
+
