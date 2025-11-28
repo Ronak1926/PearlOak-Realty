@@ -15,7 +15,7 @@ export interface Iproperty extends Document{
     rentPricePerMonth?: number
     salePrice?: number
     bhk?: number
-    parkingSports?: number
+    parkingSpots?: number
     floors?: number
     privateGarden?: boolean
     images: {url: string; publicId: string} []
@@ -56,42 +56,33 @@ const propertySchema = new Schema<Iproperty>(
         sizeSqFt: {
             type: Number,
             required: true,
-            trim: true,
             min: 0
-        },
-        listingType: {
-            type: String,
-            enum:['rent','sell'],
-            required: true
         },
         rentPricePerMonth: {
             type: Number,
             min: 0,
-            trim:true,
         },
         salePrice: {
             type: Number,
-            trim: true,
             min: 0
         },
         bhk: {
             type: Number,
-            trim:true,
             min: 0
         },
-        parkingSports: {
+        parkingSpots: {
             type: Number,
             min: 0,
             default: 0
         },
-        floors:{
+        floors: {
             type: Number,
             min: 0,
             default: 0
         },
         privateGarden: {
             type: Boolean,
-            default:false
+            default: false
         },
         images: {
             type:[imageSchema],
@@ -102,4 +93,4 @@ const propertySchema = new Schema<Iproperty>(
 )
 
 const Property: Model<Iproperty> = mongoose.model<Iproperty>('Property',propertySchema)
-export default propertySchema
+export default Property
