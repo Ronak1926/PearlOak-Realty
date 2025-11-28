@@ -76,6 +76,7 @@ const propertySchema = new Schema<Iproperty>(
         },
         bhk: {
             type: Number,
+            trim:true,
             min: 0
         },
         parkingSports: {
