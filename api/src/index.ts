@@ -7,6 +7,7 @@ import express, { Request, Response, NextFunction } from 'express'
 import mongoose from 'mongoose'
 import userRouter from './routes/user.route'
 import authRouter from './routes/auth.route'
+import propertyRouter from './routes/property.route'
 import cors, {CorsOptions} from "cors";
 import path from 'path'
 
@@ -41,6 +42,7 @@ app.use(cors(corsOptions));
 
 app.use('/api/user', userRouter)
 app.use('/api/auth', authRouter)
+app.use('/api/properties', propertyRouter)
 
 app.use((error: any, req: Request, res: Response, next: NextFunction) => {
   const statusCode = error?.statusCode || 500
