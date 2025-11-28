@@ -4,6 +4,7 @@ import { uploadPropetyImages } from "../middleware/upload"
 import { createPropertyValidation, idParamValidation } from "../validators/property.validators"
 import { validationResult } from "express-validator"
 import { createProperty } from "../controllers/property.controller"
+import { deleteProperty } from "../controllers/property.controller"
 const router = express.Router()
 
 //create
