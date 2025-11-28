@@ -15,7 +15,7 @@ export interface Iproperty extends Document{
     rentPricePerMonth?: number
     salePrice?: number
     bhk?: number
-    parkingSport?: number
+    parkingSports?: number
     floors?: number
     privateGarden?: boolean
     images: {url: string; publicId: string} []
@@ -78,7 +78,7 @@ const propertySchema = new Schema<Iproperty>(
             type: Number,
             min: 0
         },
-        parkingSport: {
+        parkingSports: {
             type: Number,
             min: 0,
             default: 0
