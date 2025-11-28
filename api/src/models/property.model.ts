@@ -1,5 +1,5 @@
 import mongoose, {Schema, Document, Model, Types} from "mongoose";
-export type PropertyType = 'bunglow' | 'flat' | 'villa' | 'commercial' | 'shop' | 'plot'
+export type PropertyType = 'bungalow' | 'flat' | 'villa' | 'commercial' | 'shop' | 'plot'
 
 export type ListingType = 'rent' | 'sell'
 
