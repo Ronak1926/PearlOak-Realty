@@ -29,7 +29,7 @@ router.get("/:id", idParamValidation, (req: Request, res: Response) => {
 })
 
 // Delete
-router.delete(':/id', requireAuth, idParamValidation, (req: Request, res: Response) => {
+router.delete('/:id', requireAuth, idParamValidation, (req: Request, res: Response) => {
     const errors = validationResult(req)
     if(!errors.isEmpty()) return res.status(400).json({
         success: false, fieldErrors: errors.mapped()
