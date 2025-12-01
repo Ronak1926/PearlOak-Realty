@@ -181,5 +181,64 @@ export const listProperties = async(req: Request, res: Response) => {
 }
 
 export const updateProperty = async(req: Request, res: Response) => {
-    
+    try{
+        const errors = validationResult(req)
+        if(!errors.isEmpty()){
+            return res.status(400).json({
+                success: false,
+                fieldErrors: errors.mapped()
+            })
+        }
+        const {id} = req.params
+        const owner = req.userId
+        const doc = await Property.findById(id)
+        if(!doc) {
+            return res.status(404).json({
+                success: false,
+                message: 'Property not found'
+            })
+        }
+        if(!owner || String(doc.owner) !== String(owner)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden'
+            })
+        }
+
+        const body = req.body
+
+        const files = (((req as any).files as any[]) || []) as any 
+        if(files.length) {
+            const needed = requiredImageCount(body.type || doc.type) 
+            const uploads = await Promise.all(files.slice(0, needed).map((file:any) => uploadBuffer(file.buffer)))
+
+            await Promise.all((doc.images || []).map((img) => deleteByPublicId(img.publicId)))
+            body.images = uploads
+        }
+
+        if(body.listingtype === 'rent' && (body.rentPricePerMonth === undefined || body.rentPricePerMonth === null)){
+            return res.status(400).json({
+                success: false,
+                message: "rentPricePerMonth is required for rent listings"
+            })
+        }
+
+        if (body.listingType === 'sell' && (body.salePrice === undefined || body.salePrice === null)) {
+            return res.status(400).json({ 
+                success: false,
+                message: 'salePrice is required for sell listings' })
+        }
+
+        Object.assign(doc, body)
+        await doc.save()
+        return res.status(200).json({
+            success: true,
+            data: doc 
+        })
+    } catch(err: any) {
+        return res.status(500).json({ 
+            success: false, 
+            message: 'Failed to update property', error: err?.message
+        })
+    }
 }
