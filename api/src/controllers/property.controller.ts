@@ -179,3 +179,7 @@ export const listProperties = async(req: Request, res: Response) => {
         
     }
 }
+
+export const updateProperty = async(req: Request, res: Response) => {
+    
+}

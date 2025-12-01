@@ -44,3 +44,36 @@ export const listQueryValidation = [
 
 
 export const idParamValidation = [param('id').isMongoId()]
+
+
+export const updatePropertyValidation = [
+  param('id').isMongoId(),
+  body('name').optional().isString().trim().isLength({
+    max:120
+  }),
+  body('type').optional().isIn(['bungalow', 'flat', 'villa', 'commercial', 'shop', 'plot']),
+  body('location').optional().isString().trim(),
+  body('city').optional().isString().trim(),
+  body('pincode').optional().isString().trim().isLength({ 
+    min: 4,
+    max: 10
+  }),
+  body('sizeSqFt').optional().isFloat({ min: 0 }).toFloat(),
+  body('listingType').optional().isIn(['rent', 'sell']),
+  body('rentPricePerMonth').optional().isFloat({ 
+    min: 0 
+  }).toFloat(),
+  body('salePrice').optional().isFloat({
+    min: 0 
+  }).toFloat(),
+  body('bhk').optional().isInt({ 
+    min: 0 
+  }).toInt(),
+  body('parkingSpots').optional().isInt({ 
+    min: 0 
+  }).toInt(),
+  body('floors').optional().isInt({
+    min: 0 
+  }).toInt(),
+  body('privateGarden').optional().isBoolean().toBoolean(),
+]

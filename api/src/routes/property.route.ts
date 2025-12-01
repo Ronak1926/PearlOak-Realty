@@ -1,9 +1,9 @@
 import express, {Request, Response} from "express"
 import { requireAuth } from "../middleware/auth"
 import { uploadPropetyImages } from "../middleware/upload"
-import { createPropertyValidation, idParamValidation, listQueryValidation } from "../validators/property.validators"
+import { createPropertyValidation, idParamValidation, listQueryValidation, updatePropertyValidation } from "../validators/property.validators"
 import { validationResult } from "express-validator"
-import { createProperty, getProperty, listProperties } from "../controllers/property.controller"
+import { createProperty, getProperty, listProperties, updateProperty } from "../controllers/property.controller"
 import { deleteProperty } from "../controllers/property.controller"
 const router = express.Router()
 
@@ -49,6 +49,20 @@ router.get('/', listQueryValidation, (req: Request, res: Response) => {
     }
     return listProperties(req,res)
 })
+
+
+// update with optional images replacing previous
+
+router.patch('/:id', requireAuth, uploadPropetyImages, updatePropertyValidation, (req: Request, res: Response) => {
+    const errors = validationResult(req)
+    if(!errors.isEmpty()){
+        return res.status(400).json({
+            success: false,
+            fieldErrors: errors.mapped()
+        })
+    }
+    return updateProperty(req, res)
+} )
 
 
 export default router
