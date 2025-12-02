@@ -13,3 +13,21 @@ body {
   background: #c7a87b40; /* gold with transparency */
   color: #e5e5e5;
 }
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #121213; /* theme surface */
+  border-radius: 999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #c7a87b; /* theme gold */
+  border-radius: 999px;
+  border: 2px solid #121213; /* padding look */
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #c7a87b #121213;
+}
