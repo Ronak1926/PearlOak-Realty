@@ -42,6 +42,9 @@ const Header: React.FC = () => {
             <Link to="/">
               <li className="hover:text-lux-gold transition-colors cursor-pointer">Home</li>
             </Link>
+            <Link to="/properties">
+            <li className="hover:text-lux-gold transition-colors cursor-pointer">Properties</li>
+          </Link>
             <Link to="/about">
               <li className="hover:text-lux-gold transition-colors cursor-pointer">About</li>
             </Link>
@@ -85,6 +88,9 @@ const Header: React.FC = () => {
         <ul className="sm:hidden bg-lux-card border-t border-white/10 shadow-lux flex flex-col gap-4 py-4 px-6 font-medium text-lux-text">
           <Link to="/">
             <li className="hover:text-lux-gold transition-colors cursor-pointer">Home</li>
+          </Link>
+          <Link to="/properties">
+            <li className="hover:text-lux-gold transition-colors cursor-pointer">Properties</li>
           </Link>
           <Link to="/about">
             <li className="hover:text-lux-gold transition-colors cursor-pointer">About</li>
