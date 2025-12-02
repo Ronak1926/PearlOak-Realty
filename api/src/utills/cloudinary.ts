@@ -23,7 +23,7 @@ export async function uploadBuffer(buffer: Buffer, folder = 'properties') {
                 if(error || !result){
                     return reject(error || new Error('Upload failed'))
                 } 
-                resolve({url: result.secure_url, publicId: result.public_Id})
+                resolve({url: result.secure_url, publicId: result.public_id})
             }
         )
         stream.end(buffer)
