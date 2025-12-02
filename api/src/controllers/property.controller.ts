@@ -25,29 +25,54 @@ export const createProperty = async(req:Request, res: Response) => {
         const {
             name,
             type,
+            description,
+
             location,
             city,
             pincode,
+            address,
+            landmark,
+
+            builtYear,
             sizeSqFt,
+            lotSizeSqFt,
+            bhk,
+            bathrooms,
+            balconies,
+            floors,
+            furnishing,
+            parkingSpots,
+
+            hasNaturalLight,
+            hasCrossVentilation,
+            windowCount,
+            ventilationType,
+            ventilationFeatures,
+
             listingType,
             rentPricePerMonth,
             salePrice,
-            bhk,
-            parkingSpots,
-            floors,
+            securityDeposit,
+            maintenanceFee,
+            availabilityStatus,
+            amenities,
+
             privateGarden,
+            terrace,
+            lawnAreaSqFt,
+
         } = req.body
 
         if (listingType === 'rent' && (rentPricePerMonth === undefined || rentPricePerMonth === null)){
             return res.status(400).json({
                 success: false,
-                message: "rentPriecePerMonth is required for the rent listings"
+                message: "rentPricePerMonth is required for the rent listings"
             })
         }
 
         if (listingType === "sale" && (salePrice === undefined || salePrice === null)) {
             return res.status(400).json({
-                sucess:false,
+                success:false,
                 message: "salePrice is required for sale listings"
             })
         }
@@ -72,17 +97,36 @@ export const createProperty = async(req:Request, res: Response) => {
             owner,
             name,
             type,
+            description,
             location,
             city,
             pincode,
+            address,
+            landmark,
+            builtYear,
             sizeSqFt,
+            lotSizeSqFt,
+            bhk,
+            bathrooms,
+            balconies,
+            floors,
+            furnishing,
+            parkingSpots,
+            hasNaturalLight,
+            hasCrossVentilation,
+            windowCount,
+            ventilationType,
+            ventilationFeatures,
             listingType,
             rentPricePerMonth,
             salePrice,
-            bhk,
-            parkingSpots,
-            floors,
+            securityDeposit,
+            maintenanceFee,
+            availabilityStatus,
+            amenities,
             privateGarden,
+            terrace,
+            lawnAreaSqFt,
             images: uploads,
         })
 
@@ -216,7 +260,7 @@ export const updateProperty = async(req: Request, res: Response) => {
             body.images = uploads
         }
 
-        if(body.listingtype === 'rent' && (body.rentPricePerMonth === undefined || body.rentPricePerMonth === null)){
+        if(body.listingType === 'rent' && (body.rentPricePerMonth === undefined || body.rentPricePerMonth === null)){
             return res.status(400).json({
                 success: false,
                 message: "rentPricePerMonth is required for rent listings"
