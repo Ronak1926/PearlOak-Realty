@@ -23,7 +23,7 @@ const PropertiesList: React.FC = () => {
   useEffect(() => {
     (async () => {
       try {
-        const res = await http.get('/api/properties')
+        const res = await http.get('/properties')
         setItems(res.data?.data || [])
       } catch (e: any) {
         setError(e?.response?.data?.message || 'Failed to load properties')

@@ -118,7 +118,7 @@ const PropertiesNew = () => {
         fd.append('privateGarden', String(form.privateGarden))
         images.forEach((file) => fd.append('images', file))
 
-        const res = await http.post('/api/properties',fd, {
+        const res = await http.post('/properties',fd, {
           headers: { 'Content-Type': 'multipart/form-data' },
         })
 
@@ -227,7 +227,7 @@ const PropertiesNew = () => {
             {form.listingType === "rent" && (
               <div>
                 <label htmlFor="Rent" className="block text-sm mb-1">
-                Rent
+                Rent Price
               </label>
 
               <input 
