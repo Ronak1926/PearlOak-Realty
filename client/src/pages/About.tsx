@@ -29,7 +29,7 @@ const About = () => {
             </li>
 
             <li>
-              <span className="text-lux-text font-medium">Individual Sell Listings:</span>
+              <span className="text-lux-text font-medium">Individual Sale Listings:</span>
               Any homeowner can create a premium listing with high-quality photos, documents, property
               details, and pricing insights supported by market data.
             </li>

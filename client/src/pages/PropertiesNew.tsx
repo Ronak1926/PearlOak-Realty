@@ -4,7 +4,7 @@ import { CustomSelect } from "@/components/CustomSelect"
 import {http} from "@/lib/http"
 
 const propertyTypes = ['bungalow','flat','villa','commercial','shop','plot'] as const
-const listingTypes = ['rent', 'sell'] as const
+const listingTypes = ['rent', 'sale'] as const
 
 type PropertyType = typeof propertyTypes[number]
 type ListingType = typeof listingTypes[number]
@@ -74,7 +74,7 @@ const PropertiesNew = () => {
 
       if(form.listingType === "rent" && !form.rentPricePerMonth) return false
 
-      if(form.listingType === "sell" && !form.salePrice) return false
+      if(form.listingType === "sale" && !form.salePrice) return false
 
       if (requiredImages > 0 && images.length < requiredImages) return false;
 
@@ -103,7 +103,7 @@ const PropertiesNew = () => {
           fd.append('rentPricePerMonth', String(form.rentPricePerMonth))
         } 
 
-        if (form.listingType === 'sell'){
+        if (form.listingType === 'sale'){
           fd.append('salePrice', String(form.salePrice))
         } 
         if (form.bhk){
@@ -241,16 +241,16 @@ const PropertiesNew = () => {
               </div>
             )}
 
-            {form.listingType === "sell" && (
+            {form.listingType === "sale" && (
               <div>
-                <label htmlFor="Sell" className="block text-sm mb-1">
+                <label htmlFor="Sale" className="block text-sm mb-1">
                 Sale Price
               </label>
 
               <input 
                 type="number"
                 name="salePrice" 
-                id="Sell"
+                id="Sale"
                 value={form.salePrice}
                 onChange={handleChange}
                 className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"

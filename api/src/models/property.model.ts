@@ -1,7 +1,7 @@
 import mongoose, {Schema, Document, Model, Types} from "mongoose";
 export type PropertyType = 'bungalow' | 'flat' | 'villa' | 'commercial' | 'shop' | 'plot'
 
-export type ListingType = 'rent' | 'sell'
+export type ListingType = 'rent' | 'sale'
 
 export interface Iproperty extends Document{
     owner: Types.ObjectId

@@ -45,10 +45,10 @@ export const createProperty = async(req:Request, res: Response) => {
             })
         }
 
-        if (listingType === "sell" && (salePrice === undefined || salePrice === null)) {
+        if (listingType === "sale" && (salePrice === undefined || salePrice === null)) {
             return res.status(400).json({
                 sucess:false,
-                message: "salePrice is required for sell listings"
+                message: "salePrice is required for sale listings"
             })
         }
 
@@ -223,10 +223,10 @@ export const updateProperty = async(req: Request, res: Response) => {
             })
         }
 
-        if (body.listingType === 'sell' && (body.salePrice === undefined || body.salePrice === null)) {
+        if (body.listingType === 'sale' && (body.salePrice === undefined || body.salePrice === null)) {
             return res.status(400).json({ 
                 success: false,
-                message: 'salePrice is required for sell listings' })
+                message: 'salePrice is required for sale listings' })
         }
 
         Object.assign(doc, body)

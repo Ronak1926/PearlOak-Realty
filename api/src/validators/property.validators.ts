@@ -19,7 +19,7 @@ export const createPropertyValidation = [
     .withMessage('The size of the property is required'),
 
   body('listingType')
-    .isIn(['rent', 'sell'])
+    .isIn(['rent', 'sale'])
     .withMessage('Listing type is required'),
 
   body('rentPricePerMonth').optional().isFloat({ min: 0 }).toFloat(),
@@ -39,7 +39,7 @@ export const listQueryValidation = [
   query('owner').optional().isMongoId(),
   query('city').optional().isString(),
   query('type').optional().isIn(['bungalow', 'flat', 'villa', 'commercial', 'shop', 'plot']),
-  query('listingType').optional().isIn(['rent', 'sell']),
+  query('listingType').optional().isIn(['rent', 'sale']),
 ]
 
 
@@ -59,7 +59,7 @@ export const updatePropertyValidation = [
     max: 10
   }),
   body('sizeSqFt').optional().isFloat({ min: 0 }).toFloat(),
-  body('listingType').optional().isIn(['rent', 'sell']),
+  body('listingType').optional().isIn(['rent', 'sale']),
   body('rentPricePerMonth').optional().isFloat({ 
     min: 0 
   }).toFloat(),

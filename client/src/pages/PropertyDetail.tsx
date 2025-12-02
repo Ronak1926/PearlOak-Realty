@@ -10,7 +10,7 @@ type Property = {
   city: string
   pincode: string
   sizeSqFt: number
-  listingType: 'rent' | 'sell'
+  listingType: 'rent' | 'sale'
   rentPricePerMonth?: number
   salePrice?: number
   bhk?: number

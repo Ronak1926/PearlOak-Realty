@@ -9,7 +9,7 @@ type Property = {
   city: string
   location: string
   sizeSqFt: number
-  listingType: 'rent' | 'sell'
+  listingType: 'rent' | 'sale'
   rentPricePerMonth?: number
   salePrice?: number
   images: { url: string }[]
