@@ -11,6 +11,7 @@ import Footer from './components/Footer'
 import VerifyEmail from './pages/VerifyEmail'
 import PropertiesNew from './pages/PropertiesNew'
 import PropertiesList from './pages/PropertyList'
+import PropertyDetail from './pages/PropertyDetail'
 const App: React.FC = () => {
   return (
     <BrowserRouter>
@@ -27,6 +28,8 @@ const App: React.FC = () => {
         <Route path='/about' element={<About/>}/>
 
         <Route path='/properties' element={<PropertiesList/>}/>
+
+        <Route path='/properties/:id' element={<PropertyDetail/>}/>
 
         <Route element={<PrivateRoute/>} >
          <Route path='/properties/new' element={<PropertiesNew/>}/>
