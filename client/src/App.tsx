@@ -10,6 +10,7 @@ import PrivateRoute from './components/PrivateRoute'
 import Footer from './components/Footer'
 import VerifyEmail from './pages/VerifyEmail'
 import PropertiesNew from './pages/PropertiesNew'
+import PropertiesList from './pages/PropertyList'
 const App: React.FC = () => {
   return (
     <BrowserRouter>
@@ -24,6 +25,8 @@ const App: React.FC = () => {
         <Route path='/verify-email' element={<VerifyEmail/>}/>
 
         <Route path='/about' element={<About/>}/>
+
+        <Route path='/properties' element={<PropertiesList/>}/>
 
         <Route element={<PrivateRoute/>} >
          <Route path='/properties/new' element={<PropertiesNew/>}/>
