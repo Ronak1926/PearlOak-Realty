@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { CustomSelect } from "@/components/CustomSelect"
-import http from "@/lib/http"
+import {http} from "@/lib/http"
 
 const propertyTypes = ['bungalow','flat','villa','commercial','shop','plot'] as const
 const listingTypes = ['rent', 'sell'] as const
