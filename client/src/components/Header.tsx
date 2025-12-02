@@ -59,7 +59,7 @@ const Header: React.FC = () => {
         </nav>
 
         <div className="col-span-6 sm:col-span-3 flex items-center justify-end gap-3">
-          <form className="hidden sm:flex border border-white/15 px-3 py-2 rounded-full items-center focus-within:ring-1 focus-within:ring-lux-gold bg-transparent">
+          <form className="hidden sm:flex border border-white/30 px-3 py-2 rounded-full items-center focus-within:ring-1 focus-within:ring-lux-gold bg-transparent">
             <SearchRoundedIcon className="text-lux-subtle" fontSize="small" />
             <input
               type="text"
@@ -85,7 +85,7 @@ const Header: React.FC = () => {
       </div>
 
       {menuOpen && (
-        <ul className="sm:hidden bg-lux-card border-t border-white/10 shadow-lux flex flex-col gap-4 py-4 px-6 font-medium text-lux-text">
+        <ul className="sm:hidden bg-lux-card border-t border-white/25 shadow-lux flex flex-col gap-4 py-4 px-6 font-medium text-lux-text">
           <Link to="/">
             <li className="hover:text-lux-gold transition-colors cursor-pointer">Home</li>
           </Link>

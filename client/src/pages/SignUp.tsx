@@ -73,7 +73,7 @@ const SignUp: React.FC = () => {
   }
 
   return (
-    <div className="p-6 md:max-w-md mx-auto bg-lux-card border border-white/10 shadow-lux rounded-xl mt-10">
+    <div className="p-6 md:max-w-md mx-auto bg-lux-card border border-white/25 shadow-lux rounded-xl mt-10">
       <h1 className="text-3xl text-center font-bold mb-6 text-lux-text font-display">Sign Up</h1>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
@@ -83,7 +83,7 @@ const SignUp: React.FC = () => {
             id="username"
             type="text"
             placeholder="Enter username"
-            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/10 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
+            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
             name="username"
             value={formData.username}
             onChange={handleChange}
@@ -99,7 +99,7 @@ const SignUp: React.FC = () => {
             id="email"
             type="email"
             placeholder="Enter email"
-            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/10 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
+            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
             name="email"
             value={formData.email}
             onChange={handleChange}
@@ -115,7 +115,7 @@ const SignUp: React.FC = () => {
             id="password"
             type={showPassword ? 'text' : 'password'}
             placeholder="Enter password"
-            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/10 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition w-full`}
+            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition w-full`}
             name="password"
             value={formData.password}
             onChange={handleChange}

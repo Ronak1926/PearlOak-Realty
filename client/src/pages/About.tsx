@@ -87,7 +87,7 @@ const About = () => {
           <h2 className="font-display text-2xl">How This Helps You</h2>
           <div className="grid sm:grid-cols-3 gap-6 mt-4">
 
-            <div className="bg-lux-card border border-white/10 rounded-xl p-6 shadow-lux">
+            <div className="bg-lux-card border border-white/20 rounded-xl p-6 shadow-lux">
               <div className="text-lux-gold text-2xl font-display">Buyers</div>
               <p className="text-lux-subtle mt-2">
                 Transparent ratings, area analysis, commute time, AI comparisons, project schemes,
@@ -95,7 +95,7 @@ const About = () => {
               </p>
             </div>
 
-            <div className="bg-lux-card border border-white/10 rounded-xl p-6 shadow-lux">
+            <div className="bg-lux-card border border-white/20 rounded-xl p-6 shadow-lux">
               <div className="text-lux-gold text-2xl font-display">Sellers</div>
               <p className="text-lux-subtle mt-2">
                 Create trusted listings with documents, accurate pricing guidance, and professional
@@ -103,7 +103,7 @@ const About = () => {
               </p>
             </div>
 
-            <div className="bg-lux-card border border-white/10 rounded-xl p-6 shadow-lux">
+            <div className="bg-lux-card border border-white/20 rounded-xl p-6 shadow-lux">
               <div className="text-lux-gold text-2xl font-display">Builders</div>
               <p className="text-lux-subtle mt-2">
                 Showcase projects, highlight amenities, publish schemes, and reach home seekers looking
