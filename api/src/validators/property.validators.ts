@@ -7,16 +7,42 @@ export const createPropertyValidation = [
     .isIn(['bungalow', 'flat', 'villa', 'commercial', 'shop', 'plot'])
     .withMessage('Invalid property type'),
 
+  body('description').optional().isString().trim(),
+
   body('location').isString().trim().notEmpty().withMessage('Location is required'),
 
   body('city').isString().trim().notEmpty().withMessage('City is required'),
 
   body('pincode').isString().trim().notEmpty().withMessage('Pincode is required'),
 
+  body('address').optional().isString().trim(),
+  body('landmark').optional().isString().trim(),
+
+  body('builtYear').optional().isInt({min: 0}).toInt(),
+  
   body('sizeSqFt')
     .isFloat({ min: 0 })
     .toFloat()
     .withMessage('The size of the property is required'),
+
+  body('lotSizeSqFt')
+    .optional()
+    .isFloat({ min: 0 })
+    .toFloat(),
+  
+  body('bhk').optional().isInt({ min: 0 }).toInt(),
+  body('bathrooms').optional().isInt({ min: 0 }).toInt(),
+  body('balconies').optional().isInt({ min: 0 }).toInt(),
+  body('floors').optional().isInt({ min: 0 }).toInt(),
+  body('furnishing').optional().isIn(['unfurnished', 'semi-furnished', 'fully-furnished']),
+  body('parkingSpots').optional().isInt({ min: 0 }).toInt(),
+
+  body('hasNaturalLight').optional().isBoolean().toBoolean(),
+  body('hasCrossVentilation').optional().isBoolean().toBoolean(),
+  body('windowCount').optional().isInt({min: 0}).toInt(),
+  body('ventilationType').optional().isIn(['natural', 'mechanical', 'both']),
+  body('ventilationFeatures').optional().isArray(),
+
 
   body('listingType')
     .isIn(['rent', 'sale'])
@@ -25,14 +51,15 @@ export const createPropertyValidation = [
   body('rentPricePerMonth').optional().isFloat({ min: 0 }).toFloat(),
 
   body('salePrice').optional().isFloat({ min: 0 }).toFloat(),
+  body('securityDeposit').optional().isFloat({ min: 0 }).toFloat(),
+  body('maintenanceFee').optional().isFloat({ min: 0 }).toFloat(),
+  body('availabilityStatus').optional().isIn(['available', 'sold', 'occupied']),
 
-  body('bhk').optional().isInt({ min: 0 }).toInt(),
-
-  body('parkingSpots').optional().isInt({ min: 0 }).toInt(),
-
-  body('floors').optional().isInt({ min: 0 }).toInt(),
+  body('amenities').optional().isArray(),
 
   body('privateGarden').optional().isBoolean().toBoolean(),
+  body('terrace').optional().isBoolean().toBoolean(),
+  body('lawnAreaSqFt').optional().isFloat({min: 0}).toFloat(),
 ]
 
 export const listQueryValidation = [
