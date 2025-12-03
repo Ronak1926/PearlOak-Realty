@@ -75,7 +75,7 @@ const Header: React.FC = () => {
             <div className="flex items-center gap-2">
               <img src={Logo} alt="Logo" className="w-12" />
               <h1 className={`font-display font-semibold text-xl ${textColor}`}>
-                <span className="text-pearl-text">PearlOak</span> Realty
+                <span>PearlOak</span> Realty
               </h1>
             </div>
           </Link>
