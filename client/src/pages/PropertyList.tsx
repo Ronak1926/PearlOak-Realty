@@ -34,12 +34,12 @@ const PropertiesList: React.FC = () => {
   }, [])
 
   return (
-    <main className="max-w-6xl mx-auto px-4 py-12">
+    <main className="max-w-6xl mx-auto px-4 py-12 bg-pearl-bg text-pearl-text">
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-display text-2xl sm:text-3xl">Properties</h1>
         <Link
           to="/properties/new"
-          className="px-4 py-2 rounded-full bg-lux-gold text-black font-medium"
+          className="px-4 py-2 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-white font-medium"
         >
           Add Property
         </Link>
@@ -53,7 +53,7 @@ const PropertiesList: React.FC = () => {
       )}
 
       {!loading && !error && items.length === 0 && (
-        <p className="text-lux-subtle mt-6">
+        <p className="text-pearl-subtle mt-6">
           No properties found. Add your first property!
         </p>
       )}
@@ -63,9 +63,9 @@ const PropertiesList: React.FC = () => {
           <Link
             key={p._id}
             to={`/properties/${p._id}`}
-            className="bg-lux-card border border-lux-border rounded-xl overflow-hidden hover:opacity-95"
+            className="bg-pearl-card border border-pearl-border rounded-xl overflow-hidden hover:shadow-pearl transition-shadow"
           >
-            <div className="aspect-[4/3] bg-lux-surface">
+            <div className="aspect-[4/3] bg-pearl-surface">
               {p.images?.[0]?.url && (
                 <img
                   src={p.images[0].url}
@@ -78,13 +78,13 @@ const PropertiesList: React.FC = () => {
             <div className="p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-medium">{p.name || p.type}</h3>
-                <span className="text-lux-gold">
+                <span className="text-pearl-primary">
                   {p.listingType === 'rent'
                     ? `₹${p.rentPricePerMonth}/mo`
                     : `₹${p.salePrice}`}
                 </span>
               </div>
-              <p className="text-sm text-lux-subtle mt-1">
+              <p className="text-sm text-pearl-subtle mt-1">
                 {p.city} • {p.sizeSqFt} sqft
               </p>
             </div>

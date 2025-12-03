@@ -24,14 +24,14 @@ const ConfirmModal = ({
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="bg-lux-card border border-white/25 rounded-xl p-6 w-[90%] max-w-sm shadow-lux">
-        <h2 className="text-lg font-semibold text-lux-text mb-2">{title}</h2>
+      <div className="bg-pearl-card border border-pearl-border rounded-xl p-6 w-[90%] max-w-sm shadow-pearl text-pearl-text">
+        <h2 className="text-lg font-semibold text-pearl-text mb-2">{title}</h2>
         {description ? (
-          <p className="text-sm text-lux-subtle mb-5">{description}</p>
+          <p className="text-sm text-pearl-subtle mb-5">{description}</p>
         ) : null}
         <div className="flex justify-end gap-3">
           <button
-            className="px-4 py-2 rounded-lg border border-white/25 bg-lux-surface text-white hover:opacity-90"
+            className="px-4 py-2 rounded-lg border border-pearl-border bg-pearl-mutedBtn text-pearl-text hover:bg-pearl-mutedHover"
             onClick={onCancel}
           >
             {cancelText}
@@ -40,7 +40,7 @@ const ConfirmModal = ({
             className={
               confirmVariant === 'danger'
                 ? 'px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600'
-                : 'px-4 py-2 rounded-lg bg-lux-gold text-black hover:bg-lux-goldMuted'
+                : 'px-4 py-2 rounded-lg bg-pearl-primary text-white hover:bg-pearl-primaryHover'
             }
             onClick={onConfirm}
           >

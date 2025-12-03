@@ -25,23 +25,23 @@ const Profile: React.FC = () => {
 
   const { currentUser } = useSelector((state: RootState) => state.user)
   return (
-    <div className='p-3 max-w-lg mx-auto'>
-      <h1 className='text-3xl font-semibold text-center my-7 text-lux-text font-display'>
+    <div className='p-3 max-w-lg mx-auto bg-pearl-bg text-pearl-text'>
+      <h1 className='text-3xl font-semibold text-center my-7 text-pearl-text font-display'>
           Profile
       </h1>
-      <form className='flex flex-col gap-4 bg-lux-card border border-white/25 rounded-xl p-4 shadow-lux'>
+      <form className='flex flex-col gap-4 bg-pearl-card border border-pearl-border rounded-xl p-4 shadow-pearl'>
         <img src={currentUser?.avatar} alt="profile" className='rounded-full h-24 w-24 object-cover cursor-pointer self-center mt-2 ring-1 ring-white/10'/>
-        <input type="text" placeholder='username' id='username' className='bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold' />
-        <input type="email" placeholder='email' id='email' className='bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold' />
-        <input type="password" placeholder='password' id='password' className='bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold' />
-        <button className='bg-lux-gold text-black rounded-lg p-2 md:p-3 uppercase hover:bg-lux-goldMuted disabled:opacity-80'>Update</button>
+        <input type="text" placeholder='username' id='username' className='bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary' />
+        <input type="email" placeholder='email' id='email' className='bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary' />
+        <input type="password" placeholder='password' id='password' className='bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary' />
+        <button className='bg-pearl-primary text-white rounded-lg p-2 md:p-3 uppercase hover:bg-pearl-primaryHover disabled:opacity-80'>Update</button>
       </form>
       <div className="flex justify-center items-center gap-4 mt-5">
-        <button className="bg-lux-surface text-white border border-white/25 px-5 py-2 rounded-lg shadow-lux hover:text-white transition focus:ring-2 focus:ring-lux-gold" onClick={handleDelete}>
+        <button className="bg-pearl-mutedBtn text-pearl-text border border-pearl-border px-5 py-2 rounded-lg shadow-pearl hover:bg-pearl-surface transition focus:ring-2 focus:ring-pearl-primary" onClick={handleDelete}>
           Delete account
         </button>
 
-        <button className="bg-lux-surface text-white border border-white/25 px-5 py-2 rounded-lg shadow-lux hover:text-white transition focus:ring-2 focus:ring-lux-gold" onClick={handleSignOut}>
+        <button className="bg-pearl-mutedBtn text-pearl-text border border-pearl-border px-5 py-2 rounded-lg shadow-pearl hover:bg-pearl-surface transition focus:ring-2 focus:ring-pearl-primary" onClick={handleSignOut}>
           Sign out
         </button>
       </div>

@@ -38,30 +38,30 @@ export function CustomSelect<T extends string>({
 
   return (
     <div className="relative" ref={ref}>
-      <label className="block text-sm mb-1">{label}</label>
+      <label className="block text-sm mb-1 text-pearl-subtle">{label}</label>
 
       <button
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 flex justify-between items-center"
+        className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border flex justify-between items-center text-pearl-text"
       >
         <span className="truncate">{value || placeholder}</span>
-        <span className="text-lux-gold ml-2">▾</span>
+        <span className="text-pearl-primary ml-2">▾</span>
       </button>
 
       {open && (
         <ul
           role="listbox"
-          className="absolute z-20 mt-1 w-full bg-lux-surface border border-white/20 rounded-md shadow-lg max-h-52 overflow-auto custom-scrollbar"
+          className="absolute z-20 mt-1 w-full bg-pearl-card border border-pearl-border rounded-md shadow-pearl max-h-52 overflow-auto custom-scrollbar text-pearl-text"
         >
           {options.map(opt => (
             <li
               key={opt}
               role="option"
               aria-selected={opt === value}
-              className={`px-3 py-2 cursor-pointer hover:bg-lux-gold hover:text-black ${opt === value ? 'bg-white/25' : ''}`}
+              className={`px-3 py-2 cursor-pointer hover:bg-pearl-primary hover:text-white ${opt === value ? 'bg-pearl-mutedBtn' : ''}`}
               onClick={() => {
                 onChange(opt);
                 setOpen(false);

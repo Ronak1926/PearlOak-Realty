@@ -32,9 +32,13 @@ const OAuth: React.FC = () => {
     }
   }
   return (
-    <button type='button' onClick={handleGoogleClick} className="bg-lux-bg text-white p-3 rounded-lg uppercase hover:opacity-95 disabled:opacity-70 flex items-center justify-center gap-2 transition-all">
-            Continue With Google
-        </button>
+    <button
+      type='button'
+      onClick={handleGoogleClick}
+      className="bg-pearl-primary text-white p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
+    >
+      Continue With Google
+    </button>
   )
 }
 

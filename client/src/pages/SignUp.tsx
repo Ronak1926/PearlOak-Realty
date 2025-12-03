@@ -73,17 +73,17 @@ const SignUp: React.FC = () => {
   }
 
   return (
-    <div className="p-6 md:max-w-md mx-auto bg-lux-card border border-white/25 shadow-lux rounded-xl mt-10">
-      <h1 className="text-3xl text-center font-bold mb-6 text-lux-text font-display">Sign Up</h1>
+    <div className="p-6 md:max-w-md mx-auto bg-pearl-card border border-pearl-border shadow-pearl rounded-xl mt-10 text-pearl-text">
+      <h1 className="text-3xl text-center font-bold mb-6 text-pearl-text font-display">Sign Up</h1>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-1">
-          <label htmlFor="username" className="text-xs text-lux-subtle">Username</label>
+          <label htmlFor="username" className="text-xs text-pearl-subtle">Username</label>
           <input
             id="username"
             type="text"
             placeholder="Enter username"
-            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
+            className={`bg-pearl-mutedBtn text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary transition`}
             name="username"
             value={formData.username}
             onChange={handleChange}
@@ -94,12 +94,12 @@ const SignUp: React.FC = () => {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-xs text-lux-subtle">Email</label>
+          <label htmlFor="email" className="text-xs text-pearl-subtle">Email</label>
           <input
             id="email"
             type="email"
             placeholder="Enter email"
-            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition`}
+            className={`bg-pearl-mutedBtn text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary transition`}
             name="email"
             value={formData.email}
             onChange={handleChange}
@@ -110,19 +110,19 @@ const SignUp: React.FC = () => {
         </div>
 
         <div className="flex flex-col gap-1 relative">
-          <label htmlFor="password" className="text-xs text-lux-subtle">Password</label>
+          <label htmlFor="password" className="text-xs text-pearl-subtle">Password</label>
           <input
             id="password"
             type={showPassword ? 'text' : 'password'}
             placeholder="Enter password"
-            className={`bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition w-full`}
+            className={`bg-pearl-mutedBtn text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary transition w-full`}
             name="password"
             value={formData.password}
             onChange={handleChange}
             required
             autoComplete="new-password"
           />
-          <div className="absolute right-3 top-1/2 cursor-pointer text-lux-subtle hover:text-lux-text" onClick={() => setShowPassword(!showPassword)}>
+          <div className="absolute right-3 top-1/2 cursor-pointer text-pearl-subtle hover:text-pearl-text" onClick={() => setShowPassword(!showPassword)}>
             {showPassword ? (
               <VisibilityOutlinedIcon fontSize="small" />
             ) : (
@@ -132,7 +132,7 @@ const SignUp: React.FC = () => {
           {renderFieldErrors('password')}
         </div>
 
-        <button type="submit" disabled={loading} className="bg-lux-gold text-black p-3 rounded-lg uppercase hover:bg-lux-goldMuted disabled:opacity-70 flex items-center justify-center gap-2 transition-all">
+        <button type="submit" disabled={loading} className="bg-pearl-primary text-white p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all">
           {loading ? (
             <>
               <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -149,10 +149,10 @@ const SignUp: React.FC = () => {
 
       </form>
 
-      <p className="text-center text-lux-subtle mt-4">
+      <p className="text-center text-pearl-subtle mt-4">
         Already have an account?{' '}
         <Link to="/signin">
-          <span className="text-lux-gold hover:text-lux-goldMuted font-medium transition block">Sign In</span>
+          <span className="text-pearl-primary hover:text-pearl-primaryHover font-medium transition block">Sign In</span>
         </Link>
       </p>
     </div>

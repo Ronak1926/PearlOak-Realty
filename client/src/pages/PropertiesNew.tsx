@@ -133,7 +133,7 @@ const PropertiesNew = () => {
       }
   };
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8">
+    <main className="max-w-4xl mx-auto px-4 py-8 bg-pearl-bg text-pearl-text">
         <h1 className="font-display text-3xl">Create Property</h1>
 
         <form onSubmit={submit} className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -145,7 +145,7 @@ const PropertiesNew = () => {
                   name="name"
                   id="Name"
                   value={form.name}
-                  onChange={handleChange} className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card" 
+                  onChange={handleChange} className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary" 
                 />
             </div>
             
@@ -166,7 +166,7 @@ const PropertiesNew = () => {
                 name="location"
                 value={form.location} 
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
             </div>
 
@@ -181,7 +181,7 @@ const PropertiesNew = () => {
                 id="City"
                 value={form.city}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
             </div>
 
@@ -196,7 +196,7 @@ const PropertiesNew = () => {
                 id="Pincode"
                 value={form.pincode}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
             </div>
 
@@ -212,7 +212,7 @@ const PropertiesNew = () => {
                 id="Size"
                 value={form.sizeSqFt}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
             </div>
 
@@ -236,7 +236,7 @@ const PropertiesNew = () => {
                 id="Rent"
                 value={form.rentPricePerMonth}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
               </div>
             )}
@@ -253,7 +253,7 @@ const PropertiesNew = () => {
                 id="Sale"
                 value={form.salePrice}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
               </div>
             )}
@@ -266,7 +266,7 @@ const PropertiesNew = () => {
                 id="BHK"
                 value={form.bhk}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
             </div>
 
@@ -278,7 +278,7 @@ const PropertiesNew = () => {
                 id="ParkingSpots"
                 value={form.parkingSpots}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
             </div>
 
@@ -290,7 +290,7 @@ const PropertiesNew = () => {
                 id="Floors"
                 value={form.floors}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-transparent border border-white/25 focus:outline-none focus:ring-2 focus:ring-lux-gold bg-lux-card"
+                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
               />
             </div>
 
@@ -323,12 +323,11 @@ const PropertiesNew = () => {
           <div className="sm:col-span-2 mt-4">
           <button
             disabled={!canSubmit() || submitting}
-            className="px-5 py-2.5 rounded-full bg-lux-gold text-black font-medium disabled:opacity-50"
+            className="px-5 py-2.5 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-white font-medium disabled:opacity-90 mr-3"
           >
             {submitting ? "Creating..." : "Create Property"}
           </button>
-
-          <button type="button" onClick={() => navigate(-1)} className="px-5 py-2.5 rounded-full border border-lux-border">Cancel</button>
+          <button type="button" onClick={() => navigate(-1)} className="px-5 py-2.5 rounded-full border border-pearl-border">Cancel</button>
         </div>
   
 

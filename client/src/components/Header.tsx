@@ -11,72 +11,82 @@ const Header: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const { currentUser } = useSelector((state: RootState) => state.user)
   const location = useLocation()
-  const isHome = location.pathname === '/'
+
+  const isHome = location.pathname === "/"
+
+  const headerStyle = isHome
+    ? "absolute top-0 left-0 right-0 bg-transparent border-transparent"
+    : "sticky top-0 bg-pearl-bg border-b border-white/10 shadow-lux"
+
+  const textColor = isHome ? "text-white" : "text-lux-text"
+  const iconColor = isHome ? "text-white" : "text-lux-text"
+  const hoverColor = isHome ? "hover:text-lux-gold" : "hover:text-lux-gold"
+
+  const searchBox =
+    isHome
+      ? "bg-white/10 border-white/30 focus-within:ring-white"
+      : "bg-transparent border-black/20 focus-within:ring-lux-gold"
+
+  const searchPlaceholder = isHome
+    ? "placeholder:text-white/70"
+    : "placeholder:text-lux-subtle"
+
+  const mobileMenuBg = isHome
+    ? "bg-black/40 backdrop-blur text-white"
+    : "bg-lux-card text-lux-text"
+
   return (
-    <header
-      className={`${
-        isHome
-          ? 'absolute top-0 left-0 right-0 bg-transparent border-transparent'
-          : 'sticky top-0 bg-gradient-to-b from-lux-bg/90 to-transparent backdrop-blur supports-[backdrop-filter]:bg-lux-bg/70 border-b border-white/5'
-      } z-40`}
-    >
-      <div className="max-w-6xl mx-auto px-3 py-3 grid grid-cols-12 items-center gap-3">
+    <header className={`${headerStyle} z-40`}>
+      <div className="max-w-6xl mx-auto px-4 py-3 grid grid-cols-12 items-center gap-3">
+
         <div className="col-span-6 sm:col-span-3 flex">
-           <Link to="/">
-              <div className="flex items-center">
-                  
-                  <img src={Logo} alt="Logo" className='w-14' />
-
-
-                  
-                  <h1 className="font-display font-semibold text-lg sm:text-2xl flex flex-wrap tracking-wide">
-                      <span className="text-lux-gold">PearlOak</span>
-                      <span className="text-lux-text ml-1">Realty</span>
-                  </h1>
-              </div>
+          <Link to="/">
+            <div className="flex items-center gap-2">
+              <img src={Logo} alt="Logo" className="w-12" />
+              <h1 className={`font-display font-semibold text-xl ${textColor}`}>
+                <span className="text-lux-gold">PearlOak</span> Realty
+              </h1>
+            </div>
           </Link>
         </div>
 
         <nav className="hidden sm:flex col-span-6 justify-center">
-          <ul className="flex gap-8 font-medium text-lux-text">
-            <Link to="/">
-              <li className="hover:text-lux-gold transition-colors cursor-pointer">Home</li>
-            </Link>
-            <Link to="/properties">
-            <li className="hover:text-lux-gold transition-colors cursor-pointer">Properties</li>
-          </Link>
-            <Link to="/about">
-              <li className="hover:text-lux-gold transition-colors cursor-pointer">About</li>
-            </Link>
-            <Link to={currentUser ? '/profile' : '/signin'}>
-              {currentUser ? (
-                <li className="hover:text-lux-gold transition-colors cursor-pointer">Profile</li>
-              ) : (
-                <li className="hover:text-lux-gold transition-colors cursor-pointer whitespace-nowrap">Sign In</li>
-              )}
+          <ul className={`flex gap-8 font-medium ${textColor}`}>
+            <Link to="/"><li className={`${hoverColor} cursor-pointer`}>Home</li></Link>
+            <Link to="/properties"><li className={`${hoverColor} cursor-pointer`}>Properties</li></Link>
+            <Link to="/about"><li className={`${hoverColor} cursor-pointer`}>About</li></Link>
+
+            <Link to={currentUser ? "/profile" : "/signin"}>
+              <li className={`${hoverColor} cursor-pointer`}>
+                {currentUser ? "Profile" : "Sign In"}
+              </li>
             </Link>
           </ul>
         </nav>
 
         <div className="col-span-6 sm:col-span-3 flex items-center justify-end gap-3">
-          <form className="hidden sm:flex border border-white/30 px-3 py-2 rounded-full items-center focus-within:ring-1 focus-within:ring-lux-gold bg-transparent">
-            <SearchRoundedIcon className="text-lux-subtle" fontSize="small" />
+
+          <form
+            className={`hidden sm:flex px-3 py-2 rounded-full items-center border shadow-lux ${searchBox}`}
+          >
+            <SearchRoundedIcon className={`${iconColor}`} fontSize="small" />
+
             <input
               type="text"
               placeholder="Search"
-              className="bg-transparent focus:outline-none w-32 sm:w-40 px-2 text-sm placeholder:text-lux-subtle text-lux-text"
+              className={`bg-transparent focus:outline-none w-40 px-2 text-sm ${textColor} ${searchPlaceholder}`}
             />
           </form>
 
           <div className="sm:hidden">
             {menuOpen ? (
               <CloseRoundedIcon
-                className="text-2xl cursor-pointer text-lux-text"
+                className={`text-2xl cursor-pointer ${iconColor}`}
                 onClick={() => setMenuOpen(false)}
               />
             ) : (
               <MenuRoundedIcon
-                className="text-2xl cursor-pointer text-lux-text"
+                className={`text-2xl cursor-pointer ${iconColor}`}
                 onClick={() => setMenuOpen(true)}
               />
             )}
@@ -85,30 +95,24 @@ const Header: React.FC = () => {
       </div>
 
       {menuOpen && (
-        <ul className="sm:hidden bg-lux-card border-t border-white/25 shadow-lux flex flex-col gap-4 py-4 px-6 font-medium text-lux-text">
-          <Link to="/">
-            <li className="hover:text-lux-gold transition-colors cursor-pointer">Home</li>
-          </Link>
-          <Link to="/properties">
-            <li className="hover:text-lux-gold transition-colors cursor-pointer">Properties</li>
-          </Link>
-          <Link to="/about">
-            <li className="hover:text-lux-gold transition-colors cursor-pointer">About</li>
+        <ul className={`sm:hidden border-t border-white/10 shadow-lux flex flex-col gap-4 py-4 px-6 font-medium ${mobileMenuBg}`}>
+
+          <Link to="/"><li className={`${hoverColor} cursor-pointer`}>Home</li></Link>
+          <Link to="/properties"><li className={`${hoverColor} cursor-pointer`}>Properties</li></Link>
+          <Link to="/about"><li className={`${hoverColor} cursor-pointer`}>About</li></Link>
+
+          <Link to={currentUser ? "/profile" : "/signin"}>
+            <li className={`${hoverColor} cursor-pointer`}>
+              {currentUser ? "Profile" : "Sign In"}
+            </li>
           </Link>
 
-          <Link to={currentUser ? '/profile' : '/signin'}>
-            {currentUser ? (
-              <li className="hover:text-lux-gold transition-colors cursor-pointer whitespace-nowrap">Profile</li>
-            ) : (
-              <li className="hover:text-lux-gold transition-colors cursor-pointer whitespace-nowrap">Sign In</li>
-            )}
-          </Link>
           <li>
-            <form className="mt-2 flex items-center gap-2 border border-white/15 px-3 py-2 rounded-full bg-transparent">
-              <SearchRoundedIcon className="text-lux-subtle" fontSize="small" />
+            <form className={`mt-2 flex items-center gap-2 px-3 py-2 rounded-full border ${searchBox}`}>
+              <SearchRoundedIcon className={`${iconColor}`} fontSize="small" />
               <input
-                className="bg-transparent focus:outline-none flex-1 text-sm placeholder:text-lux-subtle text-lux-text"
                 placeholder="Search"
+                className={`bg-transparent focus:outline-none flex-1 text-sm ${textColor} ${searchPlaceholder}`}
               />
             </form>
           </li>

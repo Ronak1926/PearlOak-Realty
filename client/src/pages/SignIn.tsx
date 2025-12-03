@@ -104,22 +104,22 @@ const SignIn: React.FC = () => {
   };
 
   return (
-    <div className="p-6 md:max-w-md mx-auto bg-lux-card border border-white/25 shadow-lux rounded-xl mt-10">
-      <h1 className="text-3xl text-center font-bold mb-6 text-lux-text font-display">
+    <div className="p-6 md:max-w-md mx-auto bg-pearl-card border border-pearl-border shadow-pearl rounded-xl mt-10 text-pearl-text">
+      <h1 className="text-3xl text-center font-bold mb-6 text-pearl-text font-display">
         Sign In
       </h1>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         {/* Email */}
         <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-xs text-lux-subtle">
+          <label htmlFor="email" className="text-xs text-pearl-subtle">
             Email
           </label>
           <input
             id="email"
             type="email"
             placeholder="Enter email"
-            className="bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition"
+            className="bg-pearl-mutedBtn text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary transition"
             name="email"
             value={formData.email}
             onChange={handleChange}
@@ -131,14 +131,14 @@ const SignIn: React.FC = () => {
 
         {/* Password */}
         <div className="flex flex-col gap-1 relative">
-          <label htmlFor="password" className="text-xs text-lux-subtle">
+          <label htmlFor="password" className="text-xs text-pearl-subtle">
             Password
           </label>
           <input
             id="password"
             type={showPassword ? "text" : "password"}
             placeholder="Enter password"
-            className="bg-lux-surface text-lux-text placeholder:text-lux-subtle border border-white/25 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-lux-gold transition w-full"
+            className="bg-pearl-mutedBtn text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary transition w-full"
             name="password"
             value={formData.password}
             onChange={handleChange}
@@ -146,7 +146,7 @@ const SignIn: React.FC = () => {
             autoComplete="current-password"
           />
           <div
-            className="absolute right-3 top-9 cursor-pointer text-lux-subtle hover:text-lux-text"
+            className="absolute right-3 top-9 cursor-pointer text-pearl-subtle hover:text-pearl-text"
             onClick={() => setShowPassword((prev) => !prev)}
           >
             {showPassword ? (
@@ -162,7 +162,7 @@ const SignIn: React.FC = () => {
         <button
           type="submit"
           disabled={loading}
-          className="bg-lux-gold text-black p-3 rounded-lg uppercase hover:bg-lux-goldMuted disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
+          className="bg-pearl-primary text-white p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
         >
           {loading ? (
             <>
@@ -183,7 +183,7 @@ const SignIn: React.FC = () => {
                 <path
                   className="opacity-75"
                   fill="currentColor"
-                  d="M4 12a8 8 0 018-8v8H4z"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12c0-3.036 2.057-5.824 6-6.908 3.946.084 6 .908 6 2.83V20H6a1 1 0 01-1-1V16a2 2 0 014-2z"
                 ></path>
               </svg>
               Signing In
@@ -196,10 +196,10 @@ const SignIn: React.FC = () => {
         <OAuth />
       </form>
 
-      <p className="text-center text-lux-subtle mt-4">
+      <p className="text-center text-pearl-subtle mt-4">
         Don’t have an account?{" "}
         <Link to="/signup">
-          <span className="text-lux-gold hover:text-lux-goldMuted font-medium transition block">
+          <span className="text-pearl-primary hover:text-pearl-primaryHover font-medium transition block">
             Sign Up
           </span>
         </Link>
