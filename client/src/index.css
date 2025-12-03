@@ -14,15 +14,14 @@
   --pearl-primary: #ffffff;
   --pearl-primary-hover: #e5e5e5;
 
-  --pearl-muted-btn: #1f1f20;     
-  --pearl-muted-text: #b9b9c0;    
-  --pearl-muted-hover: #2a2a2d;  
+  --pearl-muted-btn: #1f1f20;
+  --pearl-muted-text: #b9b9c0;
+  --pearl-muted-hover: #2a2a2d;
 
   --pearl-success: #16a34a;
   --pearl-danger: #dc2626;
   --pearl-warning: #f59e0b;
 }
-
 
 .light {
   --pearl-bg: #ffffff;
@@ -52,23 +51,23 @@ body {
 }
 
 html:not(.light) input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
+  filter: invert(1) brightness(1.1);
+  opacity: 0.9;
 }
 
+/* Subtle dark-theme scrollbar using pearl palette */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #f3f4ff; /* pearl surface */
-  border-radius: 999px;
+  background: var(--pearl-card);
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #efeff2; /* pearl primary */
+  background: var(--pearl-subtle);
   border-radius: 999px;
-  border: 2px solid #f3f4ff; /* padding look */
 }
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #171616 #f3f4ff;
+  scrollbar-color: var(--pearl-subtle) var(--pearl-card);
 }
