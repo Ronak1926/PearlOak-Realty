@@ -323,7 +323,7 @@ const PropertiesNew = () => {
           <div className="sm:col-span-2 mt-4">
           <button
             disabled={!canSubmit() || submitting}
-            className="px-5 py-2.5 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-white font-medium disabled:opacity-90 mr-3"
+            className="px-5 py-2.5 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium disabled:opacity-90 mr-3"
           >
             {submitting ? "Creating..." : "Create Property"}
           </button>

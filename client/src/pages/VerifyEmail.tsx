@@ -99,11 +99,11 @@ const VerifyEmail = () => {
          {message && <div className='text-green-500 text-sm'>{message}</div>}
          {error && <div className='text-red-500 text-sm'>{error}</div>}
 
-         <button type='submit' disabled={loading || otp.length < 4} className='bg-pearl-primary text-white p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all'>
+         <button type='submit' disabled={loading || otp.length < 4} className='bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all'>
             {loading ? 'Verifying...':'Verify'}
             </button>
       </form>
-       <button type="button" onClick={handleResend} disabled={loading || cooldown > 0} className="mt-4 w-full bg-pearl-primary text-white p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 transition-all">
+       <button type="button" onClick={handleResend} disabled={loading || cooldown > 0} className="mt-4 w-full bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 transition-all">
         {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
       </button>
     </div>

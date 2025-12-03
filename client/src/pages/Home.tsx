@@ -24,7 +24,7 @@ const Home: React.FC = () => {
 
     <h1 className="font-display text-white mt-4 leading-[0.95] text-6xl sm:text-8xl">
       Timeless
-      <span className="block text-pearl-surface">Luxury.</span>
+      <span className="block text-white">Luxury.</span>
     </h1>
 
     <p className="text-white/85 max-w-xl mt-6 text-base sm:text-lg">
@@ -32,7 +32,7 @@ const Home: React.FC = () => {
     </p>
 
     <div className="mt-8 flex gap-3 sm:gap-4">
-      <button className="px-5 sm:px-6 py-2.5 rounded-full bg-pearl-mutedBtn text-pearl-text font-medium shadow-md hover:bg-pearl-mutedHover transition-colors">
+      <button className="px-5 sm:px-6 py-2.5 rounded-full bg-white text-black font-medium shadow-md hover:bg-pearl-mutedHover transition-colors">
         Explore
       </button>
 

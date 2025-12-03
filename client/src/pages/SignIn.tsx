@@ -162,7 +162,7 @@ const SignIn: React.FC = () => {
         <button
           type="submit"
           disabled={loading}
-          className="bg-pearl-primary text-white p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
+          className="bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
         >
           {loading ? (
             <>

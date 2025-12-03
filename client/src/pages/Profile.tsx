@@ -34,7 +34,7 @@ const Profile: React.FC = () => {
         <input type="text" placeholder='username' id='username' className='bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary' />
         <input type="email" placeholder='email' id='email' className='bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary' />
         <input type="password" placeholder='password' id='password' className='bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary' />
-        <button className='bg-pearl-primary text-white rounded-lg p-2 md:p-3 uppercase hover:bg-pearl-primaryHover disabled:opacity-80'>Update</button>
+        <button className='bg-pearl-primary text-pearl-bg rounded-lg p-2 md:p-3 uppercase hover:bg-pearl-primaryHover disabled:opacity-80'>Update</button>
       </form>
       <div className="flex justify-center items-center gap-4 mt-5">
         <button className="bg-pearl-mutedBtn text-pearl-text border border-pearl-border px-5 py-2 rounded-lg shadow-pearl hover:bg-pearl-surface transition focus:ring-2 focus:ring-pearl-primary" onClick={handleDelete}>

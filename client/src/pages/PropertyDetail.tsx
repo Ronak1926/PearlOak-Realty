@@ -172,7 +172,7 @@ const PropertyDetail: React.FC = () => {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button className="px-4 py-2 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-white text-sm font-medium">
+                <button className="px-4 py-2 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg text-sm font-medium">
                   Ask a question
                 </button>
                 <button className="px-4 py-2 rounded-full border border-pearl-border bg-pearl-mutedBtn text-sm">
@@ -203,7 +203,7 @@ const PropertyDetail: React.FC = () => {
                 <button className="flex-1 px-3 py-2 rounded-full border border-pearl-border bg-pearl-mutedBtn text-pearl-text">
                   In person
                 </button>
-                <button className="flex-1 px-3 py-2 rounded-full bg-pearl-primary text-white">
+                <button className="flex-1 px-3 py-2 rounded-full bg-pearl-primary text-pearl-bg">
                   Virtual
                 </button>
               </div>
@@ -214,7 +214,7 @@ const PropertyDetail: React.FC = () => {
                   className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary text-sm"
                 />
               </div>
-              <button className="w-full py-2.5 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-white text-sm font-medium">
+              <button className="w-full py-2.5 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg text-sm font-medium">
                 Request a tour
               </button>
             </div>

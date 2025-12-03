@@ -132,7 +132,7 @@ const SignUp: React.FC = () => {
           {renderFieldErrors('password')}
         </div>
 
-        <button type="submit" disabled={loading} className="bg-pearl-primary text-white p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all">
+        <button type="submit" disabled={loading} className="bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all">
           {loading ? (
             <>
               <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

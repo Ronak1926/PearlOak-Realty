@@ -39,7 +39,7 @@ const PropertiesList: React.FC = () => {
         <h1 className="font-display text-2xl sm:text-3xl">Properties</h1>
         <Link
           to="/properties/new"
-          className="px-4 py-2 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-white font-medium"
+          className="px-4 py-2 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium"
         >
           Add Property
         </Link>

@@ -40,7 +40,7 @@ const ConfirmModal = ({
             className={
               confirmVariant === 'danger'
                 ? 'px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600'
-                : 'px-4 py-2 rounded-lg bg-pearl-primary text-white hover:bg-pearl-primaryHover'
+                : 'px-4 py-2 rounded-lg bg-pearl-primary text-pearl-bg hover:bg-pearl-primaryHover'
             }
             onClick={onConfirm}
           >
