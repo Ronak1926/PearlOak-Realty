@@ -61,7 +61,7 @@ export function CustomSelect<T extends string>({
               key={opt}
               role="option"
               aria-selected={opt === value}
-              className={`px-3 py-2 cursor-pointer hover:bg-pearl-primary hover:text-white ${opt === value ? 'bg-pearl-mutedBtn' : ''}`}
+              className={`px-3 py-2 cursor-pointer hover:bg-pearl-primary hover:text-pearl-bg ${opt === value ? 'bg-pearl-mutedBtn' : ''}`}
               onClick={() => {
                 onChange(opt);
                 setOpen(false);
