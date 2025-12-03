@@ -6,28 +6,28 @@
 
 /* Global theme */
 body {
-  @apply bg-lux-bg text-lux-text font-sans antialiased;
+  @apply bg-pearl-bg text-pearl-text font-sans antialiased;
 }
 
 ::selection {
-  background: #c7a87b40; /* gold with transparency */
-  color: #e5e5e5;
+  background: #e5d5ff80; /* soft pearl primary with transparency */
+  color: #111827;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
   width: 10px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #121213; /* theme surface */
+  background: #f3f4ff; /* pearl surface */
   border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #c7a87b; /* theme gold */
+  background: #4c3ddd; /* pearl primary */
   border-radius: 999px;
-  border: 2px solid #121213; /* padding look */
+  border: 2px solid #f3f4ff; /* padding look */
 }
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #c7a87b #121213;
+  scrollbar-color: #4c3ddd #f3f4ff;
 }
