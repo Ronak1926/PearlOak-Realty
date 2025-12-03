@@ -4,6 +4,43 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap");
 
+:root {
+  --pearl-bg: #0b0b0c;
+  --pearl-surface: #121213;
+  --pearl-card: #171718;
+  --pearl-border: #27272f;
+  --pearl-text: #e5e5e5;
+  --pearl-subtle: #b0b0b0;
+  --pearl-primary: #ffffff;
+  --pearl-primary-hover: #e5e5e5;
+
+  --pearl-muted-btn: #1f1f20;     
+  --pearl-muted-text: #b9b9c0;    
+  --pearl-muted-hover: #2a2a2d;  
+
+  --pearl-success: #16a34a;
+  --pearl-danger: #dc2626;
+  --pearl-warning: #f59e0b;
+}
+
+
+.light {
+  --pearl-bg: #ffffff;
+  --pearl-surface: #f8f9fa;
+  --pearl-card: #f9f9faff;
+  --pearl-border: #e5e7eb;
+  --pearl-text: #111827;
+  --pearl-subtle: #6b7280;
+  --pearl-primary: #111827;
+  --pearl-primary-hover: #000000;
+  --pearl-muted-btn: #ffffff;
+  --pearl-muted-text: #9ca3af;
+  --pearl-muted-hover: #f3f4f6;
+  --pearl-success: #16a34a;
+  --pearl-danger: #dc2626;
+  --pearl-warning: #f59e0b;
+}
+
 /* Global theme */
 body {
   @apply bg-pearl-bg text-pearl-text font-sans antialiased;
@@ -12,6 +49,10 @@ body {
 ::selection {
   background: #e5d5ff80; /* soft pearl primary with transparency */
   color: #111827;
+}
+
+html:not(.light) input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
