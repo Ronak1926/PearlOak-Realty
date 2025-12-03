@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap");
 
 /* Global theme */
 body {
@@ -22,12 +22,12 @@ body {
   border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #4c3ddd; /* pearl primary */
+  background: #efeff2; /* pearl primary */
   border-radius: 999px;
   border: 2px solid #f3f4ff; /* padding look */
 }
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #4c3ddd #f3f4ff;
+  scrollbar-color: #171616 #f3f4ff;
 }
