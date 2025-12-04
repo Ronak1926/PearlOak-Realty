@@ -133,168 +133,178 @@ const PropertiesNew = () => {
       }
   };
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8 bg-pearl-bg text-pearl-text">
-        <h1 className="font-display text-3xl">Create Property</h1>
+    <main className="max-w-5xl mx-auto px-4 py-10 bg-pearl-bg text-pearl-text">
+      <header className="mb-8 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.3em] text-pearl-subtle">New listing</p>
+          <h1 className="font-display text-3xl sm:text-4xl mt-2">Create Property</h1>
+          <p className="text-sm text-pearl-subtle mt-2">
+            Fill in the property details to publish a new listing.
+          </p>
+        </div>
+      </header>
 
-        <form onSubmit={submit} className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <form
+        onSubmit={submit}
+        className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6"
+      >
+        <section className="space-y-6">
+          <div className="bg-pearl-card border border-pearl-border rounded-xl p-5 shadow-pearl space-y-4">
+            <h2 className="font-medium text-sm text-pearl-subtle">Basic information</h2>
 
-            <div>
-                <label htmlFor="Name" className="block text-sm mb-1">Name(optional)</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-1">
+              <div>
+                <label htmlFor="Name" className="block text-sm mb-1 text-pearl-subtle">Name (optional)</label>
                 <input
                   type="text"
                   name="name"
                   id="Name"
                   value={form.name}
-                  onChange={handleChange} className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary" 
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
                 />
-            </div>
-            
-            <CustomSelect
-              label="Type"
-              value={form.type}
-              onChange={(v) => setForm(f => ({ ...f, type: v }))}
-              options={propertyTypes}
-            />
-
-            <div>
-              <label
-              htmlFor="Location" className="block text-sm mb-1">Location</label>
-
-              <input
-                type="text"
-                id="Location" 
-                name="location"
-                value={form.location} 
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="City" className="block text-sm mb-1">
-                City
-              </label>
-
-              <input 
-                type="text"
-                name="city" 
-                id="City"
-                value={form.city}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="Pincode" className="block text-sm mb-1">
-                Pincode
-              </label>
-
-              <input 
-                type="text"
-                name="pincode" 
-                id="Pincode"
-                value={form.pincode}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
-            </div>
-
-
-            <div>
-              <label htmlFor="Size" className="block text-sm mb-1">
-                Size (sq ft)
-              </label>
-
-              <input 
-                type="text"
-                name="sizeSqFt" 
-                id="Size"
-                value={form.sizeSqFt}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
-            </div>
-
-
-            <CustomSelect
-              label="Listing Type"
-              value={form.listingType}
-              onChange={v => setForm(f => ({...f, listingType: v}))}
-              options={listingTypes}
-              />
-
-            {form.listingType === "rent" && (
-              <div>
-                <label htmlFor="Rent" className="block text-sm mb-1">
-                Rent Price
-              </label>
-
-              <input 
-                type="number"
-                name="rentPricePerMonth" 
-                id="Rent"
-                value={form.rentPricePerMonth}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
               </div>
-            )}
 
-            {form.listingType === "sale" && (
+              <CustomSelect
+                label="Type"
+                value={form.type}
+                onChange={(v) => setForm(f => ({ ...f, type: v }))}
+                options={propertyTypes}
+              />
+
               <div>
-                <label htmlFor="Sale" className="block text-sm mb-1">
-                Sale Price
-              </label>
-
-              <input 
-                type="number"
-                name="salePrice" 
-                id="Sale"
-                value={form.salePrice}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
+                <label htmlFor="Location" className="block text-sm mb-1 text-pearl-subtle">Location</label>
+                <input
+                  type="text"
+                  id="Location"
+                  name="location"
+                  value={form.location}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                />
               </div>
-            )}
 
-            <div>
-              <label htmlFor="BHK">BHK</label>
-               <input 
-                type="number"
-                name="bhk" 
-                id="BHK"
-                value={form.bhk}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+              <div>
+                <label htmlFor="City" className="block text-sm mb-1 text-pearl-subtle">City</label>
+                <input
+                  type="text"
+                  name="city"
+                  id="City"
+                  value={form.city}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="Pincode" className="block text-sm mb-1 text-pearl-subtle">Pincode</label>
+                <input
+                  type="text"
+                  name="pincode"
+                  id="Pincode"
+                  value={form.pincode}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-pearl-card border border-pearl-border rounded-xl p-5 shadow-pearl space-y-4">
+            <h2 className="font-medium text-sm text-pearl-subtle">Pricing & size</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-1">
+              <div>
+                <label htmlFor="Size" className="block text-sm mb-1 text-pearl-subtle">Size (sq ft)</label>
+                <input
+                  type="text"
+                  name="sizeSqFt"
+                  id="Size"
+                  value={form.sizeSqFt}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                />
+              </div>
+
+              <CustomSelect
+                label="Listing type"
+                value={form.listingType}
+                onChange={v => setForm(f => ({ ...f, listingType: v }))}
+                options={listingTypes}
               />
+
+              {form.listingType === "rent" && (
+                <div>
+                  <label htmlFor="Rent" className="block text-sm mb-1 text-pearl-subtle">Rent price (per month)</label>
+                  <input
+                    type="number"
+                    name="rentPricePerMonth"
+                    id="Rent"
+                    value={form.rentPricePerMonth}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                  />
+                </div>
+              )}
+
+              {form.listingType === "sale" && (
+                <div>
+                  <label htmlFor="Sale" className="block text-sm mb-1 text-pearl-subtle">Sale price</label>
+                  <input
+                    type="number"
+                    name="salePrice"
+                    id="Sale"
+                    value={form.salePrice}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-pearl-card border border-pearl-border rounded-xl p-5 shadow-pearl space-y-4">
+            <h2 className="font-medium text-sm text-pearl-subtle">Configuration</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-1">
+              <div>
+                <label htmlFor="BHK" className="block text-sm mb-1 text-pearl-subtle">BHK</label>
+                <input
+                  type="number"
+                  name="bhk"
+                  id="BHK"
+                  value={form.bhk}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="ParkingSpots" className="block text-sm mb-1 text-pearl-subtle">Parking spots</label>
+                <input
+                  type="number"
+                  name="parkingSpots"
+                  id="ParkingSpots"
+                  value={form.parkingSpots}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="Floors" className="block text-sm mb-1 text-pearl-subtle">Floors</label>
+                <input
+                  type="number"
+                  name="floors"
+                  id="Floors"
+                  value={form.floors}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+                />
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="ParkingSpots">Parking Spots</label>
-               <input 
-                type="number"
-                name="parkingSpots" 
-                id="ParkingSpots"
-                value={form.parkingSpots}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="Floors">Floors</label>
-               <input 
-                type="number"
-                name="floors" 
-                id="Floors"
-                value={form.floors}
-                onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 mt-2">
               <input
                 type="checkbox"
                 id="PrivateGarden"
@@ -302,36 +312,65 @@ const PropertiesNew = () => {
                 checked={form.privateGarden}
                 onChange={handleChange}
               />
-              <label htmlFor="PrivateGarden">Private Garden</label>
+              <label htmlFor="PrivateGarden" className="text-sm text-pearl-subtle">Private garden</label>
             </div>
+          </div>
 
-            <div className="sm:col-span-2">
-              <label htmlFor="Image" className="block text-sm mb-1">
+          <div className="bg-pearl-card border border-pearl-border rounded-xl p-5 shadow-pearl space-y-4">
+            <h2 className="font-medium text-sm text-pearl-subtle">Media</h2>
+
+            <div className="space-y-2">
+              <label htmlFor="Image" className="block text-sm mb-1 text-pearl-subtle">
                 Images ({images.length}/{requiredImages})
-                </label> 
-
-                <input 
-                  type="file"
-                  multiple accept="image/*"
-                  onChange={handleFiles} />
+              </label>
+              <input
+                id="Image"
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handleFiles}
+                className="block w-full text-sm text-pearl-subtle file:mr-3 file:py-2 file:px-4 file:rounded-full file:border file:border-pearl-border file:bg-pearl-mutedBtn file:text-pearl-text file:hover:bg-pearl-mutedHover"
+              />
             </div>
 
             {error && (
-              <p className="sm:col-span-2 text-red-400">{error}</p>
+              <p className="text-red-400 text-sm mt-2">{error}</p>
             )}
+          </div>
+        </section>
 
-          <div className="sm:col-span-2 mt-4">
-          <button
-            disabled={!canSubmit() || submitting}
-            className="px-5 py-2.5 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium disabled:opacity-90 mr-3"
-          >
-            {submitting ? "Creating..." : "Create Property"}
-          </button>
-          <button type="button" onClick={() => navigate(-1)} className="px-5 py-2.5 rounded-full border border-pearl-border">Cancel</button>
-        </div>
-  
+        <aside className="space-y-4 lg:pt-1">
+          <div className="bg-pearl-card border border-pearl-border rounded-xl p-5 shadow-pearl space-y-3">
+            <h2 className="font-medium text-sm">Summary</h2>
+            <p className="text-xs text-pearl-subtle">
+              Once created, you can see this property on the Properties page and its detailed view.
+            </p>
 
-        </form>
+            <div className="mt-3 space-y-1 text-xs">
+              <p><span className="text-pearl-subtle">Type:</span> <span>{form.type || '—'}</span></p>
+              <p><span className="text-pearl-subtle">Location:</span> <span>{form.city || '—'}</span></p>
+              <p><span className="text-pearl-subtle">Listing:</span> <span>{form.listingType || '—'}</span></p>
+            </div>
+          </div>
+
+          <div className="bg-pearl-card border border-pearl-border rounded-xl p-5 shadow-pearl space-y-3">
+            <h2 className="font-medium text-sm">Actions</h2>
+            <button
+              disabled={!canSubmit() || submitting}
+              className="w-full px-5 py-2.5 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium disabled:opacity-90"
+            >
+              {submitting ? "Creating..." : "Create Property"}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="w-full px-5 py-2.5 rounded-full border border-pearl-border text-sm mt-2"
+            >
+              Cancel
+            </button>
+          </div>
+        </aside>
+      </form>
     </main>
   )
 }
