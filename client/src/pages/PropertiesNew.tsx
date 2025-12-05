@@ -5,42 +5,94 @@ import {http} from "@/lib/http"
 
 const propertyTypes = ['bungalow','flat','villa','commercial','shop','plot'] as const
 const listingTypes = ['rent', 'sale'] as const
+const furnishingTypes = ['unfurnished', 'semi-furnished', 'fully-furnished'] as const
+const ventilationType = ['natural', 'mechanical', 'both']
+const availabilityStatus = ["available","sold","occupied"]
 
 type PropertyType = typeof propertyTypes[number]
 type ListingType = typeof listingTypes[number]
+type FurnishingType = typeof furnishingTypes[number]
+type VentilationType = typeof ventilationType[number]
+type AvailabilityStatus = typeof availabilityStatus[number]
+
 
 interface FormState {
   name: string
   type: PropertyType | ''
+  description: string
+
   location: string
   city: string
   pincode: string
-  sizeSqFt: number | ''        // number input
+  address: string
+  landmark: string
+
+  builtYear: number | ''
+  sizeSqFt: number | ''
+  lotSizeSqFt: number | ''     
+  bhk: number | ''                
+  bathrooms: number | ''
+  balconies: number | ''
+  floors: number | ''
+  furnishing: FurnishingType | ''
+  parkingSpots: number | ''       
+
+
+  hasNaturalLight: boolean
+  hasCrossVentilation: boolean
+  windowCount: number| ''
+  ventilationType: VentilationType | ''
+  ventilationFeatures: string
+
   listingType: ListingType | ''
-  rentPricePerMonth: number | ''  // number input
-  salePrice: number | ''          // number input
-  bhk: number | ''                // number input
-  parkingSpots: number | ''       // number input
-  floors: number | ''             // number input
-  privateGarden: boolean
-}
+  rentPricePerMonth: number | ''  
+  salePrice: number | ''          
+  securityDeposit: number | ''
+  maintenanceFee: number | ''
+  availabilityStatus: AvailabilityStatus | ''
+
+  amenities: string
+
+  privateGarden:boolean
+  terrace: boolean
+  lawnAreaSqFt: number | ''
+  }
 
 const PropertiesNew = () => {
     const navigate = useNavigate()
     const [form, setForm] = useState<FormState>({
         name: '',
         type: '',
+        description: '',
         location: '',
         city: '',
         pincode: '',
+        address: '',
+        landmark: '',
+        builtYear: '',
         sizeSqFt: '',
+        lotSizeSqFt: '',
+        bhk: '',
+        bathrooms: '',
+        balconies: '',
+        floors: '',
+        furnishing: '',
+        parkingSpots: '',
+        hasNaturalLight: false,
+        hasCrossVentilation: false,
+        windowCount: '',
+        ventilationType: '',
+        ventilationFeatures: '',
         listingType: '',
         rentPricePerMonth: '',
         salePrice: '',
-        bhk: '',
-        parkingSpots: '',
-        floors: '',
+        securityDeposit: '',
+        maintenanceFee: '',
+        availabilityStatus: 'available',
+        amenities: '',
         privateGarden: false,
+        terrace: false,
+        lawnAreaSqFt: '',
     })
 
 
