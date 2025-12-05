@@ -13,7 +13,7 @@ export function CustomSelect<T extends string>({
   value,
   onChange,
   options,
-  placeholder = "Select option"
+  placeholder = "Select option",
 }: CustomSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -30,10 +30,10 @@ export function CustomSelect<T extends string>({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === "Escape") setOpen(false);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (
@@ -44,11 +44,15 @@ export function CustomSelect<T extends string>({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen((o) => !o)}
         className="w-full px-3 py-2 rounded-md bg-pearl-mutedBtn border border-pearl-border flex justify-between items-center text-pearl-text"
       >
         <span className="truncate">{value || placeholder}</span>
-        <span className="text-pearl-primary ml-2">▾</span>
+        {open ? (
+          <span className="text-pearl-primary ml-2">▴</span>
+        ) : (
+          <span className="text-pearl-primary ml-2">▾</span>
+        )}
       </button>
 
       {open && (
@@ -56,12 +60,14 @@ export function CustomSelect<T extends string>({
           role="listbox"
           className="absolute z-20 mt-1 w-full bg-pearl-card border border-pearl-border rounded-md shadow-pearl max-h-52 overflow-auto custom-scrollbar text-pearl-text"
         >
-          {options.map(opt => (
+          {options.map((opt) => (
             <li
               key={opt}
               role="option"
               aria-selected={opt === value}
-              className={`px-3 py-2 cursor-pointer hover:bg-pearl-primary hover:text-pearl-bg ${opt === value ? 'bg-pearl-mutedBtn' : ''}`}
+              className={`px-3 py-2 cursor-pointer hover:bg-pearl-primary hover:text-pearl-bg ${
+                opt === value ? "bg-pearl-mutedBtn" : ""
+              }`}
               onClick={() => {
                 onChange(opt);
                 setOpen(false);
