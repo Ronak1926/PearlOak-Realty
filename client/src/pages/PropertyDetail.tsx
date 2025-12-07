@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { http } from "@/lib/http";
+import { useSelector, UseSelector } from "react-redux";
+import type { RootState } from "@/redux/store";
 import {
   BackArrowIcon,
   LocationIcon,
@@ -16,6 +18,8 @@ import {
   MailIcon,
   PhoneIcon,
 } from "@/components/icons";
+
+import ConfirmModal from "@/components/ConfirmModal";
 
 type Property = {
   _id: string;
@@ -67,6 +71,10 @@ const PropertyDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const { currentUser } = useSelector((state: RootState) => state.user);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     (async () => {
       try {
@@ -79,6 +87,25 @@ const PropertyDetail: React.FC = () => {
       }
     })();
   }, [id]);
+
+  const isOwner =
+    Boolean(currentUser?._id) &&
+    Boolean(data?.owner?._id) &&
+    String(currentUser?._id) === String(data?.owner?._id);
+
+  const handleConfirmDelete = async () => {
+    if (!id) return;
+    try {
+      setDeleting(true);
+      await http.delete(`/properties/${id}`);
+      setDeleteOpen(false);
+      navigate("/properties");
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "Failed to delete property");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   if (loading)
     return (
@@ -602,6 +629,15 @@ const PropertyDetail: React.FC = () => {
                     <PhoneIcon />
                     Call Now
                   </button>
+
+                  {isOwner && (
+                    <button
+                      className="w-full py-3 px-4 rounded-xl border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-500 font-medium transition-colors"
+                      onClick={() => setDeleteOpen(true)}
+                    >
+                      Delete Listing
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -668,6 +704,19 @@ const PropertyDetail: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        open={deleteOpen}
+        title="Delete this Listing?"
+        description="Are you sure you want to permanently delete this listing? This action cannot be undone!"
+        confirmText={deleting ? "Deleting..." : "Delete"}
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          if (!deleting) setDeleteOpen(false);
+        }}
+      />
     </main>
   );
 };
