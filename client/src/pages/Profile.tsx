@@ -4,7 +4,7 @@ import type { RootState } from '@/redux/store'
 import type { AppDispatch } from '@/redux/store'
 import { signOut } from '@/redux/user/userSlice'
 import { useNavigate } from 'react-router-dom'
-import http from '@/lib/http'
+import {http} from '@/lib/http'
 import ConfirmModal from '@/components/ConfirmModal'
 
 const Profile: React.FC = () => {
