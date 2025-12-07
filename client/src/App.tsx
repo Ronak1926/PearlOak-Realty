@@ -12,36 +12,38 @@ import VerifyEmail from './pages/VerifyEmail'
 import PropertiesNew from './pages/PropertiesNew'
 import PropertiesList from './pages/PropertyList'
 import PropertyDetail from './pages/PropertyDetail'
+import ShowAllImages from './pages/ShowAllImages'
 const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <Header/>
+      <Header />
       <Routes>
-        <Route path='/' element={<Home/>}/>
-        
-        <Route path='/signin' element={<SignIn/>}/>
+        <Route path='/' element={<Home />} />
 
-        <Route path='/signup' element={<SignUp/>}/>
+        <Route path='/signin' element={<SignIn />} />
 
-        <Route path='/verify-email' element={<VerifyEmail/>}/>
+        <Route path='/signup' element={<SignUp />} />
 
-        <Route path='/about' element={<About/>}/>
+        <Route path='/verify-email' element={<VerifyEmail />} />
 
-        <Route path='/properties' element={<PropertiesList/>}/>
+        <Route path='/about' element={<About />} />
 
-        <Route path='/properties/:id' element={<PropertyDetail/>}/>
+        <Route path='/properties' element={<PropertiesList />} />
 
-        <Route element={<PrivateRoute/>} >
-         <Route path='/properties/new' element={<PropertiesNew/>}/>
+        <Route path='/properties/:id' element={<PropertyDetail />} />
+        <Route path='/properties/:id/photos' element={<ShowAllImages />} />
+
+        <Route element={<PrivateRoute />} >
+          <Route path='/properties/new' element={<PropertiesNew />} />
         </Route>
 
-        <Route element={<PrivateRoute/>}>
-          <Route path='/profile' element={<Profile/>} />
+        <Route element={<PrivateRoute />}>
+          <Route path='/profile' element={<Profile />} />
         </Route>
 
-        <Route path='/profile' element={<Profile/>}/>
+        <Route path='/profile' element={<Profile />} />
       </Routes>
-      <Footer/>
+      <Footer />
     </BrowserRouter>
   )
 }
