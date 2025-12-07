@@ -754,7 +754,7 @@ const PropertiesNew = () => {
 
         {/* Sidebar */}
         <aside className="space-y-6 lg:pt-1">
-          <div className="bg-pearl-card border border-pearl-border rounded-2xl p-6 shadow-lg sticky top-4">
+          <div className="bg-pearl-card border border-pearl-border rounded-2xl p-6 shadow-lg sticky top-20">
             <h2 className="font-semibold text-lg mb-4">Summary</h2>
             <p className="text-xs text-pearl-subtle mb-4">
               Review your property details before publishing.
