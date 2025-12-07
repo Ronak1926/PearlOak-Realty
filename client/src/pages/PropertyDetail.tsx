@@ -714,7 +714,7 @@ const PropertyDetail: React.FC = () => {
 
           {/* Right Column - Sidebar */}
           <div className="lg:col-span-1">
-            <div className="sticky top-6 space-y-6">
+            <div className="sticky top-20 space-y-6">
               {/* Contact Card */}
               <div className="bg-pearl-card border border-pearl-border rounded-2xl p-6">
                 <div className="flex items-center gap-4 mb-6 pb-6 border-b border-pearl-border">
