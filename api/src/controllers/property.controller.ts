@@ -177,7 +177,7 @@ export const deleteProperty= async(req: Request, res: Response) => {
 export const getProperty = async(req: Request, res: Response) => {
     try {
         const {id} = req.params
-        const doc = await Property.findById(id)
+        const doc = await Property.findById(id).populate('owner', 'username avatar')
         if(!doc) {
             return res.status(400).json({
                 success: false,
