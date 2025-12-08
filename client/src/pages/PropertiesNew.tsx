@@ -995,7 +995,14 @@ const PropertiesNew = () => {
                 htmlFor="Images"
                 className="block text-sm text-pearl-subtle font-medium"
               >
-                Upload Images ({images.length}/{requiredImages} required)
+                {isEdit
+                  ? (() => {
+                      const existing = currentProperty?.images?.length || 0;
+                      const total = existing + images.length;
+                      const required = requiredImages || (form.type ? 6 : 0);
+                      return `Upload Images (${total}/${required}) required`;
+                    })()
+                  : `Upload Images (${images.length}/${requiredImages} required)`}
               </label>
               <div className="relative">
                 <input
