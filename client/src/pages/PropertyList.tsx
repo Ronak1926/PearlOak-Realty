@@ -1,41 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { http } from '@/lib/http'
-
-type Property = {
-  _id: string
-  name?: string
-  type: string
-  city: string
-  location: string
-  address?: string
-  sizeSqFt: number
-  bhk?: number
-  bathrooms?: number
-  listingType: 'rent' | 'sale'
-  rentPricePerMonth?: number
-  salePrice?: number
-  availabilityStatus?: 'available' | 'sold' | 'occupied'
-  images: { url: string }[]
-}
+import { useDispatch, useSelector } from 'react-redux'
+import type { RootState, AppDispatch } from '@/redux/store'
+import { loadProperties } from '@/redux/property/propertySlice'
 
 const PropertiesList: React.FC = () => {
-  const [items, setItems] = useState<Property[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const dispatch = useDispatch<AppDispatch>()
+  const {items, listLoading, error} = useSelector((state: RootState)=> state.property)
 
   useEffect(() => {
-    (async () => {
-      try {
-        const res = await http.get('/properties')
-        setItems(res.data?.data || [])
-      } catch (e: any) {
-        setError(e?.response?.data?.message || 'Failed to load properties')
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
+    if(!items.length) {
+      dispatch(loadProperties())
+    }
+  }, [dispatch, items.length])
 
   return (
     <main className="min-h-screen bg-pearl-bg text-pearl-text">
@@ -50,7 +28,7 @@ const PropertiesList: React.FC = () => {
           </Link>
         </div>
 
-        {loading && (
+        {listLoading && (
           <div className="flex items-center justify-center py-20">
             <p className="text-pearl-subtle text-lg">Loading properties...</p>
           </div>
@@ -62,7 +40,7 @@ const PropertiesList: React.FC = () => {
           </div>
         )}
 
-        {!loading && !error && items.length === 0 && (
+        {!listLoading && !error && items.length === 0 && (
           <div className="text-center py-20">
             <p className="text-pearl-subtle text-lg mb-4">
               No properties found. Add your first property!
