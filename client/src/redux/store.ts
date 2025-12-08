@@ -3,10 +3,12 @@ import userReducer from './user/userSlice'
 import propertyReducer from './property/propertySlice'
 import storage from 'redux-persist/lib/storage'
 import { persistReducer, persistStore } from 'redux-persist'
+import { propertyApi } from './property/propertyApi'
 
 const rootReducer = combineReducers({
   user: userReducer,
   property: propertyReducer,
+  [propertyApi.reducerPath]: propertyApi.reducer
 })
 
 const persistConfig = {
@@ -23,7 +25,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false,
-    }),
+    }).concat(propertyApi.middleware),
 })
 
 export const persistor = persistStore(store)
