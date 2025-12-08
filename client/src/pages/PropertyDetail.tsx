@@ -21,7 +21,7 @@ import {
 import ConfirmModal from "@/components/ConfirmModal";
 import {
   loadPropertyById,
-  setCurrentFromList,
+  setCurrentPropertyFromList,
   deletePropertyById,
 } from "@/redux/property/propertySlice"
 
@@ -33,16 +33,16 @@ const PropertyDetail: React.FC = () => {
   const { currentUser } = useSelector((state: RootState) => state.user);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { deleteLoading } = useSelector((state: RootState) => state.property)
-  const {current, detailLoading, error} = useSelector((state: RootState) => state.property)
+  const {currentProperty, detailLoading, error} = useSelector((state: RootState) => state.property)
   useEffect(() => {
     (async () => {
       if(!id) return
-      dispatch(setCurrentFromList(id))
+      dispatch(setCurrentPropertyFromList(id))
       dispatch(loadPropertyById(id))
     })();
   }, [dispatch, id]);
 
-  const data = current
+  const data = currentProperty
   const isOwner =
     Boolean(currentUser?._id) &&
     Boolean(data?.owner?._id) &&

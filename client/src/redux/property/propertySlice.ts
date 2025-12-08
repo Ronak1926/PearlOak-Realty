@@ -49,7 +49,7 @@ export interface Property {
 
 export interface PropertyState {
     items: Property[] // all property 
-    current?: Property | null // in a detail page make a current property
+    currentProperty?: Property | null // in a detail page make a current property
     listLoading: boolean // for all property
     detailLoading: boolean // for a single propertyy
     error: string | null // error for all 
@@ -58,7 +58,7 @@ export interface PropertyState {
 
 const initialState: PropertyState = {
   items: [],
-  current: null,
+  currentProperty: null,
   listLoading: false,
   detailLoading: false,
   error: null,
@@ -69,54 +69,54 @@ const propertySlice = createSlice({
     name: 'property',
     initialState,
     reducers: {
-        fetchListStart(state) {
+        fetchPropertyListStart(state) {
             state.listLoading = true
             state.error = null
         },
-        fetchListSuccess(state, action: PayloadAction<Property[]>) {
+        fetchPropertyListSuccess(state, action: PayloadAction<Property[]>) {
             state.items = action.payload
             state.listLoading = false
         },
-        fetchListFailure(state, action:PayloadAction<string>){
+        fetchPropertyListFailure(state, action:PayloadAction<string>){
             state.error = action.payload
             state.listLoading = false
         },
 
-        fetchDetailStart(state) {
+        fetchPropertyDetailStart(state) {
             state.detailLoading = true
             state.error = null
         },
-        fetchDetailSuccess(state, action: PayloadAction<Property>) {
-            state.current = action.payload
+        fetchPropertyDetailSuccess(state, action: PayloadAction<Property>) {
+            state.currentProperty = action.payload
             state.detailLoading = false
         },
-        fetchDetailFailure(state, action: PayloadAction<string>) {
+        fetchPropertyDetailFailure(state, action: PayloadAction<string>) {
             state.error = action.payload
             state.detailLoading = false
         },
-        setCurrentFromList(state, action: PayloadAction<string>) {
+        setCurrentPropertyFromList(state, action: PayloadAction<string>) {
             const found = state.items.find(p => p._id == action.payload)
-            if(found) state.current = found
+            if(found) state.currentProperty = found
         },
-        clearCurrent(state) {
-            state.current = null
+        clearCurrentProperty(state) {
+            state.currentProperty = null
         },
-        removeFromList(state, action: PayloadAction<string>) {
+        removePropertyFromList(state, action: PayloadAction<string>) {
             state.items = state.items.filter(p => p._id !== action.payload)
-            if (state.current?._id === action.payload) state.current = null
+            if (state.currentProperty?._id === action.payload) state.currentProperty = null
         },
-        deleteStartProperty(state) {
+        deletePropertyStart(state) {
             state.deleteLoading = true,
             state.error = null
         },
-        deleteSuccessProperty(state, action: PayloadAction<string>) {
+        deletePropertySuccess(state, action: PayloadAction<string>) {
             state.items = state.items.filter((item) => item._id !== action.payload)
-            if (state.current?._id === action.payload){
-                state.current = null
+            if (state.currentProperty?._id === action.payload){
+                state.currentProperty = null
             }
             state.deleteLoading = false
         },
-        deleteFailure(state, action: PayloadAction<string>) {
+        deletePropertyFailure(state, action: PayloadAction<string>) {
             state.error = action.payload
             state.deleteLoading = false
         }
@@ -125,51 +125,51 @@ const propertySlice = createSlice({
 })
 
 export const {
-  fetchListStart,
-  fetchListSuccess,
-  fetchListFailure,
-  fetchDetailStart,
-  fetchDetailSuccess,
-  fetchDetailFailure,
-  setCurrentFromList,
-  clearCurrent,
-  removeFromList,
-  deleteStartProperty,
-  deleteSuccessProperty,
-  deleteFailure
+  fetchPropertyListStart,
+  fetchPropertyListSuccess,
+  fetchPropertyListFailure,
+  fetchPropertyDetailStart,
+  fetchPropertyDetailSuccess,
+  fetchPropertyDetailFailure,
+  setCurrentPropertyFromList,
+  clearCurrentProperty,
+  removePropertyFromList,
+  deletePropertyStart,
+  deletePropertySuccess,
+  deletePropertyFailure
 } = propertySlice.actions
 
 export default propertySlice.reducer
 
 export const loadProperties = () => async(dispatch: AppDispatch) => {
     try {
-        dispatch(fetchListStart())
+        dispatch(fetchPropertyListStart())
         const res = await http.get('/properties')
-        dispatch(fetchListSuccess(res.data?.data) || [])
+        dispatch(fetchPropertyListSuccess(res.data?.data) || [])
     } catch (err: any) {
         const msg = err?.response?.data?.message || 'Failed to load properties'
-        dispatch(fetchDetailFailure(msg))
+        dispatch(fetchPropertyDetailFailure(msg))
     }
 }
 
 export const loadPropertyById = (id: string) => async(dispatch: AppDispatch) => {
     try{
-        dispatch(fetchDetailStart())
+        dispatch(fetchPropertyDetailStart())
         const res = await http.get(`/properties/${id}`)
-        dispatch(fetchDetailSuccess(res.data?.data))
+        dispatch(fetchPropertyDetailSuccess(res.data?.data))
     } catch (e: any) {
         const msg = e?.response?.data?.message || 'Failed to load property'
-        dispatch(fetchDetailFailure(msg))
+        dispatch(fetchPropertyDetailFailure(msg))
     }
 }
 
 export const deletePropertyById = (id: string) => async(dispatch: AppDispatch) => {
     try {
-        dispatch(deleteStartProperty())
+        dispatch(deletePropertyStart())
         await http.delete(`/properties/${id}`)
-        dispatch(deleteSuccessProperty(id))
+        dispatch(deletePropertySuccess(id))
     } catch (err: any) {
         const msg = err?.response?.message || 'Failed to DeleteProperty'
-        dispatch(deleteFailure(msg))
+        dispatch(deletePropertyFailure(msg))
     }
 }
