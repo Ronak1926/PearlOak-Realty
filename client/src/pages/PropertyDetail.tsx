@@ -16,6 +16,7 @@ import {
   LightningIcon,
   MailIcon,
   PhoneIcon,
+  MenuLinesIcon
 } from "@/components/icons";
 
 import ConfirmModal from "@/components/ConfirmModal";
@@ -189,20 +190,7 @@ const PropertyDetail: React.FC = () => {
             {/* Overlay Button */}
             <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition flex items-end justify-center p-4">
               <div className="px-4 py-2 rounded-full bg-white text-black text-sm font-medium shadow flex items-center gap-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="2"
-                  stroke="currentColor"
-                  className="w-5 h-5"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 6h16M4 12h10M4 18h16"
-                  />
-                </svg>
+               <MenuLinesIcon className="w-5 h-5"/>
                 Show all photos
               </div>
             </div>
