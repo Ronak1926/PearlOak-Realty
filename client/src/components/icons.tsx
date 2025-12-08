@@ -1,4 +1,5 @@
 import React from 'react'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 
 interface IconProps {
     className?: string
@@ -111,4 +112,9 @@ export const MenuLinesIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) =>
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h10M4 18h16" />
     </svg>
+)
+
+
+export const EditIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
+    <EditOutlinedIcon className={className} />
 )
