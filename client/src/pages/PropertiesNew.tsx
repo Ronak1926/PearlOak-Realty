@@ -1,237 +1,350 @@
-import { ChangeEvent, FormEvent, useMemo, useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { CustomSelect } from "@/components/CustomSelect"
-import { http } from "@/lib/http"
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { CustomSelect } from "@/components/CustomSelect";
+import { http } from "@/lib/http";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/redux/store";
+import {
+  loadPropertyById,
+  setCurrentPropertyFromList,
+} from "@/redux/property/propertySlice";
 
-const propertyTypes = ['bungalow', 'flat', 'villa', 'commercial', 'shop', 'plot'] as const
-const listingTypes = ['rent', 'sale'] as const
-const furnishingTypes = ['unfurnished', 'semi-furnished', 'fully-furnished'] as const
-const ventilationTypes = ['natural', 'mechanical', 'both'] as const
-const availabilityStatuses = ['available', 'sold', 'occupied'] as const
+const propertyTypes = [
+  "bungalow",
+  "flat",
+  "villa",
+  "commercial",
+  "shop",
+  "plot",
+] as const;
+const listingTypes = ["rent", "sale"] as const;
+const furnishingTypes = [
+  "unfurnished",
+  "semi-furnished",
+  "fully-furnished",
+] as const;
+const ventilationTypes = ["natural", "mechanical", "both"] as const;
+const availabilityStatuses = ["available", "sold", "occupied"] as const;
 
-type PropertyType = typeof propertyTypes[number]
-type ListingType = typeof listingTypes[number]
-type FurnishingType = typeof furnishingTypes[number]
-type VentilationType = typeof ventilationTypes[number]
-type AvailabilityStatus = typeof availabilityStatuses[number]
+type PropertyType = (typeof propertyTypes)[number];
+type ListingType = (typeof listingTypes)[number];
+type FurnishingType = (typeof furnishingTypes)[number];
+type VentilationType = (typeof ventilationTypes)[number];
+type AvailabilityStatus = (typeof availabilityStatuses)[number];
 
 interface FormState {
   // Basic info
-  name: string
-  type: PropertyType | ''
-  description: string
+  name: string;
+  type: PropertyType | "";
+  description: string;
 
   // Location
-  location: string
-  city: string
-  pincode: string
-  address: string
-  landmark: string
+  location: string;
+  city: string;
+  pincode: string;
+  address: string;
+  landmark: string;
 
   // Property specs
-  builtYear: number | ''
-  sizeSqFt: number | ''
-  lotSizeSqFt: number | ''
-  bhk: number | ''
-  bathrooms: number | ''
-  balconies: number | ''
-  floors: number | ''
-  furnishing: FurnishingType | ''
-  parkingSpots: number | ''
+  builtYear: number | "";
+  sizeSqFt: number | "";
+  lotSizeSqFt: number | "";
+  bhk: number | "";
+  bathrooms: number | "";
+  balconies: number | "";
+  floors: number | "";
+  furnishing: FurnishingType | "";
+  parkingSpots: number | "";
 
   // Ventilation
-  hasNaturalLight: boolean
-  hasCrossVentilation: boolean
-  windowCount: number | ''
-  ventilationType: VentilationType | ''
-  ventilationFeatures: string
+  hasNaturalLight: boolean;
+  hasCrossVentilation: boolean;
+  windowCount: number | "";
+  ventilationType: VentilationType | "";
+  ventilationFeatures: string;
 
   // Listing details
-  listingType: ListingType | ''
-  rentPricePerMonth: number | ''
-  salePrice: number | ''
-  securityDeposit: number | ''
-  maintenanceFee: number | ''
-  availabilityStatus: AvailabilityStatus | ''
+  listingType: ListingType | "";
+  rentPricePerMonth: number | "";
+  salePrice: number | "";
+  securityDeposit: number | "";
+  maintenanceFee: number | "";
+  availabilityStatus: AvailabilityStatus | "";
 
   // Amenities
-  amenities: string
+  amenities: string;
 
   // Outdoor
-  privateGarden: boolean
-  terrace: boolean
-  lawnAreaSqFt: number | ''
+  privateGarden: boolean;
+  terrace: boolean;
+  lawnAreaSqFt: number | "";
 }
 
 const PropertiesNew = () => {
-  const navigate = useNavigate()
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
+  const { currentProperty } = useSelector((state: RootState) => state.property);
   const [form, setForm] = useState<FormState>({
-    name: '',
-    type: '',
-    description: '',
-    location: '',
-    city: '',
-    pincode: '',
-    address: '',
-    landmark: '',
-    builtYear: '',
-    sizeSqFt: '',
-    lotSizeSqFt: '',
-    bhk: '',
-    bathrooms: '',
-    balconies: '',
-    floors: '',
-    furnishing: '',
-    parkingSpots: '',
+    name: "",
+    type: "",
+    description: "",
+    location: "",
+    city: "",
+    pincode: "",
+    address: "",
+    landmark: "",
+    builtYear: "",
+    sizeSqFt: "",
+    lotSizeSqFt: "",
+    bhk: "",
+    bathrooms: "",
+    balconies: "",
+    floors: "",
+    furnishing: "",
+    parkingSpots: "",
     hasNaturalLight: false,
     hasCrossVentilation: false,
-    windowCount: '',
-    ventilationType: '',
-    ventilationFeatures: '',
-    listingType: '',
-    rentPricePerMonth: '',
-    salePrice: '',
-    securityDeposit: '',
-    maintenanceFee: '',
-    availabilityStatus: 'available',
-    amenities: '',
+    windowCount: "",
+    ventilationType: "",
+    ventilationFeatures: "",
+    listingType: "",
+    rentPricePerMonth: "",
+    salePrice: "",
+    securityDeposit: "",
+    maintenanceFee: "",
+    availabilityStatus: "available",
+    amenities: "",
     privateGarden: false,
     terrace: false,
-    lawnAreaSqFt: '',
-  })
+    lawnAreaSqFt: "",
+  });
 
-  const [images, setImages] = useState<File[]>([])
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [images, setImages] = useState<File[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isEdit || !id) return;
+    dispatch(setCurrentPropertyFromList(id));
+    dispatch(loadPropertyById(id));
+  }, [dispatch, id, isEdit]);
+
+  useEffect(() => {
+    if (!isEdit || !currentProperty) return;
+    setForm({
+      name: currentProperty.name || "",
+      type: (currentProperty.type as PropertyType) || "",
+      description: currentProperty.description || "",
+      location: currentProperty.location || "",
+      city: currentProperty.city || "",
+      pincode: currentProperty.pincode || "",
+      address: currentProperty.address || "",
+      landmark: currentProperty.landmark || "",
+      builtYear: currentProperty.builtYear || "",
+      sizeSqFt: currentProperty.sizeSqFt || "",
+      lotSizeSqFt: currentProperty.lotSizeSqFt || "",
+      bhk: currentProperty.bhk || "",
+      bathrooms: currentProperty.bathrooms || "",
+      balconies: currentProperty.balconies || "",
+      floors: currentProperty.floors || "",
+      furnishing: (currentProperty.furnishing as FurnishingType) || "",
+      parkingSpots: currentProperty.parkingSpots || "",
+      hasNaturalLight: !!currentProperty.hasNaturalLight,
+      hasCrossVentilation: !!currentProperty.hasCrossVentilation,
+      windowCount: currentProperty.windowCount || "",
+      ventilationType:
+        (currentProperty.ventilationType as VentilationType) || "",
+      ventilationFeatures: (currentProperty.ventilationFeatures || []).join(
+        ", "
+      ),
+      listingType: (currentProperty.listingType as ListingType) || "",
+      rentPricePerMonth: currentProperty.rentPricePerMonth || "",
+      salePrice: currentProperty.salePrice || "",
+      securityDeposit: currentProperty.securityDeposit || "",
+      maintenanceFee: currentProperty.maintenanceFee || "",
+      availabilityStatus:
+        (currentProperty.availabilityStatus as AvailabilityStatus) ||
+        "available",
+      amenities: (currentProperty.amenities || []).join(", "),
+      privateGarden: !!currentProperty.privateGarden,
+      terrace: !!currentProperty.terrace,
+      lawnAreaSqFt: currentProperty.lawnAreaSqFt || "",
+    });
+  }, [isEdit, currentProperty]);
 
   const requiredImages = useMemo(() => {
     if (form.type === "shop" || form.type === "plot") return 2;
     if (form.type) return 6;
     return 0;
-  }, [form.type])
+  }, [form.type]);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value, type } = event.target
-    const checked = (event.target as HTMLInputElement).checked
+  const handleChange = (
+    event: ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
+    const { name, value, type } = event.target;
+    const checked = (event.target as HTMLInputElement).checked;
 
-    setForm(f => ({
+    setForm((f) => ({
       ...f,
-      [name]: type === "checkbox" ? checked : type === "number" ? (value === '' ? '' : Number(value)) : value
-    }))
-  }
+      [name]:
+        type === "checkbox"
+          ? checked
+          : type === "number"
+          ? value === ""
+            ? ""
+            : Number(value)
+          : value,
+    }));
+  };
 
   const handleFiles = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    const limit = requiredImages || 6
+    const limit = requiredImages || 6;
     setImages(files.slice(0, limit));
   };
 
   const canSubmit = () => {
-    if (!form.type || !form.city || !form.pincode || !form.location) return false
-    if (!form.sizeSqFt || !form.listingType) return false
+    if (!form.type || !form.city || !form.pincode || !form.location)
+      return false;
+    if (!form.sizeSqFt || !form.listingType) return false;
 
-    if (form.listingType === "rent" && !form.rentPricePerMonth) return false
-    if (form.listingType === "sale" && !form.salePrice) return false
-    if (requiredImages > 0 && images.length < requiredImages) return false;
+    if (form.listingType === "rent" && !form.rentPricePerMonth) return false;
+    if (form.listingType === "sale" && !form.salePrice) return false;
+    if (!isEdit && requiredImages > 0 && images.length < requiredImages)
+      return false;
 
     return true;
-  }
+  };
 
   const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!canSubmit()) return
+    e.preventDefault();
+    if (!canSubmit()) return;
     try {
-      setSubmitting(true)
-      setError(null)
-      const fd = new FormData()
+      setSubmitting(true);
+      setError(null);
+      const fd = new FormData();
 
       // Basic info
-      if (form.name) fd.append('name', form.name)
-      fd.append('type', String(form.type))
-      if (form.description) fd.append('description', form.description)
+      if (form.name) fd.append("name", form.name);
+      fd.append("type", String(form.type));
+      if (form.description) fd.append("description", form.description);
 
       // Location
-      fd.append('location', form.location)
-      fd.append('city', form.city)
-      fd.append('pincode', form.pincode)
-      if (form.address) fd.append('address', form.address)
-      if (form.landmark) fd.append('landmark', form.landmark)
+      fd.append("location", form.location);
+      fd.append("city", form.city);
+      fd.append("pincode", form.pincode);
+      if (form.address) fd.append("address", form.address);
+      if (form.landmark) fd.append("landmark", form.landmark);
 
       // Property specs
-      if (form.builtYear) fd.append('builtYear', String(form.builtYear))
-      fd.append('sizeSqFt', String(form.sizeSqFt))
-      if (form.lotSizeSqFt) fd.append('lotSizeSqFt', String(form.lotSizeSqFt))
-      if (form.bhk) fd.append('bhk', String(form.bhk))
-      if (form.bathrooms) fd.append('bathrooms', String(form.bathrooms))
-      if (form.balconies) fd.append('balconies', String(form.balconies))
-      if (form.floors) fd.append('floors', String(form.floors))
-      if (form.furnishing) fd.append('furnishing', form.furnishing)
-      if (form.parkingSpots) fd.append('parkingSpots', String(form.parkingSpots))
+      if (form.builtYear) fd.append("builtYear", String(form.builtYear));
+      fd.append("sizeSqFt", String(form.sizeSqFt));
+      if (form.lotSizeSqFt) fd.append("lotSizeSqFt", String(form.lotSizeSqFt));
+      if (form.bhk) fd.append("bhk", String(form.bhk));
+      if (form.bathrooms) fd.append("bathrooms", String(form.bathrooms));
+      if (form.balconies) fd.append("balconies", String(form.balconies));
+      if (form.floors) fd.append("floors", String(form.floors));
+      if (form.furnishing) fd.append("furnishing", form.furnishing);
+      if (form.parkingSpots)
+        fd.append("parkingSpots", String(form.parkingSpots));
 
       // Ventilation
-      fd.append('hasNaturalLight', String(form.hasNaturalLight))
-      fd.append('hasCrossVentilation', String(form.hasCrossVentilation))
-      if (form.windowCount) fd.append('windowCount', String(form.windowCount))
-      if (form.ventilationType) fd.append('ventilationType', form.ventilationType)
+      fd.append("hasNaturalLight", String(form.hasNaturalLight));
+      fd.append("hasCrossVentilation", String(form.hasCrossVentilation));
+      if (form.windowCount) fd.append("windowCount", String(form.windowCount));
+      if (form.ventilationType)
+        fd.append("ventilationType", form.ventilationType);
       if (form.ventilationFeatures) {
-        const features = form.ventilationFeatures.split(',').map(f => f.trim()).filter(Boolean)
-        features.forEach(f => fd.append('ventilationFeatures[]', f))
+        const features = form.ventilationFeatures
+          .split(",")
+          .map((f) => f.trim())
+          .filter(Boolean);
+        features.forEach((f) => fd.append("ventilationFeatures[]", f));
       }
 
       // Listing details
-      fd.append('listingType', String(form.listingType))
-      if (form.listingType === 'rent' && form.rentPricePerMonth) {
-        fd.append('rentPricePerMonth', String(form.rentPricePerMonth))
+      fd.append("listingType", String(form.listingType));
+      if (form.listingType === "rent" && form.rentPricePerMonth) {
+        fd.append("rentPricePerMonth", String(form.rentPricePerMonth));
       }
-      if (form.listingType === 'sale' && form.salePrice) {
-        fd.append('salePrice', String(form.salePrice))
+      if (form.listingType === "sale" && form.salePrice) {
+        fd.append("salePrice", String(form.salePrice));
       }
-      if (form.securityDeposit) fd.append('securityDeposit', String(form.securityDeposit))
-      if (form.maintenanceFee) fd.append('maintenanceFee', String(form.maintenanceFee))
-      if (form.availabilityStatus) fd.append('availabilityStatus', form.availabilityStatus)
+      if (form.securityDeposit)
+        fd.append("securityDeposit", String(form.securityDeposit));
+      if (form.maintenanceFee)
+        fd.append("maintenanceFee", String(form.maintenanceFee));
+      if (form.availabilityStatus)
+        fd.append("availabilityStatus", form.availabilityStatus);
 
       // Amenities
       if (form.amenities) {
-        const amenitiesList = form.amenities.split(',').map(a => a.trim()).filter(Boolean)
-        amenitiesList.forEach(a => fd.append('amenities[]', a))
+        const amenitiesList = form.amenities
+          .split(",")
+          .map((a) => a.trim())
+          .filter(Boolean);
+        amenitiesList.forEach((a) => fd.append("amenities[]", a));
       }
 
       // Outdoor
-      fd.append('privateGarden', String(form.privateGarden))
-      fd.append('terrace', String(form.terrace))
-      if (form.lawnAreaSqFt) fd.append('lawnAreaSqFt', String(form.lawnAreaSqFt))
+      fd.append("privateGarden", String(form.privateGarden));
+      fd.append("terrace", String(form.terrace));
+      if (form.lawnAreaSqFt)
+        fd.append("lawnAreaSqFt", String(form.lawnAreaSqFt));
 
       // Images
-      images.forEach((file) => fd.append('images', file))
+      if (images.length) {
+        images.forEach((file) => fd.append("images", file));
+      }
 
-      const res = await http.post('/properties', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      if (isEdit && id) {
+        await http.patch(`/properties/${id}`, fd, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        navigate(`/properties/${id}`);
+      } else {
+        const res = await http.post("/properties", fd, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
 
-      const id = res.data?.data?._id
-      if (id) navigate(`/properties/${id}`)
-      else navigate('/properties')
+        const createdId = res.data?.data?._id;
+        if (createdId) navigate(`/properties/${createdId}`);
+        else navigate("/properties");
+      }
     } catch (err: any) {
-      const msg = err?.response?.data?.message || 'Failed to create property'
-      setError(msg)
+      const msg =
+        err?.response?.data?.message ||
+        (isEdit ? "Failed to update property" : "Failed to create property");
+      setError(msg);
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
   };
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-10 bg-pearl-bg text-pearl-text">
       <header className="mb-8">
-        <p className="text-xs uppercase tracking-[0.3em] text-pearl-subtle">New listing</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-pearl-subtle">
+          {isEdit ? "Edit listing" : "New listing"}
+        </p>
         <h1 className="font-display text-4xl sm:text-5xl py-2 bg-gradient-to-r from-pearl-text to-pearl-subtle bg-clip-text text-transparent">
-          Create Property
+          {isEdit ? "Edit Property" : "Create Property"}
         </h1>
         <p className="text-sm text-pearl-subtle mt-3 max-w-2xl">
-          Fill in the comprehensive property details to publish a new listing. All fields marked with * are required.
+          {isEdit
+            ? "Update the property details and images. Fields marked with * are required."
+            : "Fill in the comprehensive property details to publish a new listing. All fields marked with * are required."}
         </p>
       </header>
 
-      <form onSubmit={submit} className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6">
+      <form
+        onSubmit={submit}
+        className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6"
+      >
         <section className="space-y-6">
           {/* Basic Information */}
           <div className="bg-pearl-card border border-pearl-border rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow">
@@ -241,8 +354,14 @@ const PropertiesNew = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label htmlFor="Name" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Property Name <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="Name"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Property Name{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -258,20 +377,26 @@ const PropertiesNew = () => {
               <CustomSelect
                 label="Property Type *"
                 value={form.type}
-                onChange={(v) => setForm(f => ({ ...f, type: v }))}
+                onChange={(v) => setForm((f) => ({ ...f, type: v }))}
                 options={propertyTypes}
               />
 
               <CustomSelect
                 label="Listing Type *"
                 value={form.listingType}
-                onChange={v => setForm(f => ({ ...f, listingType: v }))}
+                onChange={(v) => setForm((f) => ({ ...f, listingType: v }))}
                 options={listingTypes}
               />
 
               <div className="sm:col-span-2">
-                <label htmlFor="Description" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Description <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="Description"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Description{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <textarea
                   name="description"
@@ -294,7 +419,12 @@ const PropertiesNew = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="Location" className="block text-sm mb-1.5 text-pearl-subtle font-medium">Location *</label>
+                <label
+                  htmlFor="Location"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Location *
+                </label>
                 <input
                   type="text"
                   id="Location"
@@ -307,7 +437,12 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="City" className="block text-sm mb-1.5 text-pearl-subtle font-medium">City *</label>
+                <label
+                  htmlFor="City"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  City *
+                </label>
                 <input
                   type="text"
                   name="city"
@@ -320,7 +455,12 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="Pincode" className="block text-sm mb-1.5 text-pearl-subtle font-medium">Pincode *</label>
+                <label
+                  htmlFor="Pincode"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Pincode *
+                </label>
                 <input
                   type="text"
                   name="pincode"
@@ -333,8 +473,14 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="Landmark" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Landmark <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="Landmark"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Landmark{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -348,8 +494,14 @@ const PropertiesNew = () => {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="Address" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Full Address <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="Address"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Full Address{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -372,8 +524,14 @@ const PropertiesNew = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="BuiltYear" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Built Year <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="BuiltYear"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Built Year{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -387,7 +545,12 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="SizeSqFt" className="block text-sm mb-1.5 text-pearl-subtle font-medium">Size (sq ft) *</label>
+                <label
+                  htmlFor="SizeSqFt"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Size (sq ft) *
+                </label>
                 <input
                   type="number"
                   name="sizeSqFt"
@@ -400,8 +563,14 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="LotSizeSqFt" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Lot Size (sq ft) <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="LotSizeSqFt"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Lot Size (sq ft){" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -415,8 +584,14 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="BHK" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  BHK <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="BHK"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  BHK{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -430,8 +605,14 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="Bathrooms" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Bathrooms <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="Bathrooms"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Bathrooms{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -445,8 +626,14 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="Balconies" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Balconies <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="Balconies"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Balconies{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -460,8 +647,14 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="Floors" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Floors <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="Floors"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Floors{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -475,8 +668,14 @@ const PropertiesNew = () => {
               </div>
 
               <div>
-                <label htmlFor="ParkingSpots" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Parking Spots <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="ParkingSpots"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Parking Spots{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -492,7 +691,7 @@ const PropertiesNew = () => {
               <CustomSelect
                 label="Furnishing"
                 value={form.furnishing}
-                onChange={v => setForm(f => ({ ...f, furnishing: v }))}
+                onChange={(v) => setForm((f) => ({ ...f, furnishing: v }))}
                 options={furnishingTypes}
               />
             </div>
@@ -514,7 +713,12 @@ const PropertiesNew = () => {
                   onChange={handleChange}
                   className="w-5 h-5 rounded border-pearl-border"
                 />
-                <label htmlFor="NaturalLight" className="text-sm font-medium cursor-pointer">Has Natural Light</label>
+                <label
+                  htmlFor="NaturalLight"
+                  className="text-sm font-medium cursor-pointer"
+                >
+                  Has Natural Light
+                </label>
               </div>
 
               <div className="flex items-center gap-3 p-3 rounded-lg bg-pearl-mutedBtn border border-pearl-border">
@@ -526,12 +730,23 @@ const PropertiesNew = () => {
                   onChange={handleChange}
                   className="w-5 h-5 rounded border-pearl-border"
                 />
-                <label htmlFor="CrossVentilation" className="text-sm font-medium cursor-pointer">Has Cross Ventilation</label>
+                <label
+                  htmlFor="CrossVentilation"
+                  className="text-sm font-medium cursor-pointer"
+                >
+                  Has Cross Ventilation
+                </label>
               </div>
 
               <div>
-                <label htmlFor="WindowCount" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Window Count <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="WindowCount"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Window Count{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -547,13 +762,19 @@ const PropertiesNew = () => {
               <CustomSelect
                 label="Ventilation Type"
                 value={form.ventilationType}
-                onChange={v => setForm(f => ({ ...f, ventilationType: v }))}
+                onChange={(v) => setForm((f) => ({ ...f, ventilationType: v }))}
                 options={ventilationTypes}
               />
 
               <div className="sm:col-span-2">
-                <label htmlFor="VentilationFeatures" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Ventilation Features <span className="text-pearl-muted-text text-xs">(comma-separated, optional)</span>
+                <label
+                  htmlFor="VentilationFeatures"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Ventilation Features{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (comma-separated, optional)
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -578,7 +799,12 @@ const PropertiesNew = () => {
               {form.listingType === "rent" && (
                 <>
                   <div>
-                    <label htmlFor="RentPrice" className="block text-sm mb-1.5 text-pearl-subtle font-medium">Rent (per month) *</label>
+                    <label
+                      htmlFor="RentPrice"
+                      className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                    >
+                      Rent (per month) *
+                    </label>
                     <input
                       type="number"
                       name="rentPricePerMonth"
@@ -590,8 +816,14 @@ const PropertiesNew = () => {
                     />
                   </div>
                   <div>
-                    <label htmlFor="SecurityDeposit" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                      Security Deposit <span className="text-pearl-muted-text text-xs">(optional)</span>
+                    <label
+                      htmlFor="SecurityDeposit"
+                      className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                    >
+                      Security Deposit{" "}
+                      <span className="text-pearl-muted-text text-xs">
+                        (optional)
+                      </span>
                     </label>
                     <input
                       type="number"
@@ -608,7 +840,12 @@ const PropertiesNew = () => {
 
               {form.listingType === "sale" && (
                 <div>
-                  <label htmlFor="SalePrice" className="block text-sm mb-1.5 text-pearl-subtle font-medium">Sale Price *</label>
+                  <label
+                    htmlFor="SalePrice"
+                    className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                  >
+                    Sale Price *
+                  </label>
                   <input
                     type="number"
                     name="salePrice"
@@ -622,8 +859,14 @@ const PropertiesNew = () => {
               )}
 
               <div>
-                <label htmlFor="MaintenanceFee" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Maintenance Fee <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="MaintenanceFee"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Maintenance Fee{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -639,7 +882,9 @@ const PropertiesNew = () => {
               <CustomSelect
                 label="Availability Status"
                 value={form.availabilityStatus}
-                onChange={v => setForm(f => ({ ...f, availabilityStatus: v }))}
+                onChange={(v) =>
+                  setForm((f) => ({ ...f, availabilityStatus: v }))
+                }
                 options={availabilityStatuses}
               />
             </div>
@@ -653,8 +898,14 @@ const PropertiesNew = () => {
 
             <div className="space-y-4">
               <div>
-                <label htmlFor="Amenities" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Amenities <span className="text-pearl-muted-text text-xs">(comma-separated, optional)</span>
+                <label
+                  htmlFor="Amenities"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Amenities{" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (comma-separated, optional)
+                  </span>
                 </label>
                 <input
                   type="text"
@@ -685,7 +936,12 @@ const PropertiesNew = () => {
                   onChange={handleChange}
                   className="w-5 h-5 rounded border-pearl-border"
                 />
-                <label htmlFor="PrivateGarden" className="text-sm font-medium cursor-pointer">Private Garden</label>
+                <label
+                  htmlFor="PrivateGarden"
+                  className="text-sm font-medium cursor-pointer"
+                >
+                  Private Garden
+                </label>
               </div>
 
               <div className="flex items-center gap-3 p-3 rounded-lg bg-pearl-mutedBtn border border-pearl-border">
@@ -697,12 +953,23 @@ const PropertiesNew = () => {
                   onChange={handleChange}
                   className="w-5 h-5 rounded border-pearl-border"
                 />
-                <label htmlFor="Terrace" className="text-sm font-medium cursor-pointer">Terrace</label>
+                <label
+                  htmlFor="Terrace"
+                  className="text-sm font-medium cursor-pointer"
+                >
+                  Terrace
+                </label>
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="LawnArea" className="block text-sm mb-1.5 text-pearl-subtle font-medium">
-                  Lawn Area (sq ft) <span className="text-pearl-muted-text text-xs">(optional)</span>
+                <label
+                  htmlFor="LawnArea"
+                  className="block text-sm mb-1.5 text-pearl-subtle font-medium"
+                >
+                  Lawn Area (sq ft){" "}
+                  <span className="text-pearl-muted-text text-xs">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -724,7 +991,10 @@ const PropertiesNew = () => {
             </div>
 
             <div className="space-y-3">
-              <label htmlFor="Images" className="block text-sm text-pearl-subtle font-medium">
+              <label
+                htmlFor="Images"
+                className="block text-sm text-pearl-subtle font-medium"
+              >
                 Upload Images ({images.length}/{requiredImages} required)
               </label>
               <div className="relative">
@@ -739,7 +1009,7 @@ const PropertiesNew = () => {
               </div>
               {images.length > 0 && (
                 <p className="text-xs text-pearl-subtle mt-2">
-                  {images.length} image{images.length !== 1 ? 's' : ''} selected
+                  {images.length} image{images.length !== 1 ? "s" : ""} selected
                 </p>
               )}
             </div>
@@ -763,15 +1033,19 @@ const PropertiesNew = () => {
             <div className="space-y-3 text-sm border-t border-pearl-border pt-4">
               <div className="flex justify-between">
                 <span className="text-pearl-subtle">Type:</span>
-                <span className="font-medium capitalize">{form.type || '—'}</span>
+                <span className="font-medium capitalize">
+                  {form.type || "—"}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-pearl-subtle">City:</span>
-                <span className="font-medium">{form.city || '—'}</span>
+                <span className="font-medium">{form.city || "—"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-pearl-subtle">Listing:</span>
-                <span className="font-medium capitalize">{form.listingType || '—'}</span>
+                <span className="font-medium capitalize">
+                  {form.listingType || "—"}
+                </span>
               </div>
               {form.sizeSqFt && (
                 <div className="flex justify-between">
@@ -807,7 +1081,7 @@ const PropertiesNew = () => {
         </aside>
       </form>
     </main>
-  )
-}
+  );
+};
 
-export default PropertiesNew
+export default PropertiesNew;

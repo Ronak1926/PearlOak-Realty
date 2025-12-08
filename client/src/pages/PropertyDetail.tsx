@@ -16,7 +16,8 @@ import {
   LightningIcon,
   MailIcon,
   PhoneIcon,
-  MenuLinesIcon
+  MenuLinesIcon,
+  EditIcon,
 } from "@/components/icons";
 
 import ConfirmModal from "@/components/ConfirmModal";
@@ -24,26 +25,27 @@ import {
   loadPropertyById,
   setCurrentPropertyFromList,
   deletePropertyById,
-} from "@/redux/property/propertySlice"
-
+} from "@/redux/property/propertySlice";
 
 const PropertyDetail: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>()
+  const dispatch = useDispatch<AppDispatch>();
   const { currentUser } = useSelector((state: RootState) => state.user);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const { deleteLoading } = useSelector((state: RootState) => state.property)
-  const {currentProperty, detailLoading, error} = useSelector((state: RootState) => state.property)
+  const { deleteLoading } = useSelector((state: RootState) => state.property);
+  const { currentProperty, detailLoading, error } = useSelector(
+    (state: RootState) => state.property
+  );
   useEffect(() => {
     (async () => {
-      if(!id) return
-      dispatch(setCurrentPropertyFromList(id))
-      dispatch(loadPropertyById(id))
+      if (!id) return;
+      dispatch(setCurrentPropertyFromList(id));
+      dispatch(loadPropertyById(id));
     })();
   }, [dispatch, id]);
 
-  const data = currentProperty
+  const data = currentProperty;
   const isOwner =
     Boolean(currentUser?._id) &&
     Boolean(data?.owner?._id) &&
@@ -52,7 +54,7 @@ const PropertyDetail: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!id) return;
     try {
-      await dispatch(deletePropertyById(id)); 
+      await dispatch(deletePropertyById(id));
       setDeleteOpen(false);
       navigate("/properties");
     } catch (err: any) {
@@ -190,7 +192,7 @@ const PropertyDetail: React.FC = () => {
             {/* Overlay Button */}
             <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition flex items-end justify-center p-4">
               <div className="px-4 py-2 rounded-full bg-white text-black text-sm font-medium shadow flex items-center gap-2">
-               <MenuLinesIcon className="w-5 h-5"/>
+                <MenuLinesIcon className="w-5 h-5" />
                 Show all photos
               </div>
             </div>
@@ -413,7 +415,10 @@ const PropertyDetail: React.FC = () => {
                         <LightningIcon className="w-5 h-5" />
                       </div>
                       <span className="text-sm font-medium text-pearl-text capitalize">
-                        {data.ventilationType === "both" ? "Mechanical And Natural" : data.ventilationType } Ventilation
+                        {data.ventilationType === "both"
+                          ? "Mechanical And Natural"
+                          : data.ventilationType}{" "}
+                        Ventilation
                       </span>
                     </div>
                   )}
@@ -571,12 +576,21 @@ const PropertyDetail: React.FC = () => {
                   </button>
 
                   {isOwner && (
-                    <button
-                      className="w-full py-3 px-4 rounded-xl border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-500 font-medium transition-colors"
-                      onClick={() => setDeleteOpen(true)}
-                    >
-                      Delete Listing
-                    </button>
+                    <>
+                      <button
+                        className="w-full py-3 px-4 rounded-xl border border-pearl-border bg-pearl-surface hover:bg-pearl-mutedBtn text-pearl-text font-medium transition-colors flex items-center justify-center gap-2"
+                        onClick={() => navigate(`/properties/${id}/edit`)}
+                      >
+                        <EditIcon className="w-5 h-5 text-pearl-primary" />
+                        Edit Listing
+                      </button>
+                      <button
+                        className="w-full py-3 px-4 rounded-xl border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-500 font-medium transition-colors"
+                        onClick={() => setDeleteOpen(true)}
+                      >
+                        Delete Listing
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

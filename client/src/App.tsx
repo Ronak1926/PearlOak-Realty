@@ -35,10 +35,11 @@ const App: React.FC = () => {
 
         <Route element={<PrivateRoute />} >
           <Route path='/properties/new' element={<PropertiesNew />} />
+          <Route path='/properties/:id/edit' element={<PropertiesNew />} />
         </Route>
 
         <Route element={<PrivateRoute />}>
-          <Route path='/profile' element={<Profile />} />
+          <Route path='/profile' element={<Profile />} /> 
         </Route>
 
         <Route path='/profile' element={<Profile />} />
