@@ -425,7 +425,7 @@ const PropertyDetail: React.FC = () => {
                         <LightningIcon className="w-5 h-5" />
                       </div>
                       <span className="text-sm font-medium text-pearl-text capitalize">
-                        {data.ventilationType} Ventilation
+                        {data.ventilationType === "both" ? "Mechanical And Natural" : data.ventilationType } Ventilation
                       </span>
                     </div>
                   )}
