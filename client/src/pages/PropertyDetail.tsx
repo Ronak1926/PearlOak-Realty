@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { http } from "@/lib/http";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "@/redux/store";
 import {
@@ -23,7 +22,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import {
   loadPropertyById,
   setCurrentFromList,
-  removeFromList
+  deletePropertyById,
 } from "@/redux/property/propertySlice"
 
 
@@ -33,7 +32,7 @@ const PropertyDetail: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { currentUser } = useSelector((state: RootState) => state.user);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const { deleteLoading } = useSelector((state: RootState) => state.property)
   const {current, detailLoading, error} = useSelector((state: RootState) => state.property)
   useEffect(() => {
     (async () => {
@@ -52,15 +51,11 @@ const PropertyDetail: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!id) return;
     try {
-      setDeleting(true);
-      await http.delete(`/properties/${id}`);
-      dispatch(removeFromList(id))
+      await dispatch(deletePropertyById(id)); 
       setDeleteOpen(false);
       navigate("/properties");
     } catch (err: any) {
       alert(err?.response?.data?.message || "Failed to delete property");
-    } finally {
-      setDeleting(false);
     }
   };
 
@@ -666,12 +661,12 @@ const PropertyDetail: React.FC = () => {
         open={deleteOpen}
         title="Delete this Listing?"
         description="Are you sure you want to permanently delete this listing? This action cannot be undone!"
-        confirmText={deleting ? "Deleting..." : "Delete"}
+        confirmText={deleteLoading ? "Deleting..." : "Delete"}
         cancelText="Cancel"
         confirmVariant="danger"
         onConfirm={handleConfirmDelete}
         onCancel={() => {
-          if (!deleting) setDeleteOpen(false);
+          if (!deleteLoading) setDeleteOpen(false);
         }}
       />
     </main>

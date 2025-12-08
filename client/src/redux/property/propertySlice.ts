@@ -1,4 +1,4 @@
-import {createSlice, PayloadAction} from '@reduxjs/toolkit'
+import {createSlice, current, PayloadAction} from '@reduxjs/toolkit'
 import {http} from '@/lib/http'
 import type { AppDispatch } from '@/redux/store'
 
@@ -48,11 +48,12 @@ export interface Property {
 }
 
 export interface PropertyState {
-    items: Property[]
-    current?: Property | null
-    listLoading: boolean
-    detailLoading: boolean
-    error: string | null
+    items: Property[] // all property 
+    current?: Property | null // in a detail page make a current property
+    listLoading: boolean // for all property
+    detailLoading: boolean // for a single propertyy
+    error: string | null // error for all 
+    deleteLoading: boolean
 }
 
 const initialState: PropertyState = {
@@ -61,6 +62,7 @@ const initialState: PropertyState = {
   listLoading: false,
   detailLoading: false,
   error: null,
+  deleteLoading: false
 }
 
 const propertySlice = createSlice({
@@ -102,7 +104,23 @@ const propertySlice = createSlice({
         removeFromList(state, action: PayloadAction<string>) {
             state.items = state.items.filter(p => p._id !== action.payload)
             if (state.current?._id === action.payload) state.current = null
+        },
+        deleteStartProperty(state) {
+            state.deleteLoading = true,
+            state.error = null
+        },
+        deleteSuccessProperty(state, action: PayloadAction<string>) {
+            state.items = state.items.filter((item) => item._id !== action.payload)
+            if (state.current?._id === action.payload){
+                state.current = null
+            }
+            state.deleteLoading = false
+        },
+        deleteFailure(state, action: PayloadAction<string>) {
+            state.error = action.payload
+            state.deleteLoading = false
         }
+        
     },
 })
 
@@ -116,6 +134,9 @@ export const {
   setCurrentFromList,
   clearCurrent,
   removeFromList,
+  deleteStartProperty,
+  deleteSuccessProperty,
+  deleteFailure
 } = propertySlice.actions
 
 export default propertySlice.reducer
@@ -139,5 +160,16 @@ export const loadPropertyById = (id: string) => async(dispatch: AppDispatch) => 
     } catch (e: any) {
         const msg = e?.response?.data?.message || 'Failed to load property'
         dispatch(fetchDetailFailure(msg))
+    }
+}
+
+export const deletePropertyById = (id: string) => async(dispatch: AppDispatch) => {
+    try {
+        dispatch(deleteStartProperty())
+        await http.delete(`/properties/${id}`)
+        dispatch(deleteSuccessProperty(id))
+    } catch (err: any) {
+        const msg = err?.response?.message || 'Failed to DeleteProperty'
+        dispatch(deleteFailure(msg))
     }
 }
