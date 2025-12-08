@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { http } from "@/lib/http";
-import { useSelector, UseSelector } from "react-redux";
-import type { RootState } from "@/redux/store";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState, AppDispatch } from "@/redux/store";
 import {
   BackArrowIcon,
   LocationIcon,
@@ -20,74 +20,30 @@ import {
 } from "@/components/icons";
 
 import ConfirmModal from "@/components/ConfirmModal";
+import {
+  loadPropertyById,
+  setCurrentFromList,
+  removeFromList
+} from "@/redux/property/propertySlice"
 
-type Property = {
-  _id: string;
-  owner?: {
-    _id: string;
-    username: string;
-    avatar?: string;
-  };
-  name?: string;
-  type: string;
-  description?: string;
-  location: string;
-  city: string;
-  pincode: string;
-  address?: string;
-  landmark?: string;
-  listingType: "rent" | "sale";
-  rentPricePerMonth?: number;
-  salePrice?: number;
-  securityDeposit?: number;
-  maintenanceFee?: number;
-  sizeSqFt: number;
-  bhk?: number;
-  bathrooms?: number;
-  balconies?: number;
-  floors?: number;
-  furnishing?: "unfurnished" | "semi-furnished" | "fully-furnished";
-  parkingSpots?: number;
-  availabilityStatus?: "available" | "sold" | "occupied";
-  amenities?: string[];
-  builtYear?: number;
-  lotSizeSqFt?: number;
-  hasNaturalLight?: boolean;
-  hasCrossVentilation?: boolean;
-  windowCount?: number;
-  ventilationType?: "natural" | "mechanical" | "both";
-  ventilationFeatures?: string[];
-  privateGarden?: boolean;
-  terrace?: boolean;
-  lawnAreaSqFt?: number;
-  images: { url: string }[];
-  createdAt?: string;
-};
 
 const PropertyDetail: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [data, setData] = useState<Property | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
+  const dispatch = useDispatch<AppDispatch>()
   const { currentUser } = useSelector((state: RootState) => state.user);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
+  const {current, detailLoading, error} = useSelector((state: RootState) => state.property)
   useEffect(() => {
     (async () => {
-      try {
-        const res = await http.get(`/properties/${id}`);
-        setData(res.data?.data || null);
-      } catch (e: any) {
-        setError(e?.response?.data?.message || "Failed to load property");
-      } finally {
-        setLoading(false);
-      }
+      if(!id) return
+      dispatch(setCurrentFromList(id))
+      dispatch(loadPropertyById(id))
     })();
-  }, [id]);
+  }, [dispatch, id]);
 
+  const data = current
   const isOwner =
     Boolean(currentUser?._id) &&
     Boolean(data?.owner?._id) &&
@@ -98,6 +54,7 @@ const PropertyDetail: React.FC = () => {
     try {
       setDeleting(true);
       await http.delete(`/properties/${id}`);
+      dispatch(removeFromList(id))
       setDeleteOpen(false);
       navigate("/properties");
     } catch (err: any) {
@@ -107,7 +64,7 @@ const PropertyDetail: React.FC = () => {
     }
   };
 
-  if (loading)
+  if (detailLoading)
     return (
       <main className="max-w-7xl mx-auto px-4 py-12 text-pearl-text">
         Loading...
