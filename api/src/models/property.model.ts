@@ -175,11 +175,11 @@ const propertySchema = new Schema<Iproperty>(
         default: [],
         },
 
-        likesBy: {
+        likesBy: [{
             type:Schema.Types.ObjectId, 
             ref:'User', 
             default: []
-        }
+        }]
     },
     { timestamps: true }
 );
