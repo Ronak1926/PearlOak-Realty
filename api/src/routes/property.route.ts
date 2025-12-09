@@ -3,7 +3,7 @@ import { requireAuth } from "../middleware/auth"
 import { uploadPropertyImages } from "../middleware/upload"
 import { createPropertyValidation, idParamValidation, listQueryValidation, updatePropertyValidation } from "../validators/property.validators"
 import { validationResult } from "express-validator"
-import { createProperty, getProperty, listProperties, updateProperty } from "../controllers/property.controller"
+import { createProperty, getProperty, likeProperty, listProperties, unlikeProperty, updateProperty } from "../controllers/property.controller"
 import { deleteProperty } from "../controllers/property.controller"
 const router = express.Router()
 
@@ -63,6 +63,30 @@ router.patch('/:id', requireAuth, uploadPropertyImages, updatePropertyValidation
     }
     return updateProperty(req, res)
 } )
+
+// for likes
+router.post('/:id/like', requireAuth, idParamValidation, (req: Request, res: Response) => {
+    const errors = validationResult(req)
+    if (!errors.isEmpty()) {
+        return res.status(400).json({
+            success: false,
+            fieldErrors: errors.mapped()
+        })
+    }
+    return likeProperty(req, res)
+})
+
+// for the unlike 
+router.delete("/:id/like", requireAuth, idParamValidation, (req: Request, res: Response) => {
+    const errors = validationResult(req)
+    if (!errors.isEmpty()) {
+        return res.status(400).json({
+            success: false,
+            fieldErrors: errors.mapped()
+        })
+    }
+    return unlikeProperty(req, res)
+})
 
 
 export default router
