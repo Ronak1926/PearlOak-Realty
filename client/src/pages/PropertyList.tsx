@@ -56,17 +56,20 @@ const PropertiesList: React.FC = () => {
             return (
               <div
                 key={property._id}
-                className="bg-pearl-card rounded-2xl overflow-hidden border border-pearl-border hover:shadow-md transition-all duration-300 group"
+                className="bg-pearl-card rounded-2xl overflow-hidden border border-pearl-border transition-all duration-300 group"
               >
                 {/* Property Image with Price Overlay */}
                 <div className="relative aspect-[16/10] bg-pearl-surface overflow-hidden">
                  <Link to={`/properties/${property._id}`}> 
                   {property.images?.[0]?.url ? (
+                    <>
                     <img
                       src={property.images[0].url}
                       alt={property.name || property.type}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover transition-transform duration-300"
                     />
+                    <div className="absolute inset-0 group-hover:bg-black/20 transition-all duration-300"></div>
+                    </>
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-pearl-surface">
                       <ImagePlaceholderIcon className="w-16 h-16 text-pearl-border" />
