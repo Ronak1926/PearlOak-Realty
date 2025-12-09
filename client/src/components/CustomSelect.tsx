@@ -38,7 +38,7 @@ export function CustomSelect<T extends string>({
 
   return (
     <div className="relative" ref={ref}>
-      <label className="block text-sm mb-1 text-pearl-subtle">{label}</label>
+      <label className="block text-sm mb-1.5 text-pearl-subtle font-medium">{label}</label>
 
       <button
         type="button"
