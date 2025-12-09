@@ -1,14 +1,11 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CustomSelect } from "@/components/CustomSelect";
-import { http } from "@/lib/http";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/redux/store";
 import {
-  loadPropertyById,
-  setCurrentPropertyFromList,
-} from "@/redux/property/propertySlice";
-
+  useCreatePropertyMutation,
+  useGetPropertyQuery,
+  useUpdatePropertyMutation
+} from "@/redux/property/propertyApi"
 const propertyTypes = [
   "bungalow",
   "flat",
@@ -84,8 +81,16 @@ const PropertiesNew = () => {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
-  const { currentProperty } = useSelector((state: RootState) => state.property);
+  const {
+    data: currentProperty,
+    isLoading: detailLoading,
+    error: detailError,
+  } = useGetPropertyQuery(id as string, {
+    skip: !isEdit || !id
+  })
+  const [createProperty] = useCreatePropertyMutation()
+  const [updateProperty] = useUpdatePropertyMutation()
+
   const [form, setForm] = useState<FormState>({
     name: "",
     type: "",
@@ -124,12 +129,6 @@ const PropertiesNew = () => {
   const [images, setImages] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isEdit || !id) return;
-    dispatch(setCurrentPropertyFromList(id));
-    dispatch(loadPropertyById(id));
-  }, [dispatch, id, isEdit]);
 
   useEffect(() => {
     if (!isEdit || !currentProperty) return;
@@ -302,16 +301,12 @@ const PropertiesNew = () => {
       }
 
       if (isEdit && id) {
-        await http.patch(`/properties/${id}`, fd, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
+        const updated = await updateProperty({id, body:fd})
+        const updatedId = (updated as any)?._id || id;
         navigate(`/properties/${id}`);
       } else {
-        const res = await http.post("/properties", fd, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
-
-        const createdId = res.data?.data?._id;
+        const created = await createProperty(fd)
+        const createdId = (created as any)?.id;
         if (createdId) navigate(`/properties/${createdId}`);
         else navigate("/properties");
       }
@@ -324,6 +319,23 @@ const PropertiesNew = () => {
       setSubmitting(false);
     }
   };
+
+  if (isEdit && detailLoading) {
+    return (
+      <main className="max-w-6xl mx-auto px-4 py-10 bg-pearl-bg text-pearl-text">
+        Loading propety...
+      </main>
+    )
+  }
+
+  if (isEdit && detailError && !currentProperty) {
+    return (
+      <main className="max-w-6xl mx-auto px-4 py-10 bg-pearl-bg text-pearl-text">
+        Failed to load property details.
+
+      </main>
+    )
+  }
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-10 bg-pearl-bg text-pearl-text">

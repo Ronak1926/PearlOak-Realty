@@ -8,7 +8,7 @@ import { propertyApi } from './property/propertyApi'
 const rootReducer = combineReducers({
   user: userReducer,
   property: propertyReducer,
-  [propertyApi.reducerPath]: propertyApi.reducer
+  [propertyApi.reducerPath]: propertyApi.reducer // this propertyAPi.reducer means this slice rtk query generate by it self so we are just tellingg it to store here with the reducerpath as a key
 })
 
 const persistConfig = {
@@ -25,7 +25,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false,
-    }).concat(propertyApi.middleware),
+    }).concat(propertyApi.middleware), // now this middleware will is of rtkquery and it will add the auto refetching, invalidation of tags, and caching of data
 })
 
 export const persistor = persistStore(store)
