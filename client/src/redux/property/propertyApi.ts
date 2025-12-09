@@ -149,8 +149,39 @@ export const propertyApi = createApi({
             query: (id) => ({
                 url: `/property/${id}/like`,
                 method: "DELETE"
-            })
+            }),
+            async onQueryStarted(id, {dispatch, queryFulfilled, getState}){
+                const state = getState() as RootState
+                const me = state.user?.currentUser?._id
+                if(!me) return
 
+                const patchDetail = dispatch(
+                    propertyApi.util.updateQueryData("getProperty", id, (draft) => {
+                        if (!draft) return 
+                        draft.likesBy = (draft.likesBy || []).filter((user) => String((user as any)._id ?? user) !== me)
+                    })
+                )
+
+                const patchList = dispatch(
+                    propertyApi.util.updateQueryData("getProperties", undefined, (draftList) => {
+                        const property = draftList.find((p) => p._id === me)
+                        if(!property) {
+                            return
+                        }
+                        property.likesBy = (property.likesBy || []).filter((user) => String((user as any)._id ?? user) !== me)
+                    })
+                )
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patchDetail.undo();
+                    patchList.undo();
+                }
+            },
+            invalidatesTags : (_result, _error, id)  => [
+                {type: "Property", id},
+                {type: "propertyList", id:"LIST"}
+            ]
         })
      
     })
@@ -162,7 +193,9 @@ export const {
     useGetPropertyQuery,
     useCreatePropertyMutation,
     useUpdatePropertyMutation,
-    useDeletePropertyMutation
+    useDeletePropertyMutation,
+    useLikePropertyMutation,
+    useUnlikePropertyMutation
 } = propertyApi
 
 /* 
