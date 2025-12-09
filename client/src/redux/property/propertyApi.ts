@@ -138,7 +138,21 @@ export const propertyApi = createApi({
                     patchList.undo()
                 }
             },
-        }) 
+            invalidatesTags: (_result, _error, id) => [
+                {type: "Property", id},
+                {type: "propertyList", id:"LIST"}
+            ]
+        }),
+
+
+        unlikeProperty: builder.mutation<Property,string>({
+            query: (id) => ({
+                url: `/property/${id}/like`,
+                method: "DELETE"
+            })
+
+        })
+     
     })
     
 })
