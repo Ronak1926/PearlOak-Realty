@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "@/redux/store";
+
 import {
   BackArrowIcon,
   LocationIcon,
@@ -26,6 +27,10 @@ import {
   setCurrentPropertyFromList,
   deletePropertyById,
 } from "@/redux/property/propertySlice";
+import {
+  useGetPropertyQuery,
+  useDeletePropertyMutation,
+} from "@/redux/property/propertyApi";
 
 const PropertyDetail: React.FC = () => {
   const { id } = useParams();
@@ -33,19 +38,17 @@ const PropertyDetail: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { currentUser } = useSelector((state: RootState) => state.user);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const { deleteLoading } = useSelector((state: RootState) => state.property);
-  const { currentProperty, detailLoading, error } = useSelector(
-    (state: RootState) => state.property
-  );
-  useEffect(() => {
-    (async () => {
-      if (!id) return;
-      dispatch(setCurrentPropertyFromList(id));
-      dispatch(loadPropertyById(id));
-    })();
-  }, [dispatch, id]);
 
-  const data = currentProperty;
+  const {
+    data,
+    isLoading: detailLoading,
+    error,
+  } = useGetPropertyQuery(id as string, {
+    skip: !id,
+  });
+  const [deleteProperty, { isLoading: deleteLoading }] =
+    useDeletePropertyMutation();
+
   const isOwner =
     Boolean(currentUser?._id) &&
     Boolean(data?.owner?._id) &&
@@ -54,11 +57,11 @@ const PropertyDetail: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!id) return;
     try {
-      await dispatch(deletePropertyById(id));
+      await deleteProperty(id).unwrap();
       setDeleteOpen(false);
       navigate("/properties");
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to delete property");
+      alert(err?.data?.message || "Failed to delete property");
     }
   };
 
@@ -71,7 +74,7 @@ const PropertyDetail: React.FC = () => {
   if (error || !data)
     return (
       <main className="max-w-7xl mx-auto px-4 py-12 text-pearl-text">
-        {error || "Not found"}
+        {!!error || "Not found"}
       </main>
     );
 
@@ -153,29 +156,39 @@ const PropertyDetail: React.FC = () => {
 
         {/* Image Gallery */}
         <div className="grid grid-cols-4 gap-3 mb-8 h-[500px]">
+          {/* PRIMARY IMAGE */}
           <div
-            className="col-span-4 lg:col-span-2 lg:row-span-2 rounded-2xl overflow-hidden bg-pearl-surface border border-pearl-border cursor-pointer group"
+            className="relative col-span-4 lg:col-span-2 lg:row-span-2 rounded-2xl overflow-hidden bg-pearl-surface border border-pearl-border cursor-pointer group"
             onClick={() => openImageGallery(0)}
           >
             {primaryImage && (
-              <img
-                src={primaryImage.url}
-                alt={data.name || data.type}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
+              <>
+                <img
+                  src={primaryImage.url}
+                  alt={data.name || data.type}
+                  className="w-full h-full object-cover transition-transform duration-300"
+                />
+
+                {/* OVERLAY */}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300"></div>
+              </>
             )}
           </div>
+
+          {/* SECONDARY IMAGES */}
           {secondaryImages.slice(0, 3).map((img, i) => (
             <div
               key={i}
-              className="col-span-2 lg:col-span-1 rounded-2xl overflow-hidden bg-pearl-surface border border-pearl-border cursor-pointer group"
+              className="relative col-span-2 lg:col-span-1 rounded-2xl overflow-hidden bg-pearl-surface border border-pearl-border cursor-pointer group"
               onClick={() => openImageGallery(i + 1)}
             >
               <img
                 src={img.url}
                 alt={data.name || data.type}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                className="w-full h-full object-cover transition-transform duration-300"
               />
+
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300"></div>
             </div>
           ))}
 
@@ -186,11 +199,13 @@ const PropertyDetail: React.FC = () => {
             <img
               src={secondaryImages[3]?.url || primaryImage?.url}
               alt="View all photos"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              className="w-full h-full object-cover transition-transform duration-300"
             />
 
-            {/* Overlay Button */}
-            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition flex items-end justify-center p-4">
+            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-300"></div>
+
+            {/* LABEL */}
+            <div className="absolute inset-0 flex items-end justify-center p-4">
               <div className="px-4 py-2 rounded-full bg-white text-black text-sm font-medium shadow flex items-center gap-2">
                 <MenuLinesIcon className="w-5 h-5" />
                 Show all photos
@@ -199,7 +214,6 @@ const PropertyDetail: React.FC = () => {
           </div>
         </div>
       </div>
-
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
