@@ -22,20 +22,17 @@ import {
 } from "@/components/icons";
 
 import ConfirmModal from "@/components/ConfirmModal";
-import {
-  loadPropertyById,
-  setCurrentPropertyFromList,
-  deletePropertyById,
-} from "@/redux/property/propertySlice";
+
 import {
   useGetPropertyQuery,
   useDeletePropertyMutation,
+  useLikePropertyMutation,
+  useUnlikePropertyMutation,
 } from "@/redux/property/propertyApi";
 
 const PropertyDetail: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
   const { currentUser } = useSelector((state: RootState) => state.user);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -49,11 +46,21 @@ const PropertyDetail: React.FC = () => {
   const [deleteProperty, { isLoading: deleteLoading }] =
     useDeletePropertyMutation();
 
+  const [likeProperty, { isLoading: likeLoading }] = useLikePropertyMutation();
+  const [unlikeProperty, { isLoading: unlikeLoading }] =
+    useUnlikePropertyMutation();
   const isOwner =
     Boolean(currentUser?._id) &&
     Boolean(data?.owner?._id) &&
     String(currentUser?._id) === String(data?.owner?._id);
 
+  const likeBy = (data?.likesBy as any[]) || [];
+  const likesCount = likeBy.length;
+  const isLikeByCurrentUser = Boolean(
+    currentUser?._id &&
+      likeBy.some((userId) => String(userId) === String(currentUser?._id))
+  );
+  const likeBusy = likeLoading || unlikeLoading;
   const handleConfirmDelete = async () => {
     if (!id) return;
     try {
@@ -65,6 +72,17 @@ const PropertyDetail: React.FC = () => {
     }
   };
 
+  const handleToggleLike = async () => {
+    if (!id) return;
+    if (!currentUser?._id) {
+      navigate("/signin");
+    }
+    if (isLikeByCurrentUser) {
+      await unlikeProperty(id).unwrap();
+    } else {
+      await likeProperty(id).unwrap();
+    }
+  };
   if (detailLoading)
     return (
       <main className="flex items-center justify-center py-12">
@@ -147,9 +165,17 @@ const PropertyDetail: React.FC = () => {
               <ShareIcon />
               Share
             </button>
-            <button className="px-5 py-2.5 rounded-lg border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text transition-all flex items-center gap-2">
-              <HeartIcon />
-              Save
+            <button
+              className="px-5 py-2.5 rounded-lg border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text transition-all flex items-center gap-2"
+              onClick={handleToggleLike}
+              disabled={likeBusy}
+            >
+              <HeartIcon
+                filled={isLikeByCurrentUser}
+                className={isLikeByCurrentUser ? "text-red-500 w-5 h-5" : "text-pearl-text w-5 h-5"}
+              />
+              <span>{isLikeByCurrentUser ? "Liked" : "Like"}</span>
+              <span className="text-pearl-subtle text-xs">({likesCount})</span>
             </button>
           </div>
         </div>

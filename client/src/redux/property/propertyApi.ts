@@ -94,7 +94,7 @@ export const propertyApi = createApi({
         }),
 
         likeProperty: builder.mutation<Property, string>({
-            query: (id) => ({url: `/properties/${id}/edit`, method: "POST"}),
+            query: (id) => ({url: `/properties/${id}/like`, method: "POST"}),
             // on queryStartd will run instently when the mutation is trigger which causes the optimistic update before the api has been called ,,,, it has the parameters of the onQueryStarted(arg, lifecycle) in the arg we will pass the --> id because we passed id when we call the mutation like <property, string> where string is the id, and second parameter as the object is fixed
             async onQueryStarted(id, {dispatch, queryFulfilled, getState}) { 
                 const state = getState() as RootState
@@ -145,44 +145,40 @@ export const propertyApi = createApi({
         }),
 
 
-        unlikeProperty: builder.mutation<Property,string>({
-            query: (id) => ({
-                url: `/property/${id}/like`,
-                method: "DELETE"
-            }),
-            async onQueryStarted(id, {dispatch, queryFulfilled, getState}){
-                const state = getState() as RootState
-                const me = state.user?.currentUser?._id
-                if(!me) return
+        unlikeProperty: builder.mutation<Property, string>({
+        query: (id) => ({
+            url: `/properties/${id}/like`, // FIXED
+            method: "DELETE"
+        }),
 
-                const patchDetail = dispatch(
-                    propertyApi.util.updateQueryData("getProperty", id, (draft) => {
-                        if (!draft) return 
-                        draft.likesBy = (draft.likesBy || []).filter((user) => String((user as any)._id ?? user) !== me)
-                    })
-                )
+        async onQueryStarted(id, { dispatch, queryFulfilled, getState }) {
+            const me = (getState() as RootState).user.currentUser?._id;
+            if (!me) return;
 
-                const patchList = dispatch(
-                    propertyApi.util.updateQueryData("getProperties", undefined, (draftList) => {
-                        const property = draftList.find((p) => p._id === me)
-                        if(!property) {
-                            return
-                        }
-                        property.likesBy = (property.likesBy || []).filter((user) => String((user as any)._id ?? user) !== me)
-                    })
-                )
-                try {
-                    await queryFulfilled;
-                } catch {
-                    patchDetail.undo();
-                    patchList.undo();
-                }
-            },
-            invalidatesTags : (_result, _error, id)  => [
-                {type: "Property", id},
-                {type: "propertyList", id:"LIST"}
-            ]
-        })
+            const patchDetail = dispatch(
+            propertyApi.util.updateQueryData("getProperty", id, (draft) => {
+                if (!draft) return;
+                draft.likesBy = draft.likesBy?.filter((u) => String(u) !== me);
+            })
+            );
+
+            const patchList = dispatch(
+            propertyApi.util.updateQueryData("getProperties", undefined, (list) => {
+                const item = list.find((p) => p._id === id);
+                if (!item) return;
+                item.likesBy = item.likesBy?.filter((u) => String(u) !== me);
+            })
+            );
+
+            try {
+                await queryFulfilled;
+            } catch {
+                patchDetail.undo();
+                patchList.undo();
+            }
+        },
+        }),
+
      
     })
     
