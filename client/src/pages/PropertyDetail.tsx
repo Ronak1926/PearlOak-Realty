@@ -71,6 +71,23 @@ const PropertyDetail: React.FC = () => {
       alert(err?.data?.message || "Failed to delete property");
     }
   };
+  const formatNumber = (num: number): string => {
+  if (num < 10000) {
+    return num.toLocaleString(); 
+  }
+    const units = ["", "K", "M", "B", "T"];
+    let unitIndex = 0;
+    let scaled = num;
+
+    while (scaled >= 1000 && unitIndex < units.length - 1) {
+      scaled /= 1000;
+      unitIndex++;
+    }
+    const formatted =scaled % 1 === 0 ? scaled.toFixed(0) : scaled.toFixed(1);
+
+    return `${formatted}${units[unitIndex]}`;
+  
+  }
 
   const handleToggleLike = async () => {
     if (!id) return;
@@ -174,8 +191,7 @@ const PropertyDetail: React.FC = () => {
                 filled={isLikeByCurrentUser}
                 className={isLikeByCurrentUser ? "text-red-500 w-5 h-5" : "text-pearl-text w-5 h-5"}
               />
-              <span>{isLikeByCurrentUser ? "Liked" : "Like"}</span>
-              <span className="text-pearl-subtle text-xs">({likesCount})</span>
+              <span className="text-pearl-subtle text-md">{formatNumber(likesCount)}</span>
             </button>
           </div>
         </div>
