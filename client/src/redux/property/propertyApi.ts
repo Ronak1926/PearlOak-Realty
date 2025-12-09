@@ -33,7 +33,7 @@ export const propertyApi = createApi({
     reducerPath: 'propertyApi',
     baseQuery: axiosBaseQuery(),
     tagTypes: ['Property', 'propertyList'],
-    endpoints: (builder) => ({
+    endpoints: (builder) => ({ // buider is the function for the endpoint to make the mutation or query
         getProperties: builder.query<Property[], void>({
             query: () => ({url: '/properties', method: "GET"}),
             // now here that result come from the axios How? so look this query make the useGetPropertiesQuery so when this hook runs it call the query which is url:'/properties' and method: 'get' okay now this will it will be as a obj {url: '/properties', method: "GET"} like this, now rtk passes that object to the axiosBaseQuery and from there it call the backend and store as a const result so....
