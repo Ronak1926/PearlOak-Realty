@@ -286,3 +286,81 @@ export const updateProperty = async(req: Request, res: Response) => {
         })
     }
 }
+
+
+export const likeProperty = async (req: Request, res: Response) => {
+    try {
+        const {id} = req.params
+        const userId = req.userId
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized!"
+            })
+        }
+        
+        const doc = await Property.findById(id)
+        if (!doc) {
+            return res.status(404).json({
+                success: false,
+                message: "Property not found"
+            })
+        }
+
+        const alreadyLiked = (doc.likesBy || []).some((uid) => String(userId) === String(uid)) // if any of the value is true for the condition then it returns true
+        if (!alreadyLiked) {
+            if (!doc.likesBy) {
+                doc.likesBy = [] // be a first one to like 😍
+            }
+            (doc.likesBy as any[]).push(userId as any)
+            await doc.save()
+        }
+        return res.status(200).json({
+            success: true,
+            data: doc
+        })
+    } catch (error:any) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to like the property",
+            errors: error?.message
+        })
+    }
+}
+
+
+export const unlikeProperty = async(req: Request, res: Response) => {
+    try {
+        const {id} = req.params
+        const userId = req.userId
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            })
+        }
+        const doc = await Property.findById(id);
+        if (!doc) {
+            return res.status(404).json({
+                success: false,
+                message: "Property Not Found!"
+            })
+        }
+
+        doc.likesBy = (doc.likesBy || [] ).filter((uid) => String(uid) !== String(id))
+        await doc.save() 
+        return res.status(200).json({
+            success: true,
+            data: doc
+        })
+        
+    } catch (error: any) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to unlike the property",
+            errors: error?.message
+        })
+    }
+}
