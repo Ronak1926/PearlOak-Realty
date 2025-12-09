@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "@/redux/store";
-
+import CircularProgress from "@mui/material/CircularProgress";
 import {
   BackArrowIcon,
   LocationIcon,
@@ -67,8 +67,8 @@ const PropertyDetail: React.FC = () => {
 
   if (detailLoading)
     return (
-      <main className="max-w-7xl mx-auto px-4 py-12 text-pearl-text">
-        Loading...
+      <main className="flex items-center justify-center py-12">
+        <CircularProgress sx={{ color: "var(--pearl-substle)" }} />
       </main>
     );
   if (error || !data)
