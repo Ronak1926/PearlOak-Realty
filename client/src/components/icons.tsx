@@ -3,6 +3,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 
 interface IconProps {
     className?: string
+    filled?: boolean
 }
 
 export const BackArrowIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
@@ -24,8 +25,8 @@ export const ShareIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
     </svg>
 )
 
-export const HeartIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+export const HeartIcon: React.FC<IconProps> = ({ className = 'w-4 h-4', filled }) => (
+    <svg className={className} fill={filled ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
     </svg>
 )
