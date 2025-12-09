@@ -44,6 +44,7 @@ export interface Property {
     terrace?: boolean
     lawnAreaSqFt?: number
     images: { url: string }[]
+    likesBy?: string[]
     createdAt?: string
 }
 
