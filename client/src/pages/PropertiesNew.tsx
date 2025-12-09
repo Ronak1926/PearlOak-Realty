@@ -301,11 +301,11 @@ const PropertiesNew = () => {
       }
 
       if (isEdit && id) {
-        const updated = await updateProperty({ id, body: fd });
+        const updated = await updateProperty({ id, body: fd }).unwrap();
         const updatedId = (updated as any)?._id || id;
         navigate(`/properties/${id}`);
       } else {
-        const created = await createProperty(fd);
+        const created = await createProperty(fd).unwrap();
         const createdId = (created as any)?.id;
         if (createdId) navigate(`/properties/${createdId}`);
         else navigate("/properties");
