@@ -54,6 +54,8 @@ export interface Iproperty extends Document{
     // Images
     images: { url: string; publicId: string }[];
 
+    likesBy?: Types.ObjectId[];
+
     createdAt: Date;
     updatedAt: Date;
 }
@@ -172,6 +174,12 @@ const propertySchema = new Schema<Iproperty>(
             type: [imageSchema],
         default: [],
         },
+
+        likesBy: {
+            type:Schema.Types.ObjectId, 
+            ref:'User', 
+            default: []
+        }
     },
     { timestamps: true }
 );
