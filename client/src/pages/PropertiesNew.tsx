@@ -4,8 +4,8 @@ import { CustomSelect } from "@/components/CustomSelect";
 import {
   useCreatePropertyMutation,
   useGetPropertyQuery,
-  useUpdatePropertyMutation
-} from "@/redux/property/propertyApi"
+  useUpdatePropertyMutation,
+} from "@/redux/property/propertyApi";
 const propertyTypes = [
   "bungalow",
   "flat",
@@ -86,10 +86,10 @@ const PropertiesNew = () => {
     isLoading: detailLoading,
     error: detailError,
   } = useGetPropertyQuery(id as string, {
-    skip: !isEdit || !id
-  })
-  const [createProperty] = useCreatePropertyMutation()
-  const [updateProperty] = useUpdatePropertyMutation()
+    skip: !isEdit || !id,
+  });
+  const [createProperty] = useCreatePropertyMutation();
+  const [updateProperty] = useUpdatePropertyMutation();
 
   const [form, setForm] = useState<FormState>({
     name: "",
@@ -301,11 +301,11 @@ const PropertiesNew = () => {
       }
 
       if (isEdit && id) {
-        const updated = await updateProperty({id, body:fd})
+        const updated = await updateProperty({ id, body: fd });
         const updatedId = (updated as any)?._id || id;
         navigate(`/properties/${id}`);
       } else {
-        const created = await createProperty(fd)
+        const created = await createProperty(fd);
         const createdId = (created as any)?.id;
         if (createdId) navigate(`/properties/${createdId}`);
         else navigate("/properties");
@@ -325,16 +325,15 @@ const PropertiesNew = () => {
       <main className="max-w-6xl mx-auto px-4 py-10 bg-pearl-bg text-pearl-text">
         Loading propety...
       </main>
-    )
+    );
   }
 
   if (isEdit && detailError && !currentProperty) {
     return (
       <main className="max-w-6xl mx-auto px-4 py-10 bg-pearl-bg text-pearl-text">
         Failed to load property details.
-
       </main>
-    )
+    );
   }
 
   return (
@@ -1086,7 +1085,13 @@ const PropertiesNew = () => {
                 disabled={!canSubmit() || submitting}
                 className="w-full px-6 py-3 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02] active:scale-[0.98]"
               >
-                {submitting ? "Creating..." : "Create Property"}
+                {isEdit
+                  ? submitting
+                    ? "Editing..."
+                    : "Edit Property"
+                  : submitting
+                  ? "Creating..."
+                  : "Create Property"}
               </button>
               <button
                 type="button"
