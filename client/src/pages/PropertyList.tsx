@@ -1,10 +1,35 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AreaIcon, BathroomIcon, BedroomIcon, HeartIcon, ImagePlaceholderIcon } from '@/components/icons'
-import { useGetPropertiesQuery } from '@/redux/property/propertyApi'
+import { useGetPropertiesQuery, useLikePropertyMutation, useUnlikePropertyMutation } from '@/redux/property/propertyApi'
+import { useSelector } from 'react-redux'
+import { RootState } from '@/redux/store'
+
 
 const PropertiesList: React.FC = () => {
   const {data, isLoading, error} = useGetPropertiesQuery()
   const items = data || []
+  const {currentUser} = useSelector((state: RootState) => state.user)
+  const navigate = useNavigate()
+
+  const [likeProperty, {isLoading: likeLoading}] = useLikePropertyMutation()
+  const [unlikeProperty, {isLoading: unlikeLoading}] = useUnlikePropertyMutation()
+  const formatNumber = (num: number): string => {
+  if (num < 10000) {
+    return num.toLocaleString(); 
+  }
+    const units = ["", "K", "M", "B", "T"];
+    let unitIndex = 0;
+    let scaled = num;
+
+    while (scaled >= 1000 && unitIndex < units.length - 1) {
+      scaled /= 1000;
+      unitIndex++;
+    }
+    const formatted =scaled % 1 === 0 ? scaled.toFixed(0) : scaled.toFixed(1);
+
+    return `${formatted}${units[unitIndex]}`;
+  
+  }
 
   return (
     <main className="min-h-screen bg-pearl-bg text-pearl-text">
@@ -44,10 +69,28 @@ const PropertiesList: React.FC = () => {
             const price = property.listingType === 'rent'
               ? property.rentPricePerMonth
               : property.salePrice
+            
+            const likesBy = property.likesBy || [];
+            const isLiked = Boolean(
+              currentUser?._id  &&
+              likesBy.some((userId) => String(userId) === String(currentUser?._id))
+            )
+            const likesCount = likesBy.length;
 
+            const handleToggleLike = () => {
+            if (!currentUser) {
+              navigate('/singin')
+            }; 
+            if (isLiked) {
+              unlikeProperty(property._id);
+            } else {
+              likeProperty(property._id);
+            }
+          };
             const formattedPrice = price
               ? `₹${price.toLocaleString()}`
               : 'Price not set'
+            
 
             const fullAddress = property.address
               ? `${property.address}, ${property.city}`
@@ -128,8 +171,17 @@ const PropertiesList: React.FC = () => {
                     >
                       More Details
                     </Link>
-                    <button className="w-11 h-11 rounded-xl border border-pearl-border bg-pearl-surface hover:bg-pearl-mutedBtn flex items-center justify-center transition-colors group/heart">
-                      <HeartIcon className="w-5 h-5 text-pearl-text group-hover/heart:text-red-500 transition-colors" />
+                    <button
+                      onClick={handleToggleLike}
+                      disabled={likeLoading || unlikeLoading}
+                      className="w-11 h-11 rounded-xl border border-pearl-border bg-pearl-surface hover:bg-pearl-mutedBtn flex items-center justify-center transition-colors"
+                    >
+                      <HeartIcon
+                        filled={isLiked}
+                        className={isLiked ? "text-red-500 w-5 h-5" : "text-pearl-text w-5 h-5"}
+                      />
+                      {/* optional count */}
+                      <span className="text-xs ml-1">{formatNumber(likesCount)}</span>
                     </button>
                   </div>
                 </div>
