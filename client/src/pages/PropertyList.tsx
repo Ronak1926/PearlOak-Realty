@@ -1,20 +1,10 @@
-import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { http } from '@/lib/http'
-import { useDispatch, useSelector } from 'react-redux'
-import type { RootState, AppDispatch } from '@/redux/store'
-import { loadProperties } from '@/redux/property/propertySlice'
 import { AreaIcon, BathroomIcon, BedroomIcon, HeartIcon, ImagePlaceholderIcon } from '@/components/icons'
+import { useGetPropertiesQuery } from '@/redux/property/propertyApi'
 
 const PropertiesList: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>()
-  const {items, listLoading, error} = useSelector((state: RootState)=> state.property)
-
-  useEffect(() => {
-    if(!items.length) {
-      dispatch(loadProperties())
-    }
-  }, [dispatch, items.length])
+  const {data, isLoading, error} = useGetPropertiesQuery()
+  const items = data || []
 
   return (
     <main className="min-h-screen bg-pearl-bg text-pearl-text">
@@ -29,19 +19,19 @@ const PropertiesList: React.FC = () => {
           </Link>
         </div>
 
-        {listLoading && (
+        {isLoading && (
           <div className="flex items-center justify-center py-20">
             <p className="text-pearl-subtle text-lg">Loading properties...</p>
           </div>
         )}
 
-        {error && (
+        {!!error && (
           <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6">
-            <p className="text-red-500">{error}</p>
+            <p className="text-red-500">Failed to load the properties</p>
           </div>
         )}
 
-        {!listLoading && !error && items.length === 0 && (
+        {!isLoading && !error && items.length === 0 && (
           <div className="text-center py-20">
             <p className="text-pearl-subtle text-lg mb-4">
               No properties found. Add your first property!
