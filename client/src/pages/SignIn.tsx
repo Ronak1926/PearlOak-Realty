@@ -1,7 +1,7 @@
 import { AxiosError } from 'axios'
 import http from '@/lib/http'
 
-import React, { ChangeEvent, FormEvent, useState } from 'react'
+import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
@@ -9,28 +9,35 @@ import { useDispatch, useSelector } from 'react-redux'
 import { signInStart, signInFailure, signInSuccess, clearFieldError } from '@/redux/user/userSlice'
 import OAuth from '@/components/OAuth'
 import type { AppDispatch, RootState } from '@/redux/store'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { signInSchema, type SignInSchema } from '@/validation/authSchemas'
 
 const SignIn: React.FC = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-
-  interface SignInFormData {
-    email: string;
-    password: string;
-  }
+  const dispatch = useDispatch<AppDispatch>();
 
   interface FieldErrors {
     [key: string]: string[] | undefined;
   }
 
-  const [formData, setFormData] = useState<SignInFormData>({
-    email: "",
-    password: "",
-  });
-
   const { loading, error } = useSelector((state: RootState) => state.user);
 
   const [showPassword, setShowPassword] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    clearErrors,
+  } = useForm<SignInSchema>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+    mode: 'onSubmit',
+  });
 
   // Render field-specific errors from Redux
   const renderFieldErrors = (name: string) => {
@@ -50,28 +57,11 @@ const SignIn: React.FC = () => {
     );
   };
 
-  // Input change handler
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    // Clear specific error when user begins typing
-    if (error && error[name]) {
-      dispatch(clearFieldError(name));
-    }
-  };
-
-  // Submit handler
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (values: SignInSchema) => {
     dispatch(signInStart());
 
     try {
-      const res = await http.post("/auth/signin", formData);
+      const res = await http.post("/auth/signin", values);
       const user = res?.data?.user;
 
       dispatch(signInSuccess(user));
@@ -86,6 +76,7 @@ const SignIn: React.FC = () => {
         dispatch(signInFailure(data.fieldErrors as FieldErrors));
       } else if (Array.isArray(data?.errors)) {
         const mapped: FieldErrors = {};
+
         for (const msg of data.errors) {
           const lower = msg.toLowerCase();
           if (lower.includes("email")) {
@@ -109,7 +100,10 @@ const SignIn: React.FC = () => {
         Sign In
       </h1>
 
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={handleSubmit(onSubmit)}
+      >
         {/* Email */}
         <div className="flex flex-col gap-1">
           <label htmlFor="email" className="text-xs text-pearl-subtle">
@@ -120,12 +114,19 @@ const SignIn: React.FC = () => {
             type="email"
             placeholder="Enter email"
             className="bg-pearl-mutedBtn text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary transition"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
+            {...register('email', {
+              onChange: () => {
+                clearErrors('email');
+                if (error && (error as any).email) {
+                  dispatch(clearFieldError('email'));
+                }
+              },
+            })}
             autoComplete="email"
           />
+          {errors.email && (
+            <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>
+          )}
           {renderFieldErrors("email")}
         </div>
 
@@ -139,14 +140,19 @@ const SignIn: React.FC = () => {
             type={showPassword ? "text" : "password"}
             placeholder="Enter password"
             className="bg-pearl-mutedBtn text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary transition w-full"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            required
+            {...register('password', {
+              onChange: () => {
+                clearErrors('password');
+                if (error && (error as any).password) {
+                  dispatch(clearFieldError('password'));
+                }
+              },
+            })}
             autoComplete="current-password"
           />
+
           <div
-            className="absolute right-3 top-9 cursor-pointer text-pearl-subtle hover:text-pearl-text"
+            className="absolute right-3 top-8 cursor-pointer text-pearl-subtle hover:text-pearl-text"
             onClick={() => setShowPassword((prev) => !prev)}
           >
             {showPassword ? (
@@ -155,6 +161,9 @@ const SignIn: React.FC = () => {
               <VisibilityOffOutlinedIcon fontSize="small" />
             )}
           </div>
+          {errors.password && (
+            <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>
+          )}
           {renderFieldErrors("password")}
         </div>
 

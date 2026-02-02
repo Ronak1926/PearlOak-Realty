@@ -1,7 +1,7 @@
 import User from '../models/user.model'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import type { Request, Response, NextFunction } from 'express'
+import type { Request, Response } from 'express'
 import { otpEmailTemplate, sendEmail } from '../utills/mailer'
 
 export const signup = async (req: Request, res: Response) => {

@@ -1,53 +1,17 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { signup, signIn, google, verifyOtp, resendOtp } from '../controllers/auth.controller';
-import { signupValidation, signinValidation,verifyOtpValidation, resendOtpValidation } from '../validators/auth.validator';
+import { verifyOtpValidation, resendOtpValidation } from '../validators/auth.validator';
 import { validationResult } from 'express-validator';
 
 const router = express.Router();
 
-router.post(
-  '/signup',
-  signupValidation,
-  (req: Request, res: Response) => {
-    const errors = validationResult(req);
+router.post('/signup', (req: Request, res: Response) => {
+  signup(req, res);
+});
 
-    if (!errors.isEmpty()) {
-      const fieldErrors: Record<string, string[]> = {};
-
-      errors.array().forEach((err) => {
-        const key = (err as any).path || (err as any).param;
-        if (!fieldErrors[key]) fieldErrors[key] = [];
-        fieldErrors[key].push(err.msg);
-      });
-
-      return res.status(400).json({ success: false, fieldErrors });
-    }
-
-    signup(req, res);
-  }
-);
-
-router.post(
-  '/signin',
-  signinValidation,
-  (req: Request, res: Response) => {
-    const errors = validationResult(req);
-
-    if (!errors.isEmpty()) {
-      const fieldErrors: Record<string, string[]> = {};
-
-      errors.array().forEach((err) => {
-        const key = (err as any).path || (err as any).param;
-        if (!fieldErrors[key]) fieldErrors[key] = [];
-        fieldErrors[key].push(err.msg);
-      });
-
-      return res.status(400).json({ success: false, fieldErrors });
-    }
-
-    signIn(req, res);
-  }
-);
+router.post('/signin', (req: Request, res: Response) => {
+  signIn(req, res);
+});
 
 router.post('/google', (req: Request, res: Response) => {
   google(req, res);

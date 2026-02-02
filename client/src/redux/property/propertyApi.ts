@@ -176,7 +176,7 @@ export const propertyApi = createApi({
                 patchDetail.undo();
                 patchList.undo();
             }
-        },
+        },  
         }),
 
      
