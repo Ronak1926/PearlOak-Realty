@@ -11,13 +11,16 @@ const PasswordInput = React.forwardRef<HTMLInputElement, Props>(
   ({ defaultVisible, className, ...props }, ref) => {
     const [visible, setVisible] = useState(Boolean(defaultVisible));
 
+     const defaultInputClassName =
+       "w-full px-4 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all pr-10";
+
     return (
       <div className="relative">
         <Input
           ref={ref}
           {...props}
           type={visible ? "text" : "password"}
-          className={className || "w-full"}
+          className={className ? `${className} pr-10` : defaultInputClassName}
         />
         <button
           type="button"
