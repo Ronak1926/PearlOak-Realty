@@ -13,6 +13,7 @@ import {
 } from "@/redux/property/propertyApi";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
+import { formatNumber } from "@/shared/utils";
 
 const PropertiesList: React.FC = () => {
   const { data, isLoading, error } = useGetPropertiesQuery();
@@ -23,22 +24,6 @@ const PropertiesList: React.FC = () => {
   const [likeProperty, { isLoading: likeLoading }] = useLikePropertyMutation();
   const [unlikeProperty, { isLoading: unlikeLoading }] =
     useUnlikePropertyMutation();
-  const formatNumber = (num: number): string => {
-    if (num < 10000) {
-      return num.toLocaleString();
-    }
-    const units = ["", "K", "M", "B", "T"];
-    let unitIndex = 0;
-    let scaled = num;
-
-    while (scaled >= 1000 && unitIndex < units.length - 1) {
-      scaled /= 1000;
-      unitIndex++;
-    }
-    const formatted = scaled % 1 === 0 ? scaled.toFixed(0) : scaled.toFixed(1);
-
-    return `${formatted}${units[unitIndex]}`;
-  };
 
   return (
     <main className="min-h-screen bg-pearl-bg text-pearl-text">
