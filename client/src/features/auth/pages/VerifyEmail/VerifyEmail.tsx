@@ -5,6 +5,7 @@ import React, { FormEvent, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthCard from "@/shared/ui/AuthCard";
+import Button from "@/shared/ui/Button";
 import Field from "@/shared/ui/Field";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
@@ -109,22 +110,25 @@ const VerifyEmail = () => {
         {message && <div className="text-green-500 text-sm">{message}</div>}
         {error && <div className="text-red-500 text-sm">{error}</div>}
 
-        <button
+        <Button
           type="submit"
-          disabled={loading || otp.length < 4}
-          className="bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
+          disabled={otp.length < 4}
+          loading={loading}
+          loadingText="Verifying..."
+          fullWidth
         >
-          {loading ? "Verifying..." : "Verify"}
-        </button>
+          Verify
+        </Button>
       </form>
-      <button
-        type="button"
+      <Button
+        className="mt-4"
         onClick={handleResend}
-        disabled={loading || cooldown > 0}
-        className="mt-4 w-full bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 transition-all"
+        disabled={cooldown > 0}
+        loading={loading}
+        fullWidth
       >
         {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend OTP"}
-      </button>
+      </Button>
     </AuthCard>
   );
 };

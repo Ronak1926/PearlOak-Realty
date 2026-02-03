@@ -22,6 +22,7 @@ import {
 } from "@/components/icons";
 
 import ConfirmModal from "@/components/ConfirmModal";
+import Button from "@/shared/ui/Button";
 
 import {
   useGetPropertyQuery,
@@ -612,10 +613,13 @@ const PropertyDetail: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <button className="w-full py-3 px-4 rounded-xl bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium transition-colors flex items-center justify-center gap-2">
+                  <Button
+                    className="w-full py-3 px-4 rounded-xl font-medium transition-colors normal-case"
+                    fullWidth
+                  >
                     <MailIcon />
                     Send Message
-                  </button>
+                  </Button>
                   <button className="w-full py-3 px-4 rounded-xl border border-pearl-border bg-pearl-surface hover:bg-pearl-mutedBtn text-pearl-text font-medium transition-colors flex items-center justify-center gap-2">
                     <PhoneIcon />
                     Call Now
@@ -641,7 +645,7 @@ const PropertyDetail: React.FC = () => {
                 </div>
               </div>
 
-              {(((data as any).securityDeposit || (data as any).maintenanceFee) && (
+              {((data as any).securityDeposit || (data as any).maintenanceFee) && (
                 <div className="bg-pearl-card border border-pearl-border rounded-2xl p-6">
                   <h3 className="font-semibold text-pearl-text mb-4">Additional Costs</h3>
                   <div className="space-y-3">
@@ -663,32 +667,25 @@ const PropertyDetail: React.FC = () => {
                     )}
                   </div>
                 </div>
-              )) as any}
+              )}
 
               <div className="bg-pearl-card border border-pearl-border rounded-2xl p-6">
-                <h3 className="font-semibold text-pearl-text mb-4">Schedule a Tour</h3>
-                <div className="space-y-4">
-                  <div className="flex gap-2">
-                    <button className="flex-1 py-2 px-3 rounded-lg border-2 border-pearl-primary bg-pearl-primary/10 text-pearl-primary text-sm font-medium">
-                      In Person
-                    </button>
-                    <button className="flex-1 py-2 px-3 rounded-lg border border-pearl-border bg-pearl-surface text-pearl-text text-sm font-medium hover:bg-pearl-mutedBtn transition-colors">
-                      Virtual
-                    </button>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-pearl-text mb-2">
-                      Select Date
-                    </label>
-                    <input
-                      type="date"
-                      className="w-full px-4 py-2.5 rounded-lg bg-pearl-surface border border-pearl-border text-pearl-text focus:outline-none focus:ring-2 focus:ring-pearl-primary transition-all"
-                    />
-                  </div>
-                  <button className="w-full py-3 px-4 rounded-xl bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium transition-colors">
-                    Request Tour
-                  </button>
+                <h3 className="font-semibold text-pearl-text mb-4">Schedule Tour</h3>
+                <div>
+                  <label className="block text-sm font-medium text-pearl-text mb-2">
+                    Select Date
+                  </label>
+                  <input
+                    type="date"
+                    className="w-full px-4 py-2.5 rounded-lg bg-pearl-surface border border-pearl-border text-pearl-text focus:outline-none focus:ring-2 focus:ring-pearl-primary transition-all"
+                  />
                 </div>
+                <Button
+                  className="mt-4 w-full py-3 px-4 rounded-xl font-medium transition-colors normal-case"
+                  fullWidth
+                >
+                  Request Tour
+                </Button>
               </div>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { app } from '@/firebase'
 import http from '@/lib/http'
@@ -6,12 +6,15 @@ import { useDispatch } from 'react-redux'
 import { signInSuccess } from '@/redux/user/userSlice'
 import { useNavigate } from 'react-router-dom'
 import type { AppDispatch } from '@/redux/store'
+import Button from '@/shared/ui/Button'
 
 const OAuth: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
+  const [loading, setLoading] = useState(false)
   const handleGoogleClick = async () => {
     try {
+      setLoading(true)
       const provider = new GoogleAuthProvider()
       const auth = getAuth(app)
       const result = await signInWithPopup(auth, provider)
@@ -29,16 +32,20 @@ const OAuth: React.FC = () => {
       navigate('/')
     } catch (error: any) {
       console.log('Could not sign in with google', error?.response?.data || error?.message || error)
+    } finally {
+      setLoading(false)
     }
   }
   return (
-    <button
+    <Button
       type='button'
       onClick={handleGoogleClick}
-      className="bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
+      loading={loading}
+      loadingText='Continuing with Google'
+      fullWidth
     >
       Continue With Google
-    </button>
+    </Button>
   )
 }
 

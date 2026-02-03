@@ -16,6 +16,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema, type SignInSchema } from "@/shared/validation/authSchemas";
 import AuthCard from "@/shared/ui/AuthCard";
+import Button from "@/shared/ui/Button";
 import Field from "@/shared/ui/Field";
 import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
@@ -144,13 +145,9 @@ const SignIn: React.FC = () => {
           {renderFieldErrors("password")}
         </Field>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-pearl-primary text-pearl-bg p-3 rounded-lg uppercase hover:bg-pearl-primaryHover disabled:opacity-70 flex items-center justify-center gap-2 transition-all"
-        >
-          {loading ? "Signing In" : "Sign In"}
-        </button>
+        <Button type="submit" loading={loading} loadingText="Signing In" fullWidth>
+          Sign In
+        </Button>
 
         <OAuth />
       </form>
