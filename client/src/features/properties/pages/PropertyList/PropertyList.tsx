@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 
 import PropertyListItem from "./components/PropertyListItem";
+import PropertyListItemSkeleton from "./components/PropertyListItemSkeleton";
 
 const PropertiesList: React.FC = () => {
   const { data, isLoading, error } = useGetPropertiesQuery();
@@ -36,7 +37,11 @@ const PropertiesList: React.FC = () => {
 
         {isLoading && (
           <div className="flex items-center justify-center py-20">
-            <p className="text-pearl-subtle text-lg">Loading properties...</p>
+            <div className="w-full space-y-5">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <PropertyListItemSkeleton key={idx} />
+              ))}
+            </div>
           </div>
         )}
 

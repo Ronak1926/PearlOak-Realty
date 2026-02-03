@@ -36,6 +36,16 @@ export default {
         card: "0 2px 8px rgba(0,0,0,0.04)"
       },
 
+      keyframes: {
+        shimmer: {
+          "0%": { backgroundPosition: "200% 0" },
+          "100%": { backgroundPosition: "-200% 0" },
+        },
+      },
+      animation: {
+        shimmer: "shimmer 1.4s ease-in-out infinite",
+      },
+
       borderRadius: {
         lg: "12px",
         xl: "14px",
