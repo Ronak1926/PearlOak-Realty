@@ -1,4 +1,5 @@
 import React from "react";
+import Card from "@/shared/ui/Card";
 
 type Props = {
   title: string;
@@ -8,7 +9,7 @@ type Props = {
 
 const AuthCard: React.FC<Props> = ({ title, subtitle, children }) => {
   return (
-    <div className="p-6 md:max-w-md mx-auto bg-pearl-card border border-pearl-border shadow-pearl rounded-xl mt-10 text-pearl-text">
+    <Card className="p-6 md:max-w-md mx-auto mt-10">
       <h1 className="text-3xl text-center font-bold mb-2 text-pearl-text font-display">
         {title}
       </h1>
@@ -20,7 +21,7 @@ const AuthCard: React.FC<Props> = ({ title, subtitle, children }) => {
         <div className="mb-6" />
       )}
       {children}
-    </div>
+    </Card>
   );
 };
 

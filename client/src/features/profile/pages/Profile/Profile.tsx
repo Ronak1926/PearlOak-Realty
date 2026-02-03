@@ -6,6 +6,8 @@ import { signOut } from "@/redux/user/userSlice";
 import { useNavigate } from "react-router-dom";
 import { http } from "@/lib/http";
 import ConfirmModal from "@/components/ConfirmModal";
+import Button from "@/shared/ui/Button";
+import Card from "@/shared/ui/Card";
 
 const Profile: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -29,48 +31,44 @@ const Profile: React.FC = () => {
       <h1 className="text-3xl font-semibold text-center my-7 text-pearl-text font-display">
         Profile
       </h1>
-      <form className="flex flex-col gap-4 bg-pearl-card border border-pearl-border rounded-xl p-4 shadow-pearl">
-        <img
-          src={currentUser?.avatar}
-          alt="profile"
-          className="rounded-full h-24 w-24 object-cover cursor-pointer self-center mt-2 ring-1 ring-white/10"
-        />
-        <input
-          type="text"
-          placeholder="username"
-          id="username"
-          className="bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-        />
-        <input
-          type="email"
-          placeholder="email"
-          id="email"
-          className="bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-        />
-        <input
-          type="password"
-          placeholder="password"
-          id="password"
-          className="bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary"
-        />
-        <button className="bg-pearl-primary text-pearl-bg rounded-lg p-2 md:p-3 uppercase hover:bg-pearl-primaryHover disabled:opacity-80">
-          Update
-        </button>
-      </form>
+      <Card>
+        <form className="flex flex-col gap-4 p-4">
+          <img
+            src={currentUser?.avatar}
+            alt="profile"
+            className="rounded-full h-24 w-24 object-cover cursor-pointer self-center mt-2 ring-1 ring-white/10"
+          />
+          <input
+            type="text"
+            placeholder="username"
+            id="username"
+            className="bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+          />
+          <input
+            type="email"
+            placeholder="email"
+            id="email"
+            className="bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+          />
+          <input
+            type="password"
+            placeholder="password"
+            id="password"
+            className="bg-pearl-card text-pearl-text placeholder:text-pearl-subtle border border-pearl-border p-2 md:p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pearl-primary"
+          />
+          <Button type="submit" fullWidth>
+            Update
+          </Button>
+        </form>
+      </Card>
       <div className="flex justify-center items-center gap-4 mt-5">
-        <button
-          className="bg-pearl-mutedBtn text-pearl-text border border-pearl-border px-5 py-2 rounded-lg shadow-pearl hover:bg-pearl-surface transition focus:ring-2 focus:ring-pearl-primary"
-          onClick={handleDelete}
-        >
+        <Button variant="secondary" onClick={handleDelete}>
           Delete account
-        </button>
+        </Button>
 
-        <button
-          className="bg-pearl-mutedBtn text-pearl-text border border-pearl-border px-5 py-2 rounded-lg shadow-pearl hover:bg-pearl-surface transition focus:ring-2 focus:ring-pearl-primary"
-          onClick={handleSignOut}
-        >
+        <Button variant="secondary" onClick={handleSignOut}>
           Sign out
-        </button>
+        </Button>
       </div>
       <ConfirmModal
         open={!!confirmType}
