@@ -38,12 +38,8 @@ export default {
 
       borderRadius: {
         lg: "12px",
-        xl: "16px",
-      },
-
-      borderRadius: {
         xl: "14px",
-      }
+      },
     },
   },
   plugins: [],
