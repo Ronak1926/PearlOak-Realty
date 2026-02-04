@@ -44,9 +44,15 @@ app.use('/api/user', userRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/properties', propertyRouter)
 
-app.use((error: any, req: Request, res: Response, next: NextFunction) => {
-  const statusCode = error?.statusCode || 500
-  const message = error?.message || 'Internal Server Error'
+app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {
+  const statusCode =
+    typeof error === 'object' && error && 'statusCode' in error && typeof (error as { statusCode?: unknown }).statusCode === 'number'
+      ? (error as { statusCode: number }).statusCode
+      : 500
+  const message =
+    typeof error === 'object' && error && 'message' in error
+      ? String((error as { message?: unknown }).message)
+      : 'Internal Server Error'
   return res.status(statusCode).json({ success: false, statusCode, message })
 })
 
