@@ -43,19 +43,6 @@ const PropertyDetail: React.FC = () => {
   const getLikeId = (like: LikeBy): string =>
     typeof like === "string" ? like : String(like?._id);
 
-  const property = data as Property;
-  const isOwner = Boolean(
-    currentUser?._id &&
-      property.owner?._id &&
-      String(currentUser._id) === String(property.owner._id)
-  );
-
-  const likeBy = property.likesBy || [];
-  const likesCount = likeBy.length;
-  const isLikeByCurrentUser = Boolean(
-    currentUser?._id &&
-      likeBy.some((userId) => getLikeId(userId) === String(currentUser?._id))
-  );
   const likeBusy = likeLoading || unlikeLoading;
   const handleConfirmDelete = async () => {
     if (!id) return;
@@ -81,6 +68,7 @@ const PropertyDetail: React.FC = () => {
     if (!id) return;
     if (!currentUser?._id) {
       navigate("/signin");
+      return;
     }
     if (isLikeByCurrentUser) {
       await unlikeProperty(id).unwrap();
@@ -100,6 +88,20 @@ const PropertyDetail: React.FC = () => {
         {!!error || "Not found"}
       </main>
     );
+
+  const property = data as Property;
+  const isOwner = Boolean(
+    currentUser?._id &&
+      property.owner?._id &&
+      String(currentUser._id) === String(property.owner._id)
+  );
+
+  const likeBy = property.likesBy || [];
+  const likesCount = likeBy.length;
+  const isLikeByCurrentUser = Boolean(
+    currentUser?._id &&
+      likeBy.some((userId) => getLikeId(userId) === String(currentUser?._id))
+  );
 
   const images = property.images || [];
   const primaryImage = images[0];
