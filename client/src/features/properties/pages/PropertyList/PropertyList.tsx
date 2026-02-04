@@ -12,7 +12,9 @@ import PropertyListItem from "./components/PropertyListItem";
 import PropertyListItemSkeleton from "./components/PropertyListItemSkeleton";
 
 const PropertiesList: React.FC = () => {
-  const { data, isLoading, error } = useGetPropertiesQuery();
+  const { data, isLoading, error } = useGetPropertiesQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
   const items = data || [];
   const { currentUser } = useSelector((state: RootState) => state.user);
   const navigate = useNavigate();
@@ -76,6 +78,7 @@ const PropertiesList: React.FC = () => {
             const handleToggleLike = () => {
               if (!currentUser) {
                 navigate("/signin");
+                return;
               }
               if (isLiked) {
                 unlikeProperty(property._id);
