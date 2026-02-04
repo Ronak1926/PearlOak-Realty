@@ -26,7 +26,8 @@ router.post(
     if(!error.isEmpty()){
       const fieldErrors: Record<string, string[]> = {}
       error.array().forEach((err) => {
-        const key = (err as any).path || (err as any).param
+        const rawKey = (err as { path?: string; param?: string }).path || (err as { path?: string; param?: string }).param
+        const key = rawKey || 'general'
         if(!fieldErrors[key]) {
           fieldErrors[key] = []
         }
@@ -49,7 +50,8 @@ router.post(
     if (!errors.isEmpty()) {
       const fieldErrors: Record<string, string[]> = {}
       errors.array().forEach((err) => {
-        const key = (err as any).path || (err as any).param
+        const rawKey = (err as { path?: string; param?: string }).path || (err as { path?: string; param?: string }).param
+        const key = rawKey || 'general'
         if (!fieldErrors[key]) fieldErrors[key] = []
         fieldErrors[key].push(err.msg)
       })

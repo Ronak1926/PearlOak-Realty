@@ -1,4 +1,4 @@
-import {v2 as cloudinary} from 'cloudinary'
+import { type UploadApiErrorResponse, type UploadApiResponse, v2 as cloudinary } from 'cloudinary'
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -19,7 +19,7 @@ export async function uploadBuffer(buffer: Buffer, folder = 'properties') {
     return new Promise<{url:string, publicId:string}>((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
             {folder, resource_type:'image'},
-            (error: any, result: any) => {
+            (error: UploadApiErrorResponse | undefined, result: UploadApiResponse | undefined) => {
                 if(error || !result){
                     return reject(error || new Error('Upload failed'))
                 } 
