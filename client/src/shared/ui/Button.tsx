@@ -1,6 +1,6 @@
 import React from "react";
 
-type Variant = "primary" | "secondary";
+type Variant = "primary" | "secondary" | "outline" | "ghost" | "icon";
 type Size = "sm" | "md";
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -9,6 +9,7 @@ type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   fullWidth?: boolean;
   loading?: boolean;
   loadingText?: string;
+  asChild?: boolean;
 };
 
 const Button = React.forwardRef<HTMLButtonElement, Props>(
@@ -19,6 +20,7 @@ const Button = React.forwardRef<HTMLButtonElement, Props>(
       fullWidth,
       loading,
       loadingText,
+      asChild,
       className,
       disabled,
       type,
@@ -36,13 +38,28 @@ const Button = React.forwardRef<HTMLButtonElement, Props>(
     const variantClass =
       variant === "secondary"
         ? "bg-pearl-mutedBtn text-pearl-text border border-pearl-border shadow-pearl hover:bg-pearl-surface focus:ring-2 focus:ring-pearl-primary"
+        : variant === "outline"
+        ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text"
+        : variant === "ghost"
+        ? "bg-transparent hover:bg-pearl-surface text-pearl-text"
+        : variant === "icon"
+        ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text p-2"
         : "bg-pearl-primary text-pearl-bg hover:bg-pearl-primaryHover";
 
     const widthClass = fullWidth ? "w-full" : "";
 
-    const combined = [base, sizeClass, variantClass, widthClass, className]
+    const computedSizeClass = variant === "icon" ? "p-2" : sizeClass;
+
+    const combined = [base, computedSizeClass, variantClass, widthClass, className]
       .filter(Boolean)
       .join(" ");
+
+    if (asChild && React.isValidElement(children)) {
+      const child = children as React.ReactElement<{ className?: string }>;
+      return React.cloneElement(child, {
+        className: [combined, child.props.className].filter(Boolean).join(" "),
+      });
+    }
 
     return (
       <button
