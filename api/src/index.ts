@@ -26,9 +26,15 @@ const devOrigin = "http://localhost:5173"
 
 const allowedOrigins = isProduction ? frontendOrigins : [devOrigin];
 
+const allowAllOrigins = isProduction && allowedOrigins.length === 0
+
 const corsOptions : CorsOptions = {
   origin(origin, callback) {
     if(!origin) return callback(null, true)
+
+    if (allowAllOrigins) {
+      return callback(null, true)
+    }
 
     if(allowedOrigins.includes(origin)) {
       return callback(null, true)

@@ -2,7 +2,9 @@ import axios from 'axios'
 
 
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.PROD ? `${window.location.origin}/api` : '/api'),
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
