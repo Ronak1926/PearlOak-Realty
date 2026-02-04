@@ -2,6 +2,7 @@ import http from "@/lib/http";
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import type { AxiosError } from "axios";
 import {
   signInStart,
   signInSuccess,
@@ -20,6 +21,19 @@ import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
 import PasswordInput from "@/shared/ui/PasswordInput";
+
+type SignUpResponse = {
+  email?: string;
+};
+
+type BackendError = {
+  fieldErrors?: Record<string, string[]>;
+  errors?: string[];
+  message?: string;
+};
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  Boolean(v) && typeof v === "object";
 
 const SignUp: React.FC = () => {
   const navigate = useNavigate();
@@ -42,7 +56,7 @@ const SignUp: React.FC = () => {
   });
 
   const renderFieldErrors = (name: keyof SignUpSchema | "general") => {
-    const val = (error as any)?.[name];
+    const val = isRecord(error) ? (error[name] as unknown) : undefined;
     if (!val) return null;
     const messages = Array.isArray(val) ? val : [val];
     return (
@@ -61,11 +75,11 @@ const SignUp: React.FC = () => {
 
     try {
       const res = await http.post("/auth/signup", values);
-      const email = (res as any)?.data?.email || values.email;
+      const email = (res as { data?: SignUpResponse })?.data?.email || values.email;
       dispatch(signInSuccess(null));
       navigate(`/verify-email?email=${encodeURIComponent(email)}`);
-    } catch (err: any) {
-      const data = err.response?.data;
+    } catch (err: unknown) {
+      const data = (err as AxiosError<BackendError>)?.response?.data;
       if (data?.fieldErrors) {
         dispatch(signInFailure(data.fieldErrors));
       } else if (Array.isArray(data?.errors)) {
@@ -106,7 +120,7 @@ const SignUp: React.FC = () => {
             {...register("username", {
               onChange: () => {
                 clearErrors("username");
-                if (error && (error as any).username) {
+                if (isRecord(error) && error.username) {
                   dispatch(clearFieldError("username"));
                 }
               },
@@ -128,7 +142,7 @@ const SignUp: React.FC = () => {
             {...register("email", {
               onChange: () => {
                 clearErrors("email");
-                if (error && (error as any).email) {
+                if (isRecord(error) && error.email) {
                   dispatch(clearFieldError("email"));
                 }
               },
@@ -149,7 +163,7 @@ const SignUp: React.FC = () => {
             {...register("password", {
               onChange: () => {
                 clearErrors("password");
-                if (error && (error as any).password) {
+                if (isRecord(error) && error.password) {
                   dispatch(clearFieldError("password"));
                 }
               },

@@ -2,6 +2,7 @@ import http from "@/lib/http";
 import { AppDispatch } from "@/redux/store";
 import { signInFailure, signInStart, signInSuccess } from "@/redux/user/userSlice";
 import React, { FormEvent, useEffect, useState } from "react";
+import type { AxiosError } from "axios";
 import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthCard from "@/shared/ui/AuthCard";
@@ -9,6 +10,28 @@ import Button from "@/shared/ui/Button";
 import Field from "@/shared/ui/Field";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
+import type { User } from "@/redux/user/userSlice";
+
+type VerifyResponse = {
+  user?: unknown;
+};
+
+type BackendError = {
+  message?: string;
+};
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  Boolean(v) && typeof v === "object";
+
+const parseUser = (v: unknown): User | null => {
+  if (!isRecord(v)) return null;
+  const out: User = {};
+  if (typeof v._id === "string") out._id = v._id;
+  if (typeof v.username === "string") out.username = v.username;
+  if (typeof v.email === "string") out.email = v.email;
+  if (typeof v.avatar === "string") out.avatar = v.avatar;
+  return Object.keys(out).length ? out : null;
+};
 
 const useQuery = () => new URLSearchParams(useLocation().search);
 
@@ -46,10 +69,10 @@ const VerifyEmail = () => {
         email,
         otp,
       });
-      dispatch(signInSuccess((res as any)?.data?.user));
+      dispatch(signInSuccess(parseUser((res as { data?: VerifyResponse })?.data?.user)));
       navigate("/");
-    } catch (err: any) {
-      const data = err.response?.data;
+    } catch (err: unknown) {
+      const data = (err as AxiosError<BackendError>)?.response?.data;
       const msg = data?.message || "Verification failed";
       setError(msg);
       dispatch(signInFailure({ general: [msg] }));
@@ -70,8 +93,8 @@ const VerifyEmail = () => {
       await http.post("/auth/resend-otp", { email });
       setMessage("OTP resent. Please check your email.");
       setCooldown(30);
-    } catch (err: any) {
-      const data = err.response?.data;
+    } catch (err: unknown) {
+      const data = (err as AxiosError<BackendError>)?.response?.data;
       setError(data?.message || "Failed to resend");
     } finally {
       setLoading(false);

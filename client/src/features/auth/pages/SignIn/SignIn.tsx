@@ -12,6 +12,7 @@ import {
 } from "@/redux/user/userSlice";
 import OAuth from "@/components/OAuth";
 import type { AppDispatch, RootState } from "@/redux/store";
+import type { User } from "@/redux/user/userSlice";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema, type SignInSchema } from "@/shared/validation/authSchemas";
@@ -23,13 +24,34 @@ import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
 import PasswordInput from "@/shared/ui/PasswordInput";
 
+type SignInResponse = {
+  user?: unknown;
+};
+
+type BackendError = {
+  fieldErrors?: Record<string, string[]>;
+  errors?: string[];
+  message?: string;
+};
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  Boolean(v) && typeof v === "object";
+
+const parseUser = (v: unknown): User | null => {
+  if (!isRecord(v)) return null;
+  const out: User = {};
+  if (typeof v._id === "string") out._id = v._id;
+  if (typeof v.username === "string") out.username = v.username;
+  if (typeof v.email === "string") out.email = v.email;
+  if (typeof v.avatar === "string") out.avatar = v.avatar;
+  return Object.keys(out).length ? out : null;
+};
+
 const SignIn: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
 
-  interface FieldErrors {
-    [key: string]: string[] | undefined;
-  }
+  type FieldErrors = Record<string, string[] | string>;
 
   const { loading, error } = useSelector((state: RootState) => state.user);
 
@@ -48,7 +70,7 @@ const SignIn: React.FC = () => {
   });
 
   const renderFieldErrors = (name: string) => {
-    const val = (error as any)?.[name];
+    const val = isRecord(error) ? (error[name] as unknown) : undefined;
     if (!val) return null;
 
     const messages = Array.isArray(val) ? val : [val];
@@ -69,18 +91,18 @@ const SignIn: React.FC = () => {
 
     try {
       const res = await http.post("/auth/signin", values);
-      const user = (res as any)?.data?.user;
+      const user = parseUser((res as { data?: SignInResponse })?.data?.user);
 
       dispatch(signInSuccess(user));
       navigate("/");
     } catch (err) {
-      const axiosError = err as AxiosError<any>;
+      const axiosError = err as AxiosError<BackendError>;
       const data = axiosError.response?.data;
 
       if (data?.fieldErrors) {
-        dispatch(signInFailure(data.fieldErrors as FieldErrors));
+        dispatch(signInFailure(data.fieldErrors));
       } else if (Array.isArray(data?.errors)) {
-        const mapped: FieldErrors = {};
+        const mapped: Record<string, string[]> = {};
 
         for (const msg of data.errors) {
           const lower = String(msg).toLowerCase();
@@ -113,7 +135,7 @@ const SignIn: React.FC = () => {
             {...register("email", {
               onChange: () => {
                 clearErrors("email");
-                if (error && (error as any).email) {
+                if (isRecord(error) && error.email) {
                   dispatch(clearFieldError("email"));
                 }
               },
@@ -134,7 +156,7 @@ const SignIn: React.FC = () => {
             {...register("password", {
               onChange: () => {
                 clearErrors("password");
-                if (error && (error as any).password) {
+                if (isRecord(error) && error.password) {
                   dispatch(clearFieldError("password"));
                 }
               },

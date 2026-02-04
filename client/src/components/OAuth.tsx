@@ -30,8 +30,12 @@ const OAuth: React.FC = () => {
 
       dispatch(signInSuccess(res?.data?.user))
       navigate('/')
-    } catch (error: any) {
-      console.log('Could not sign in with google', error?.response?.data || error?.message || error)
+    } catch (error: unknown) {
+      const message =
+        error && typeof error === 'object' && 'message' in error
+          ? (error as { message?: unknown }).message
+          : undefined
+      console.log('Could not sign in with google', message || error)
     } finally {
       setLoading(false)
     }
