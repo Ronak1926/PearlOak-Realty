@@ -27,30 +27,35 @@ const Button = React.forwardRef<HTMLButtonElement, Props>(
       children,
       ...props
     },
-    ref
+    ref,
   ) => {
     const base =
-      "uppercase transition-all disabled:opacity-70 inline-flex items-center justify-center gap-2 rounded-lg";
+      "transition-all disabled:opacity-70 inline-flex items-center justify-center gap-2 rounded-lg";
 
-    const sizeClass =
-      size === "sm" ? "px-3 py-1 text-sm" : "p-3";
+    const sizeClass = size === "sm" ? "px-3 py-1 text-sm" : "p-3";
 
     const variantClass =
       variant === "secondary"
         ? "bg-pearl-mutedBtn text-pearl-text border border-pearl-border shadow-pearl hover:bg-pearl-surface focus:ring-2 focus:ring-pearl-primary"
         : variant === "outline"
-        ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text"
-        : variant === "ghost"
-        ? "bg-transparent hover:bg-pearl-surface text-pearl-text"
-        : variant === "icon"
-        ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text p-2"
-        : "bg-pearl-primary text-pearl-bg hover:bg-pearl-primaryHover";
+          ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text"
+          : variant === "ghost"
+            ? "bg-transparent hover:bg-pearl-surface text-pearl-text"
+            : variant === "icon"
+              ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text p-2"
+              : "bg-pearl-primary text-pearl-bg hover:bg-pearl-primaryHover";
 
     const widthClass = fullWidth ? "w-full" : "";
 
     const computedSizeClass = variant === "icon" ? "p-2" : sizeClass;
 
-    const combined = [base, computedSizeClass, variantClass, widthClass, className]
+    const combined = [
+      base,
+      computedSizeClass,
+      variantClass,
+      widthClass,
+      className,
+    ]
       .filter(Boolean)
       .join(" ");
 
@@ -72,7 +77,7 @@ const Button = React.forwardRef<HTMLButtonElement, Props>(
         {loading ? loadingText || children : children}
       </button>
     );
-  }
+  },
 );
 
 Button.displayName = "Button";
