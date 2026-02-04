@@ -8,6 +8,7 @@ import {
 } from "@/components/icons";
 import { formatNumber } from "@/shared/utils";
 import type { Property } from "@/shared/types";
+import Button from "@/shared/ui/Button";
 
 type Props = {
   property: Property;
@@ -73,11 +74,13 @@ const PropertyListItem: React.FC<Props> = ({
               </p>
             </div>
 
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={onToggleLike}
               disabled={likeBusy}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-pearl-border bg-pearl-surface hover:bg-pearl-mutedBtn transition-colors"
               aria-label={isLiked ? "Unlike" : "Like"}
+              className="shrink-0"
             >
               <HeartIcon
                 filled={isLiked}
@@ -88,7 +91,7 @@ const PropertyListItem: React.FC<Props> = ({
               <span className="text-xs text-pearl-subtle">
                 {formatNumber(likesCount)}
               </span>
-            </button>
+            </Button>
           </div>
 
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -130,18 +133,12 @@ const PropertyListItem: React.FC<Props> = ({
             </div>
 
             <div className="flex md:flex-col gap-2 w-full md:w-auto">
-              <Link
-                to={`/properties/${property._id}`}
-                className="flex-1 md:flex-none text-center px-4 py-2.5 rounded-xl bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium transition-colors"
-              >
-                Contact Owner
-              </Link>
-              <Link
-                to={`/properties/${property._id}`}
-                className="flex-1 md:flex-none text-center px-4 py-2.5 rounded-xl border border-pearl-primary text-pearl-primary hover:bg-pearl-primary/10 font-medium transition-colors"
-              >
-                Ask Society Name
-              </Link>
+              <Button asChild>
+                <Link to={`/properties/${property._id}`}>Contact Owner</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to={`/properties/${property._id}`}>Ask Society Name</Link>
+              </Button>
             </div>
           </div>
         </div>

@@ -6,6 +6,7 @@ import {
 } from "@/redux/property/propertyApi";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
+import Button from "@/shared/ui/Button";
 
 import PropertyListItem from "./components/PropertyListItem";
 import PropertyListItemSkeleton from "./components/PropertyListItemSkeleton";
@@ -27,12 +28,9 @@ const PropertiesList: React.FC = () => {
           <h1 className="font-display text-3xl sm:text-4xl font-bold">
             Properties
           </h1>
-          <Link
-            to="/properties/new"
-            className="px-6 py-2.5 rounded-xl bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-medium transition-colors"
-          >
-            Add Property
-          </Link>
+          <Button asChild>
+            <Link to="/properties/new">Add Property</Link>
+          </Button>
         </div>
 
         {isLoading && (

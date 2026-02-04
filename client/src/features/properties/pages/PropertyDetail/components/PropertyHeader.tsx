@@ -1,6 +1,7 @@
 import React from "react";
 import { BackArrowIcon, HeartIcon, LocationIcon, ShareIcon } from "@/components/icons";
 import type { Property } from "@/shared/types";
+import Button from "@/shared/ui/Button";
 
 type Props = {
   data: Property;
@@ -22,13 +23,10 @@ const PropertyHeader: React.FC<Props> = ({
   return (
     <>
       <div className="max-w-7xl mx-auto px-4 pt-6">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm text-pearl-subtle hover:text-pearl-text transition-colors"
-        >
+        <Button variant="ghost" size="sm" onClick={onBack} className="text-pearl-subtle hover:text-pearl-text">
           <BackArrowIcon />
           Back to listings
-        </button>
+        </Button>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-6">
@@ -73,15 +71,11 @@ const PropertyHeader: React.FC<Props> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="px-5 py-2.5 rounded-lg border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text transition-all flex items-center gap-2">
+            <Button variant="outline">
               <ShareIcon />
               Share
-            </button>
-            <button
-              className="px-5 py-2.5 rounded-lg border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text transition-all flex items-center gap-2"
-              onClick={onToggleLike}
-              disabled={likeBusy}
-            >
+            </Button>
+            <Button variant="outline" onClick={onToggleLike} disabled={likeBusy}>
               <HeartIcon
                 filled={isLikeByCurrentUser}
                 className={
@@ -91,7 +85,7 @@ const PropertyHeader: React.FC<Props> = ({
                 }
               />
               <span className="text-pearl-subtle text-md">{likesCountText}</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
