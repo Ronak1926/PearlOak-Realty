@@ -1,7 +1,17 @@
 import  type { Request, Response } from "express";
+import { Types } from "mongoose";
 import Property from '../models/property.model'
 import { validationResult } from "express-validator";
 import { deleteByPublicId, uploadBuffer } from "../utills/cloudinary";
+
+type MulterFile = Express.Multer.File;
+
+const getErrorMessage = (err: unknown): string | undefined => {
+    if (typeof err === 'object' && err && 'message' in err) {
+        return String((err as { message?: unknown }).message)
+    }
+    return undefined
+}
 
 function requiredImageCount(type?:string) {
     if(!type) return 0
@@ -77,7 +87,7 @@ export const createProperty = async(req:Request, res: Response) => {
             })
         }
 
-        const files = (((req as any).files as any[]) || []) as any[]
+        const files = (Array.isArray(req.files) ? (req.files as MulterFile[]) : [])
 
         const needed = requiredImageCount(type)
 
@@ -134,8 +144,8 @@ export const createProperty = async(req:Request, res: Response) => {
             success: true,
             data:doc
         })
-    } catch(err: any){
-        return res.status(500).json({ success: false, message: 'Failed to create property', error: err?.message })
+    } catch(err: unknown){
+        return res.status(500).json({ success: false, message: 'Failed to create property', error: getErrorMessage(err) })
     }
 }
 
@@ -164,11 +174,11 @@ export const deleteProperty= async(req: Request, res: Response) => {
             success: true,
             message: 'Deleted'
         })
-    } catch(err: any) {
+    } catch(err: unknown) {
         return res.status(500).json({
             success: false,
             message: 'Failed to Delete property',
-            error: err?.message
+            error: getErrorMessage(err)
         })
     }
 }
@@ -188,11 +198,11 @@ export const getProperty = async(req: Request, res: Response) => {
             success: true,
             data: doc
         })
-    } catch (error:any) {
+    } catch (error: unknown) {
         return res.status(500).json({
             success: false,
             message: "Failed to fetch property",
-            error: error?.message
+            error: getErrorMessage(error)
         })
     }
 }
@@ -200,8 +210,13 @@ export const getProperty = async(req: Request, res: Response) => {
 
 export const listProperties = async(req: Request, res: Response) => {
     try {
-        const {owner, city, type, listingType} = req.query as any
-        const filter: any = {}
+        const { owner, city, type, listingType } = req.query as {
+            owner?: string
+            city?: string
+            type?: string
+            listingType?: string
+        }
+        const filter: Record<string, string> = {}
         if(owner) filter.owner = owner
         if(city) filter.city = city
         if(type) filter.type = type
@@ -214,11 +229,11 @@ export const listProperties = async(req: Request, res: Response) => {
             success: true,
             data: items
         })
-    } catch (error:any) {
+    } catch (error: unknown) {
         return res.status(500).json({
             success: false,
             message: "Failed to list properties",
-            error: error?.message
+            error: getErrorMessage(error)
         })
         
     }
@@ -251,10 +266,10 @@ export const updateProperty = async(req: Request, res: Response) => {
 
         const body = req.body
 
-        const files = (((req as any).files as any[]) || []) as any 
+        const files = (Array.isArray(req.files) ? (req.files as MulterFile[]) : [])
         if(files.length) {
             const needed = requiredImageCount(body.type || doc.type) 
-            const uploads = await Promise.all(files.slice(0, needed).map((file:any) => uploadBuffer(file.buffer)))
+            const uploads = await Promise.all(files.slice(0, needed).map((file) => uploadBuffer(file.buffer)))
 
             await Promise.all((doc.images || []).map((img) => deleteByPublicId(img.publicId)))
             body.images = uploads
@@ -279,10 +294,10 @@ export const updateProperty = async(req: Request, res: Response) => {
             success: true,
             data: doc 
         })
-    } catch(err: any) {
+    } catch(err: unknown) {
         return res.status(500).json({ 
             success: false, 
-            message: 'Failed to update property', error: err?.message
+            message: 'Failed to update property', error: getErrorMessage(err)
         })
     }
 }
@@ -313,18 +328,18 @@ export const likeProperty = async (req: Request, res: Response) => {
             if (!doc.likesBy) {
                 doc.likesBy = [] // be a first one to like 😍
             }
-            (doc.likesBy as any[]).push(userId as any)
+            doc.likesBy.push(new Types.ObjectId(String(userId)))
             await doc.save()
         }
         return res.status(200).json({
             success: true,
             data: doc
         })
-    } catch (error:any) {
+    } catch (error: unknown) {
         return res.status(500).json({
             success: false,
             message: "Failed to like the property",
-            errors: error?.message
+            errors: getErrorMessage(error)
         })
     }
 }
@@ -349,18 +364,18 @@ export const unlikeProperty = async(req: Request, res: Response) => {
             })
         }
 
-        doc.likesBy = (doc.likesBy || [] ).filter((uid) => String(uid) !== String(id))
+        doc.likesBy = (doc.likesBy || [] ).filter((uid) => String(uid) !== String(userId))
         await doc.save() 
         return res.status(200).json({
             success: true,
             data: doc
         })
         
-    } catch (error: any) {
+    } catch (error: unknown) {
         return res.status(500).json({
             success: false,
             message: "Failed to unlike the property",
-            errors: error?.message
+            errors: getErrorMessage(error)
         })
     }
 }
