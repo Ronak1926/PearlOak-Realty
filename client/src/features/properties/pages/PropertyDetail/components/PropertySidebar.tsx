@@ -1,9 +1,10 @@
 import React from "react";
 import { EditIcon, MailIcon, PhoneIcon } from "@/components/icons";
 import Button from "@/shared/ui/Button";
+import type { Property } from "@/shared/types";
 
 type Props = {
-  data: any;
+  data: Property;
   id?: string;
   isOwner: boolean;
   onEdit: () => void;

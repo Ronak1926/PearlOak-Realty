@@ -7,9 +7,10 @@ import {
   ImagePlaceholderIcon,
 } from "@/components/icons";
 import { formatNumber } from "@/shared/utils";
+import type { Property } from "@/shared/types";
 
 type Props = {
-  property: any;
+  property: Property;
   formattedPrice: string;
   fullAddress: string;
   isLiked: boolean;
