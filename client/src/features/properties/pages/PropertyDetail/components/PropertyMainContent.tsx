@@ -8,9 +8,10 @@ import {
   LightningIcon,
   ParkingIcon,
 } from "@/components/icons";
+import type { Property } from "@/shared/types";
 
 type Props = {
-  data: any;
+  data: Property;
   listedDate: Date | null;
 };
 
@@ -303,7 +304,7 @@ const PropertyMainContent: React.FC<Props> = ({ data, listedDate }) => {
             Amenities
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {data.amenities.map((amenity: any, idx: number) => (
+            {data.amenities.map((amenity, idx: number) => (
               <div
                 key={idx}
                 className="flex items-center gap-3 p-3 rounded-lg bg-pearl-surface border border-pearl-border"
