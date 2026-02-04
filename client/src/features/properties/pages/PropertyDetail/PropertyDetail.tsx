@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "@/redux/store";
 import CircularProgress from "@mui/material/CircularProgress";
 import { formatNumber } from "@/shared/utils";
+import type { LikeBy, Property } from "@/shared/types";
 
 import ConfirmModal from "@/components/ConfirmModal";
 
@@ -38,16 +39,22 @@ const PropertyDetail: React.FC = () => {
   const [likeProperty, { isLoading: likeLoading }] = useLikePropertyMutation();
   const [unlikeProperty, { isLoading: unlikeLoading }] =
     useUnlikePropertyMutation();
-  const isOwner =
-    Boolean(currentUser?._id) &&
-    Boolean((data as any)?.owner?._id) &&
-    String(currentUser?._id) === String((data as any)?.owner?._id);
 
-  const likeBy = ((data as any)?.likesBy as any[]) || [];
+  const getLikeId = (like: LikeBy): string =>
+    typeof like === "string" ? like : String(like?._id);
+
+  const property = data as Property;
+  const isOwner = Boolean(
+    currentUser?._id &&
+      property.owner?._id &&
+      String(currentUser._id) === String(property.owner._id)
+  );
+
+  const likeBy = property.likesBy || [];
   const likesCount = likeBy.length;
   const isLikeByCurrentUser = Boolean(
     currentUser?._id &&
-      likeBy.some((userId) => String(userId) === String(currentUser?._id))
+      likeBy.some((userId) => getLikeId(userId) === String(currentUser?._id))
   );
   const likeBusy = likeLoading || unlikeLoading;
   const handleConfirmDelete = async () => {
@@ -85,10 +92,10 @@ const PropertyDetail: React.FC = () => {
       </main>
     );
 
-  const images = (data as any).images || [];
+  const images = property.images || [];
   const primaryImage = images[0];
   const secondaryImages = images.slice(1, 5);
-  const listedDate = (data as any).createdAt ? new Date((data as any).createdAt) : null;
+  const listedDate = property.createdAt ? new Date(property.createdAt) : null;
 
   const openImageGallery = (startIndex: number) => {
     navigate(`/properties/${id}/photos?start=${startIndex}`);
@@ -97,7 +104,7 @@ const PropertyDetail: React.FC = () => {
   return (
     <main className="min-h-screen bg-pearl-bg">
       <PropertyHeader
-        data={data as any}
+        data={property}
         likesCountText={formatNumber(likesCount)}
         isLikeByCurrentUser={isLikeByCurrentUser}
         likeBusy={likeBusy}
@@ -106,8 +113,8 @@ const PropertyDetail: React.FC = () => {
       />
 
       <PropertyImageGrid
-        name={(data as any).name}
-        type={(data as any).type}
+        name={property.name}
+        type={property.type}
         primaryImage={primaryImage}
         secondaryImages={secondaryImages}
         openImageGallery={openImageGallery}
@@ -115,10 +122,10 @@ const PropertyDetail: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <PropertyMainContent data={data as any} listedDate={listedDate} />
+          <PropertyMainContent data={property} listedDate={listedDate} />
 
           <PropertySidebar
-            data={data as any}
+            data={property}
             id={id}
             isOwner={isOwner}
             onEdit={() => navigate(`/properties/${id}/edit`)}
