@@ -1,9 +1,10 @@
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useCreatePropertyMutation, useGetPropertyQuery, useUpdatePropertyMutation } from "@/features/properties/api/propertyApi";
-import { useForm } from "react-hook-form";
+import { type DefaultValues, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { propertySchema, type PropertySchema } from "@/shared/validation/propertySchemas";
+import type { Property } from "@/shared/types";
 
 import BasicInfoSection from "./components/BasicInfoSection";
 import LocationSection from "./components/LocationSection";
@@ -39,7 +40,7 @@ const availabilityStatuses = ["available", "sold", "occupied"] as const;
 type PropertyType = (typeof propertyTypes)[number];
 type ListingType = (typeof listingTypes)[number];
 
-type FormState = {
+export type FormState = {
   name: string;
   type: PropertyType | "";
   description: string;
@@ -48,30 +49,83 @@ type FormState = {
   pincode: string;
   address: string;
   landmark: string;
-  builtYear: number | "";
-  sizeSqFt: number | "";
-  lotSizeSqFt: number | "";
-  bhk: number | "";
-  bathrooms: number | "";
-  balconies: number | "";
-  floors: number | "";
-  furnishing: string | "";
-  parkingSpots: number | "";
+  builtYear?: number;
+  sizeSqFt?: number;
+  lotSizeSqFt?: number;
+  bhk?: number;
+  bathrooms?: number;
+  balconies?: number;
+  floors?: number;
+  furnishing: PropertySchema["furnishing"];
+  parkingSpots?: number;
   hasNaturalLight: boolean;
   hasCrossVentilation: boolean;
-  windowCount: number | "";
-  ventilationType: string | "";
+  windowCount?: number;
+  ventilationType: PropertySchema["ventilationType"];
   ventilationFeatures: string;
   listingType: ListingType | "";
-  rentPricePerMonth: number | "";
-  salePrice: number | "";
-  securityDeposit: number | "";
-  maintenanceFee: number | "";
-  availabilityStatus: string | "";
+  rentPricePerMonth?: number;
+  salePrice?: number;
+  securityDeposit?: number;
+  maintenanceFee?: number;
+  availabilityStatus: PropertySchema["availabilityStatus"];
   amenities: string;
   privateGarden: boolean;
   terrace: boolean;
-  lawnAreaSqFt: number | "";
+  lawnAreaSqFt?: number;
+};
+
+const toDefaults = (form: FormState): DefaultValues<PropertySchema> => {
+  const base: DefaultValues<PropertySchema> = {
+    name: form.name,
+    description: form.description,
+    location: form.location,
+    city: form.city,
+    pincode: form.pincode,
+    address: form.address,
+    landmark: form.landmark,
+    builtYear: form.builtYear,
+    sizeSqFt: form.sizeSqFt,
+    lotSizeSqFt: form.lotSizeSqFt,
+    bhk: form.bhk,
+    bathrooms: form.bathrooms,
+    balconies: form.balconies,
+    floors: form.floors,
+    furnishing: form.furnishing,
+    parkingSpots: form.parkingSpots,
+    hasNaturalLight: form.hasNaturalLight,
+    hasCrossVentilation: form.hasCrossVentilation,
+    windowCount: form.windowCount,
+    ventilationType: form.ventilationType,
+    ventilationFeatures: form.ventilationFeatures,
+    rentPricePerMonth: form.rentPricePerMonth,
+    salePrice: form.salePrice,
+    securityDeposit: form.securityDeposit,
+    maintenanceFee: form.maintenanceFee,
+    availabilityStatus: form.availabilityStatus,
+    amenities: form.amenities,
+    privateGarden: form.privateGarden,
+    terrace: form.terrace,
+    lawnAreaSqFt: form.lawnAreaSqFt,
+  };
+
+  if (form.type) base.type = form.type;
+  if (form.listingType) base.listingType = form.listingType;
+
+  return base;
+};
+
+const getErrorMessage = (err: unknown, fallback: string): string => {
+  if (!err || typeof err !== "object") return fallback;
+
+  const response = (err as { response?: { data?: unknown } }).response;
+  const data = response?.data;
+  if (data && typeof data === "object" && "message" in data) {
+    const message = (data as { message?: unknown }).message;
+    if (typeof message === "string" && message) return message;
+  }
+
+  return fallback;
 };
 
 const PropertiesNew = () => {
@@ -99,30 +153,30 @@ const PropertiesNew = () => {
     pincode: "",
     address: "",
     landmark: "",
-    builtYear: "",
-    sizeSqFt: "",
-    lotSizeSqFt: "",
-    bhk: "",
-    bathrooms: "",
-    balconies: "",
-    floors: "",
+    builtYear: undefined,
+    sizeSqFt: undefined,
+    lotSizeSqFt: undefined,
+    bhk: undefined,
+    bathrooms: undefined,
+    balconies: undefined,
+    floors: undefined,
     furnishing: "",
-    parkingSpots: "",
+    parkingSpots: undefined,
     hasNaturalLight: false,
     hasCrossVentilation: false,
-    windowCount: "",
+    windowCount: undefined,
     ventilationType: "",
     ventilationFeatures: "",
     listingType: "",
-    rentPricePerMonth: "",
-    salePrice: "",
-    securityDeposit: "",
-    maintenanceFee: "",
+    rentPricePerMonth: undefined,
+    salePrice: undefined,
+    securityDeposit: undefined,
+    maintenanceFee: undefined,
     availabilityStatus: "available",
     amenities: "",
     privateGarden: false,
     terrace: false,
-    lawnAreaSqFt: "",
+    lawnAreaSqFt: undefined,
   });
 
   const [images, setImages] = useState<File[]>([]);
@@ -131,54 +185,53 @@ const PropertiesNew = () => {
 
   const propertyForm = useForm<PropertySchema>({
     resolver: zodResolver(propertySchema),
-    defaultValues: {
-      ...form,
-      availabilityStatus: form.availabilityStatus || "available",
-    } as any,
+    defaultValues: toDefaults(form),
     mode: "onSubmit",
   });
 
   useEffect(() => {
     if (!isEdit || !currentProperty) return;
 
+    const p = currentProperty as Property;
+
     const nextForm: FormState = {
       ...form,
-      name: (currentProperty as any).name || "",
-      type: ((currentProperty as any).type as PropertyType) || "",
-      description: (currentProperty as any).description || "",
-      location: (currentProperty as any).location || "",
-      city: (currentProperty as any).city || "",
-      pincode: (currentProperty as any).pincode || "",
-      address: (currentProperty as any).address || "",
-      landmark: (currentProperty as any).landmark || "",
-      builtYear: (currentProperty as any).builtYear || "",
-      sizeSqFt: (currentProperty as any).sizeSqFt || "",
-      lotSizeSqFt: (currentProperty as any).lotSizeSqFt || "",
-      bhk: (currentProperty as any).bhk || "",
-      bathrooms: (currentProperty as any).bathrooms || "",
-      balconies: (currentProperty as any).balconies || "",
-      floors: (currentProperty as any).floors || "",
-      furnishing: (currentProperty as any).furnishing || "",
-      parkingSpots: (currentProperty as any).parkingSpots || "",
-      hasNaturalLight: !!(currentProperty as any).hasNaturalLight,
-      hasCrossVentilation: !!(currentProperty as any).hasCrossVentilation,
-      windowCount: (currentProperty as any).windowCount || "",
-      ventilationType: (currentProperty as any).ventilationType || "",
-      ventilationFeatures: ((currentProperty as any).ventilationFeatures || []).join(", "),
-      listingType: ((currentProperty as any).listingType as ListingType) || "",
-      rentPricePerMonth: (currentProperty as any).rentPricePerMonth || "",
-      salePrice: (currentProperty as any).salePrice || "",
-      securityDeposit: (currentProperty as any).securityDeposit || "",
-      maintenanceFee: (currentProperty as any).maintenanceFee || "",
-      availabilityStatus: (currentProperty as any).availabilityStatus || "available",
-      amenities: ((currentProperty as any).amenities || []).join(", "),
-      privateGarden: !!(currentProperty as any).privateGarden,
-      terrace: !!(currentProperty as any).terrace,
-      lawnAreaSqFt: (currentProperty as any).lawnAreaSqFt || "",
+      name: p.name || "",
+      type: (p.type as PropertyType) || "",
+      description: p.description || "",
+      location: p.location || "",
+      city: p.city || "",
+      pincode: p.pincode || "",
+      address: p.address || "",
+      landmark: p.landmark || "",
+      builtYear: p.builtYear,
+      sizeSqFt: p.sizeSqFt,
+      lotSizeSqFt: p.lotSizeSqFt,
+      bhk: p.bhk,
+      bathrooms: p.bathrooms,
+      balconies: p.balconies,
+      floors: p.floors,
+      furnishing: p.furnishing || "",
+      parkingSpots: p.parkingSpots,
+      hasNaturalLight: Boolean(p.hasNaturalLight),
+      hasCrossVentilation: Boolean(p.hasCrossVentilation),
+      windowCount: p.windowCount,
+      ventilationType: p.ventilationType || "",
+      ventilationFeatures: (p.ventilationFeatures || []).join(", "),
+      listingType: (p.listingType as ListingType) || "",
+      rentPricePerMonth: p.rentPricePerMonth,
+      salePrice: p.salePrice,
+      securityDeposit: p.securityDeposit,
+      maintenanceFee: p.maintenanceFee,
+      availabilityStatus: p.availabilityStatus || "available",
+      amenities: (p.amenities || []).join(", "),
+      privateGarden: Boolean(p.privateGarden),
+      terrace: Boolean(p.terrace),
+      lawnAreaSqFt: p.lawnAreaSqFt,
     };
 
     setForm(nextForm);
-    propertyForm.reset(nextForm as any);
+    propertyForm.reset(toDefaults(nextForm));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEdit, currentProperty]);
 
@@ -228,7 +281,7 @@ const PropertiesNew = () => {
 
   const onSubmit = async (values: PropertySchema) => {
     if (!canSubmit()) return;
-    const merged = { ...form, ...values } as any;
+    const merged = { ...form, ...values };
 
     try {
       setSubmitting(true);
@@ -304,15 +357,12 @@ const PropertiesNew = () => {
         navigate(`/properties/${id}`);
       } else {
         const created = await createProperty(fd).unwrap();
-        const createdId = (created as any)?.id;
+        const createdId = (created as Property | { id?: string } | null | undefined)?.id;
         if (createdId) navigate(`/properties/${createdId}`);
         else navigate("/properties");
       }
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        (isEdit ? "Failed to update property" : "Failed to create property");
-      setError(msg);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, isEdit ? "Failed to update property" : "Failed to create property"));
     } finally {
       setSubmitting(false);
     }
@@ -363,30 +413,30 @@ const PropertiesNew = () => {
             listingTypes={listingTypes}
           />
 
-          <LocationSection propertyForm={propertyForm} setForm={setForm as any} />
+          <LocationSection propertyForm={propertyForm} setForm={setForm} />
  
           <SpecsSection
             propertyForm={propertyForm}
-            setForm={setForm as any}
+            setForm={setForm}
             furnishingTypes={furnishingTypes}
           />
  
           <VentilationSection
             propertyForm={propertyForm}
-            setForm={setForm as any}
+            setForm={setForm}
             ventilationTypes={ventilationTypes}
           />
  
           <PricingSection
             propertyForm={propertyForm}
-            setForm={setForm as any}
+            setForm={setForm}
             availabilityStatuses={availabilityStatuses}
             listingType={form.listingType}
           />
  
-          <AmenitiesSection propertyForm={propertyForm} setForm={setForm as any} />
+          <AmenitiesSection propertyForm={propertyForm} setForm={setForm} />
  
-          <OutdoorSection propertyForm={propertyForm} setForm={setForm as any} />
+          <OutdoorSection propertyForm={propertyForm} setForm={setForm} />
 
           <ImagesSection
             isEdit={isEdit}
