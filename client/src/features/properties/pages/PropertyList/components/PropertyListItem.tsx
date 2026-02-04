@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AreaIcon,
   BathroomIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   HeartIcon,
   ImagePlaceholderIcon,
 } from "@/components/icons";
@@ -29,18 +31,37 @@ const PropertyListItem: React.FC<Props> = ({
   likeBusy,
   onToggleLike,
 }) => {
-  const mainImage = property.images?.[0]?.url;
-  const photosCount = property.images?.length || 0;
+  // const mainImage = property.images?.[0]?.url;
+  const images = useMemo(() => property.images || [], [property.images]);
+  const photosCount = images.length || 0;
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  const activeImageUrl = images[activeImageIndex]?.url;
+
+  const goPrevImage = () => {
+    if (photosCount <= 1) return;
+    setActiveImageIndex(
+      (prevIndex) => (prevIndex - 1 + photosCount) % photosCount,
+    );
+  };
+
+  const goNextImage = () => {
+    if (photosCount <= 1) return;
+    setActiveImageIndex((prevIndex) => (prevIndex + 1) % photosCount);
+  };
 
   return (
     <div className="bg-pearl-card rounded-2xl overflow-hidden border border-pearl-border transition-all duration-300">
       <div className="flex flex-col md:flex-row">
         <div className="md:w-80 w-full p-4">
           <div className="relative w-full h-48 md:h-40 rounded-xl overflow-hidden bg-pearl-surface border border-pearl-border">
-            <Link to={`/properties/${property._id}`} className="block w-full h-full">
-              {mainImage ? (
+            <Link
+              to={`/properties/${property._id}`}
+              className="block w-full h-full"
+            >
+              {activeImageUrl ? (
                 <img
-                  src={mainImage}
+                  src={activeImageUrl}
                   alt={property.name || property.type}
                   className="w-full h-full object-cover"
                 />
@@ -51,10 +72,54 @@ const PropertyListItem: React.FC<Props> = ({
               )}
             </Link>
 
-            {photosCount > 0 && (
-              <div className="absolute top-3 left-3 bg-black/70 text-white text-xs px-2.5 py-1 rounded-md">
-                {photosCount}+ Photos
-              </div>
+            {photosCount > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    goPrevImage();
+                  }}
+                  aria-label="Previous photo"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors"
+                >
+                  <ChevronLeftIcon className="w-5 h-5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    goNextImage();
+                  }}
+                  aria-label="Next photo"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors"
+                >
+                  <ChevronRightIcon className="w-5 h-5" />
+                </button>
+
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+                  {images.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setActiveImageIndex(idx);
+                      }}
+                      aria-label={`Go to photo ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === activeImageIndex
+                          ? "w-5 bg-white"
+                          : "w-1.5 bg-white/60 hover:bg-white/80"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>
