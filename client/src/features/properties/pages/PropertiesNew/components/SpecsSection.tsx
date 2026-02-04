@@ -6,11 +6,12 @@ import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
 import { CustomSelect } from "@/components/CustomSelect";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
   propertyForm: UseFormReturn<PropertySchema>;
-  setForm: React.Dispatch<React.SetStateAction<any>>;
-  furnishingTypes: readonly string[];
+  setForm: React.Dispatch<React.SetStateAction<FormState>>;
+  furnishingTypes: readonly NonNullable<PropertySchema["furnishing"]>[];
 };
 
 const SpecsSection: React.FC<Props> = ({
@@ -43,9 +44,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    builtYear: v === "" ? "" : Number(v),
+                    builtYear: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -70,9 +71,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    sizeSqFt: v === "" ? "" : Number(v),
+                    sizeSqFt: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -99,9 +100,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    lotSizeSqFt: v === "" ? "" : Number(v),
+                    lotSizeSqFt: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -128,9 +129,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    bhk: v === "" ? "" : Number(v),
+                    bhk: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -157,9 +158,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    bathrooms: v === "" ? "" : Number(v),
+                    bathrooms: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -186,9 +187,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    balconies: v === "" ? "" : Number(v),
+                    balconies: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -215,9 +216,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    floors: v === "" ? "" : Number(v),
+                    floors: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -244,9 +245,9 @@ const SpecsSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    parkingSpots: v === "" ? "" : Number(v),
+                    parkingSpots: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -259,15 +260,15 @@ const SpecsSection: React.FC<Props> = ({
           name="furnishing"
           control={propertyForm.control}
           render={({ field, fieldState }) => (
-            <Field>
+            <Field className="sm:col-span-3">
               <CustomSelect
-                label="Furnishing"
-                value={(field.value as any) ?? ""}
+                label="Furnishing Type"
+                value={field.value ?? ""}
                 onChange={(v) => {
                   field.onChange(v);
-                  setForm((prev: any) => ({ ...prev, furnishing: v }));
+                  setForm((prev) => ({ ...prev, furnishing: v }));
                 }}
-                options={furnishingTypes as any}
+                options={furnishingTypes}
               />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
             </Field>

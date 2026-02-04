@@ -10,6 +10,26 @@ type Property = {
   images: { url: string }[];
 };
 
+type PropertyResponse = {
+  data?: {
+    data?: Property;
+  };
+};
+
+const getErrorMessage = (err: unknown, fallback: string): string => {
+  if (!err || typeof err !== "object") return fallback;
+
+  const response = (err as { response?: { data?: unknown } }).response;
+  const data = response?.data;
+
+  if (data && typeof data === "object" && "message" in data) {
+    const message = (data as { message?: unknown }).message;
+    if (typeof message === "string" && message) return message;
+  }
+
+  return fallback;
+};
+
 const ShowAllImages: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -22,9 +42,10 @@ const ShowAllImages: React.FC = () => {
     (async () => {
       try {
         const res = await http.get(`/properties/${id}`);
-        setData((res as any).data?.data || null);
-      } catch (e: any) {
-        setError(e?.response?.data?.message || "Failed to load property");
+        const payload = (res as PropertyResponse).data?.data ?? null;
+        setData(payload);
+      } catch (e: unknown) {
+        setError(getErrorMessage(e, "Failed to load property"));
       } finally {
         setLoading(false);
       }

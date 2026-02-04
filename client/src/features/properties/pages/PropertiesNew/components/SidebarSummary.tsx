@@ -1,13 +1,9 @@
 import React from "react";
+import Button from "@/shared/ui/Button";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
-  form: {
-    type: string;
-    city: string;
-    listingType: string;
-    sizeSqFt: any;
-    bhk: any;
-  };
+  form: Pick<FormState, "type" | "city" | "listingType" | "sizeSqFt" | "bhk">;
   isEdit: boolean;
   submitting: boolean;
   canSubmit: () => boolean;
@@ -50,13 +46,9 @@ const SidebarSummary: React.FC<Props> = ({ form, isEdit, submitting, canSubmit }
         </div>
 
         <div className="mt-6 space-y-3">
-          <button
-            type="submit"
-            disabled={!canSubmit() || submitting}
-            className="w-full px-6 py-3 rounded-full bg-pearl-primary hover:bg-pearl-primaryHover text-pearl-bg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02] active:scale-[0.98]"
-          >
+          <Button type="submit" disabled={!canSubmit() || submitting} loading={submitting} fullWidth>
             {isEdit ? (submitting ? "Updating..." : "Update Property") : submitting ? "Creating..." : "Create Property"}
-          </button>
+          </Button>
         </div>
       </div>
     </aside>

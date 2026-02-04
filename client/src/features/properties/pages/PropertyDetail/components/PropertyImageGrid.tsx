@@ -36,7 +36,7 @@ const PropertyImageGrid: React.FC<Props> = ({
           )}
         </div>
 
-        {secondaryImages.slice(0, 3).map((img: any, i: number) => (
+        {secondaryImages.slice(0, 3).map((img, i: number) => (
           <div
             key={i}
             className="relative col-span-2 lg:col-span-1 rounded-2xl overflow-hidden bg-pearl-surface border border-pearl-border cursor-pointer group"

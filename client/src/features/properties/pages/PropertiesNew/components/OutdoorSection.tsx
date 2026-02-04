@@ -5,10 +5,11 @@ import Field from "@/shared/ui/Field";
 import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
   propertyForm: UseFormReturn<PropertySchema>;
-  setForm: React.Dispatch<React.SetStateAction<any>>;
+  setForm: React.Dispatch<React.SetStateAction<FormState>>;
 };
 
 const OutdoorSection: React.FC<Props> = ({ propertyForm, setForm }) => {
@@ -31,7 +32,7 @@ const OutdoorSection: React.FC<Props> = ({ propertyForm, setForm }) => {
                   checked={!!field.value}
                   onChange={(e) => {
                     field.onChange(e.target.checked);
-                    setForm((prev: any) => ({
+                    setForm((prev) => ({
                       ...prev,
                       privateGarden: e.target.checked,
                     }));
@@ -62,7 +63,7 @@ const OutdoorSection: React.FC<Props> = ({ propertyForm, setForm }) => {
                   checked={!!field.value}
                   onChange={(e) => {
                     field.onChange(e.target.checked);
-                    setForm((prev: any) => ({
+                    setForm((prev) => ({
                       ...prev,
                       terrace: e.target.checked,
                     }));
@@ -99,9 +100,9 @@ const OutdoorSection: React.FC<Props> = ({ propertyForm, setForm }) => {
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    lawnAreaSqFt: v === "" ? "" : Number(v),
+                    lawnAreaSqFt: v === "" ? undefined : Number(v),
                   }));
                 }}
               />

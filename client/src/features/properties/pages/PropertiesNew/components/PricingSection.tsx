@@ -6,11 +6,12 @@ import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
 import { CustomSelect } from "@/components/CustomSelect";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
   propertyForm: UseFormReturn<PropertySchema>;
-  setForm: React.Dispatch<React.SetStateAction<any>>;
-  availabilityStatuses: readonly string[];
+  setForm: React.Dispatch<React.SetStateAction<FormState>>;
+  availabilityStatuses: readonly NonNullable<PropertySchema["availabilityStatus"]>[];
   listingType: string;
 };
 
@@ -44,9 +45,9 @@ const PricingSection: React.FC<Props> = ({
                   onChange={(e) => {
                     field.onChange(e);
                     const v = e.target.value;
-                    setForm((prev: any) => ({
+                    setForm((prev) => ({
                       ...prev,
-                      rentPricePerMonth: v === "" ? "" : Number(v),
+                      rentPricePerMonth: v === "" ? undefined : Number(v),
                     }));
                   }}
                 />
@@ -75,9 +76,9 @@ const PricingSection: React.FC<Props> = ({
                   onChange={(e) => {
                     field.onChange(e);
                     const v = e.target.value;
-                    setForm((prev: any) => ({
+                    setForm((prev) => ({
                       ...prev,
-                      securityDeposit: v === "" ? "" : Number(v),
+                      securityDeposit: v === "" ? undefined : Number(v),
                     }));
                   }}
                 />
@@ -104,9 +105,9 @@ const PricingSection: React.FC<Props> = ({
                   onChange={(e) => {
                     field.onChange(e);
                     const v = e.target.value;
-                    setForm((prev: any) => ({
+                    setForm((prev) => ({
                       ...prev,
-                      salePrice: v === "" ? "" : Number(v),
+                      salePrice: v === "" ? undefined : Number(v),
                     }));
                   }}
                 />
@@ -134,9 +135,9 @@ const PricingSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    maintenanceFee: v === "" ? "" : Number(v),
+                    maintenanceFee: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -152,12 +153,12 @@ const PricingSection: React.FC<Props> = ({
             <Field>
               <CustomSelect
                 label="Availability Status"
-                value={(field.value as any) ?? ""}
+                value={field.value ?? ""}
                 onChange={(v) => {
                   field.onChange(v);
-                  setForm((prev: any) => ({ ...prev, availabilityStatus: v }));
+                  setForm((prev) => ({ ...prev, availabilityStatus: v }));
                 }}
-                options={availabilityStatuses as any}
+                options={availabilityStatuses}
               />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
             </Field>

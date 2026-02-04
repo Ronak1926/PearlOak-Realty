@@ -6,11 +6,12 @@ import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
 import { CustomSelect } from "@/components/CustomSelect";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
   propertyForm: UseFormReturn<PropertySchema>;
-  setForm: React.Dispatch<React.SetStateAction<any>>;
-  ventilationTypes: readonly string[];
+  setForm: React.Dispatch<React.SetStateAction<FormState>>;
+  ventilationTypes: readonly NonNullable<PropertySchema["ventilationType"]>[];
 };
 
 const VentilationSection: React.FC<Props> = ({
@@ -37,7 +38,7 @@ const VentilationSection: React.FC<Props> = ({
                   checked={!!field.value}
                   onChange={(e) => {
                     field.onChange(e.target.checked);
-                    setForm((prev: any) => ({
+                    setForm((prev) => ({
                       ...prev,
                       hasNaturalLight: e.target.checked,
                     }));
@@ -68,7 +69,7 @@ const VentilationSection: React.FC<Props> = ({
                   checked={!!field.value}
                   onChange={(e) => {
                     field.onChange(e.target.checked);
-                    setForm((prev: any) => ({
+                    setForm((prev) => ({
                       ...prev,
                       hasCrossVentilation: e.target.checked,
                     }));
@@ -105,9 +106,9 @@ const VentilationSection: React.FC<Props> = ({
                 onChange={(e) => {
                   field.onChange(e);
                   const v = e.target.value;
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
-                    windowCount: v === "" ? "" : Number(v),
+                    windowCount: v === "" ? undefined : Number(v),
                   }));
                 }}
               />
@@ -123,12 +124,12 @@ const VentilationSection: React.FC<Props> = ({
             <Field>
               <CustomSelect
                 label="Ventilation Type"
-                value={(field.value as any) ?? ""}
+                value={field.value ?? ""}
                 onChange={(v) => {
                   field.onChange(v);
-                  setForm((prev: any) => ({ ...prev, ventilationType: v }));
+                  setForm((prev) => ({ ...prev, ventilationType: v }));
                 }}
-                options={ventilationTypes as any}
+                options={ventilationTypes}
               />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -151,7 +152,7 @@ const VentilationSection: React.FC<Props> = ({
                 aria-invalid={fieldState.invalid}
                 onChange={(e) => {
                   field.onChange(e);
-                  setForm((prev: any) => ({
+                  setForm((prev) => ({
                     ...prev,
                     ventilationFeatures: e.target.value,
                   }));

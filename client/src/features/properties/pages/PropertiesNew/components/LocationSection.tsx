@@ -5,18 +5,11 @@ import Field from "@/shared/ui/Field";
 import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
   propertyForm: UseFormReturn<PropertySchema>;
-  setForm: React.Dispatch<
-    React.SetStateAction<{
-      location: string;
-      city: string;
-      pincode: string;
-      landmark: string;
-      address: string;
-    } & Record<string, any>>
-  >;
+  setForm: React.Dispatch<React.SetStateAction<FormState>>;
 };
 
 const LocationSection: React.FC<Props> = ({ propertyForm, setForm }) => {

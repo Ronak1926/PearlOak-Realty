@@ -223,7 +223,7 @@ const PropertyMainContent: React.FC<Props> = ({ data, listedDate }) => {
                 Additional Features
               </h3>
               <div className="flex flex-wrap gap-2">
-                {data.ventilationFeatures.map((feature: any, idx: number) => (
+                {data.ventilationFeatures.map((feature, idx: number) => (
                   <span
                     key={idx}
                     className="px-4 py-2 rounded-lg bg-pearl-surface border border-pearl-border text-sm text-pearl-text"

@@ -5,10 +5,11 @@ import Field from "@/shared/ui/Field";
 import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
   propertyForm: UseFormReturn<PropertySchema>;
-  setForm: React.Dispatch<React.SetStateAction<any>>;
+  setForm: React.Dispatch<React.SetStateAction<FormState>>;
 };
 
 const AmenitiesSection: React.FC<Props> = ({ propertyForm, setForm }) => {
@@ -33,7 +34,7 @@ const AmenitiesSection: React.FC<Props> = ({ propertyForm, setForm }) => {
               aria-invalid={fieldState.invalid}
               onChange={(e) => {
                 field.onChange(e);
-                setForm((prev: any) => ({ ...prev, amenities: e.target.value }));
+                setForm((prev) => ({ ...prev, amenities: e.target.value }));
               }}
             />
             {fieldState.error && <FieldError errors={[fieldState.error]} />}

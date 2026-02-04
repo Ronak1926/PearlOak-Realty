@@ -6,18 +6,14 @@ import Field from "@/shared/ui/Field";
 import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
+import type { FormState } from "../PropertiesNew";
 
 type Props = {
   propertyForm: UseFormReturn<PropertySchema>;
-  form: {
-    name: string;
-    type: string;
-    listingType: string;
-    description: string;
-  };
-  setForm: React.Dispatch<React.SetStateAction<any>>;
-  propertyTypes: readonly string[];
-  listingTypes: readonly string[];
+  form: Pick<FormState, "name" | "type" | "listingType" | "description">;
+  setForm: React.Dispatch<React.SetStateAction<FormState>>;
+  propertyTypes: readonly PropertySchema["type"][];
+  listingTypes: readonly PropertySchema["listingType"][];
 };
 
 const BasicInfoSection: React.FC<Props> = ({
@@ -50,7 +46,7 @@ const BasicInfoSection: React.FC<Props> = ({
                 aria-invalid={fieldState.invalid}
                 onChange={(e) => {
                   field.onChange(e);
-                  setForm((f: any) => ({ ...f, name: e.target.value }));
+                  setForm((f) => ({ ...f, name: e.target.value }));
                 }}
               />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
@@ -65,12 +61,12 @@ const BasicInfoSection: React.FC<Props> = ({
             <Field>
               <CustomSelect
                 label="Property Type *"
-                value={(field.value as any) ?? form.type}
+                value={field.value ?? form.type}
                 onChange={(v) => {
                   field.onChange(v);
-                  setForm((f: any) => ({ ...f, type: v }));
+                  setForm((f) => ({ ...f, type: v }));
                 }}
-                options={propertyTypes as any}
+                options={propertyTypes}
               />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -84,12 +80,12 @@ const BasicInfoSection: React.FC<Props> = ({
             <Field>
               <CustomSelect
                 label="Listing Type *"
-                value={(field.value as any) ?? form.listingType}
+                value={field.value ?? form.listingType}
                 onChange={(v) => {
                   field.onChange(v);
-                  setForm((f: any) => ({ ...f, listingType: v }));
+                  setForm((f) => ({ ...f, listingType: v }));
                 }}
-                options={listingTypes as any}
+                options={listingTypes}
               />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -112,7 +108,7 @@ const BasicInfoSection: React.FC<Props> = ({
                 value={field.value ?? ""}
                 onChange={(e) => {
                   field.onChange(e);
-                  setForm((f: any) => ({ ...f, description: e.target.value }));
+                  setForm((f) => ({ ...f, description: e.target.value }));
                 }}
                 className="w-full px-4 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all resize-none"
               />

@@ -63,8 +63,17 @@ const PropertyDetail: React.FC = () => {
       await deleteProperty(id).unwrap();
       setDeleteOpen(false);
       navigate("/properties");
-    } catch (err: any) {
-      alert(err?.data?.message || "Failed to delete property");
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "data" in err
+          ? ((err as { data?: unknown }).data &&
+              typeof (err as { data?: unknown }).data === "object" &&
+              (err as { data?: unknown }).data &&
+              "message" in ((err as { data?: unknown }).data as object)
+              ? (((err as { data?: unknown }).data as { message?: unknown }).message as unknown)
+              : undefined)
+          : undefined;
+      alert(typeof message === "string" && message ? message : "Failed to delete property");
     }
   };
 
