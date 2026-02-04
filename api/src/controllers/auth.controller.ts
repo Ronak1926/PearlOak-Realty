@@ -28,8 +28,12 @@ export const signup = async (req: Request, res: Response) => {
         subject: "Verify your email",
         html: otpEmailTemplate(otp),
       });
-    } catch (mailErr: any) {
-      console.error("Email failed:", mailErr.message);
+    } catch (mailErr: unknown) {
+      const message =
+        typeof mailErr === 'object' && mailErr && 'message' in mailErr
+          ? String((mailErr as { message?: unknown }).message)
+          : undefined
+      console.error("Email failed:", message || mailErr);
       return res.status(500).json({
         success: false,
         message: "Failed to send OTP email. Please try again.",
@@ -53,12 +57,16 @@ export const signup = async (req: Request, res: Response) => {
       email,
     });
 
-  } catch (error: any) {
-    console.error("Signup failed:", error);
+  } catch (error: unknown) {
+    const message =
+      typeof error === 'object' && error && 'message' in error
+        ? String((error as { message?: unknown }).message)
+        : undefined
+    console.error("Signup failed:", message || error);
     return res.status(500).json({
       success: false,
       message: "Something went wrong",
-      error: error.message,
+      error: message,
     });
   }
 };
@@ -99,8 +107,12 @@ export const signIn = async (req: Request, res: Response) => {
     })
 
     return res.status(200).json({ message: 'Login successful', user: safeUser })
-  } catch (error: any) {
-    return res.status(500).json({ success: false, message: 'Something went wrong', error: error.message })
+  } catch (error: unknown) {
+    const message =
+      typeof error === 'object' && error && 'message' in error
+        ? String((error as { message?: unknown }).message)
+        : undefined
+    return res.status(500).json({ success: false, message: 'Something went wrong', error: message })
   }
 }
 
@@ -214,8 +226,12 @@ export const verifyOtp = async (req: Request, res: Response) => {
     })
 
     return res.status(200).json({success: true, message: 'Email Verified Successfully', user: safeUser})
-  }catch(error: any) {
-    return res.status(500).json({ success: false, message: 'Verification failed', error: error.message })
+  }catch(error: unknown) {
+    const message =
+      typeof error === 'object' && error && 'message' in error
+        ? String((error as { message?: unknown }).message)
+        : undefined
+    return res.status(500).json({ success: false, message: 'Verification failed', error: message })
   }
 }
 
@@ -243,10 +259,14 @@ export const resendOtp = async (req: Request, res: Response) => {
      await user.save()
      await sendEmail({to: email, subject: 'Your OTP code', html: otpEmailTemplate(otp)})
      return res.status(200).json({success: true, message: 'OTP resent to email'})
-  } catch(error : any) {
+  } catch(error: unknown) {
+    const message =
+      typeof error === 'object' && error && 'message' in error
+        ? String((error as { message?: unknown }).message)
+        : undefined
     return res.status(500).json({
       success: false,
-      message: 'Failed to resend OTP', error: error.message
+      message: 'Failed to resend OTP', error: message
     })
   }
 }

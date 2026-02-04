@@ -1,8 +1,9 @@
 import multer from 'multer'
+import type { Request } from 'express'
 
 const storage = multer.memoryStorage()
 
-function fileFilter(_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) {
+function fileFilter(_req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) {
   const mime = file.mimetype || ''
   const isImageByMime = mime.startsWith('image/')
 

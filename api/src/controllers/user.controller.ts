@@ -41,10 +41,14 @@ export const deleteMe = async (req: Request, res: Response) => {
       success: true,
       message: 'Account Deleted'
     }) 
-  } catch(error : any) {
+  } catch(error: unknown) {
+      const message =
+        typeof error === 'object' && error && 'message' in error
+          ? String((error as { message?: unknown }).message)
+          : undefined
       return res.status(500).json({
         success: false,
-        message: "Failed to delete account"
+        message: message || "Failed to delete account"
       })
   }
 }
