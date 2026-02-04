@@ -2,10 +2,10 @@ import React from "react";
 import { MenuLinesIcon } from "@/components/icons";
 
 type Props = {
-  name: string;
+  name?: string;
   type: string;
-  primaryImage?: any;
-  secondaryImages: any[];
+  primaryImage?: { url: string };
+  secondaryImages: { url: string }[];
   openImageGallery: (startIndex: number) => void;
 };
 
