@@ -1,8 +1,9 @@
 import React from "react";
 import { BackArrowIcon, HeartIcon, LocationIcon, ShareIcon } from "@/components/icons";
+import type { Property } from "@/shared/types";
 
 type Props = {
-  data: any;
+  data: Property;
   likesCountText: string;
   isLikeByCurrentUser: boolean;
   likeBusy: boolean;
