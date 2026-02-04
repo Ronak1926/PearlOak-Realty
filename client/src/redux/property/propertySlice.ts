@@ -1,52 +1,7 @@
 import {createSlice, current, PayloadAction} from '@reduxjs/toolkit'
 import {http} from '@/lib/http'
 import type { AppDispatch } from '@/redux/store'
-
-export type ListingType = 'rent' | 'sale'
-
-export interface Property {
-    _id: string,
-    owner?: {
-        _id: string,
-        username: string,
-        avatar?: string
-    }
-    name?: string
-    type: string
-    description?: string
-    location: string
-    city: string
-    pincode: string
-    address?: string
-    landmark?: string
-    listingType: ListingType
-    rentPricePerMonth?: number
-    salePrice?: number
-    securityDeposit?: number
-    maintenanceFee?: number
-    sizeSqFt: number
-    bhk?: number
-    bathrooms?: number
-    balconies?: number
-    floors?: number
-    furnishing?: 'unfurnished' | 'semi-furnished' | 'fully-furnished'
-    parkingSpots?: number
-    availabilityStatus?: 'available' | 'sold' | 'occupied'
-    amenities?: string[]
-    builtYear?: number
-    lotSizeSqFt?: number
-    hasNaturalLight?: boolean
-    hasCrossVentilation?: boolean
-    windowCount?: number
-    ventilationType?: 'natural' | 'mechanical' | 'both'
-    ventilationFeatures?: string[]
-    privateGarden?: boolean
-    terrace?: boolean
-    lawnAreaSqFt?: number
-    images: { url: string }[]
-    likesBy?: string[]
-    createdAt?: string
-}
+import type { Property } from "@/shared/types";
 
 export interface PropertyState {
     items: Property[] // all property 

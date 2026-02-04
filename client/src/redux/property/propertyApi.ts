@@ -1,9 +1,12 @@
-import {BaseQueryFn, createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react'
+import {BaseQueryFn, createApi} from '@reduxjs/toolkit/query/react'
 
-import type {ListingType, Property} from './propertySlice'
+import type { LikeBy, Property } from "@/shared/types";
 import {http} from "@/lib/http"
 import type {AxiosRequestConfig, AxiosError} from 'axios'
 import type { RootState } from '../store'
+
+const getLikeId = (like: LikeBy): string =>
+    typeof like === "string" ? like : String(like?._id);
 
 interface AxiosBaseQueryArgs {
     url: string
@@ -36,7 +39,6 @@ export const propertyApi = createApi({
     endpoints: (builder) => ({ // buider is the function for the endpoint to make the mutation or query
         getProperties: builder.query<Property[], void>({
             query: () => ({url: '/properties', method: "GET"}),
-            // now here that result come from the axios How? so look this query make the useGetPropertiesQuery so when this hook runs it call the query which is url:'/properties' and method: 'get' okay now this will it will be as a obj {url: '/properties', method: "GET"} like this, now rtk passes that object to the axiosBaseQuery and from there it call the backend and store as a const result so....
             providesTags:(result) => result? [ 
                     ...result.map((property)=> ({
                         type: 'Property' as const,
@@ -95,7 +97,6 @@ export const propertyApi = createApi({
 
         likeProperty: builder.mutation<Property, string>({
             query: (id) => ({url: `/properties/${id}/like`, method: "POST"}),
-            // on queryStartd will run instently when the mutation is trigger which causes the optimistic update before the api has been called ,,,, it has the parameters of the onQueryStarted(arg, lifecycle) in the arg we will pass the --> id because we passed id when we call the mutation like <property, string> where string is the id, and second parameter as the object is fixed
             async onQueryStarted(id, {dispatch, queryFulfilled, getState}) { 
                 const state = getState() as RootState
                 const me = state.user.currentUser?._id;
@@ -105,15 +106,11 @@ export const propertyApi = createApi({
                     propertyApi.util.updateQueryData("getProperty", id, (draft) => {
                         if (!draft) return;
 
-                        // Ensure likedBy exists
-                        const list = (draft.likesBy ??= []);
+                        const list = (draft.likesBy ??= [] as LikeBy[]);
 
-                        // Only add once
-                        const alreadyLiked = list.some(
-                        (user: any) => String((user as any)?._id ?? user) === String(me)
-                        );
+                        const alreadyLiked = list.some((user) => getLikeId(user) === String(me));
                         if (!alreadyLiked) {
-                        list.push(me as any);
+                        list.push(String(me));
                         }
                     })
                 );
@@ -121,13 +118,11 @@ export const propertyApi = createApi({
                     propertyApi.util.updateQueryData('getProperties', undefined, (draft) => {
                         const property = draft.find((p) => p._id === id)
                         if(!property) return
-                        const list = (property.likesBy ??= []) // property.likesBy = property.likesBy ?? []
-                        const alreadyLiked = list.some(
-                            (user: any) => String((user as any)?._id ?? user) === String(me)
-                        );
+                        const list = (property.likesBy ??= [] as LikeBy[]) 
+                        const alreadyLiked = list.some((user) => getLikeId(user) === String(me));
 
                         if (!alreadyLiked) {
-                            list.push(me as any)
+                            list.push(String(me))
                         }
                     })
                 );
@@ -144,10 +139,9 @@ export const propertyApi = createApi({
             ]
         }),
 
-
         unlikeProperty: builder.mutation<Property, string>({
         query: (id) => ({
-            url: `/properties/${id}/like`, // FIXED
+            url: `/properties/${id}/like`, 
             method: "DELETE"
         }),
 
@@ -158,7 +152,7 @@ export const propertyApi = createApi({
             const patchDetail = dispatch(
             propertyApi.util.updateQueryData("getProperty", id, (draft) => {
                 if (!draft) return;
-                draft.likesBy = draft.likesBy?.filter((u) => String(u) !== me);
+                draft.likesBy = draft.likesBy?.filter((u) => getLikeId(u) !== String(me));
             })
             );
 
@@ -166,7 +160,7 @@ export const propertyApi = createApi({
             propertyApi.util.updateQueryData("getProperties", undefined, (list) => {
                 const item = list.find((p) => p._id === id);
                 if (!item) return;
-                item.likesBy = item.likesBy?.filter((u) => String(u) !== me);
+                item.likesBy = item.likesBy?.filter((u) => getLikeId(u) !== String(me));
             })
             );
 
