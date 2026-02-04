@@ -3,6 +3,23 @@ import {http} from '@/lib/http'
 import type { AppDispatch } from '@/redux/store'
 import type { Property } from "@/shared/types";
 
+const getErrorMessage = (err: unknown, fallback: string): string => {
+    if (!err || typeof err !== "object") return fallback;
+
+    const maybeResponse = (err as { response?: { data?: unknown; message?: unknown } }).response;
+    const data = maybeResponse?.data;
+
+    if (data && typeof data === "object" && "message" in data) {
+        const message = (data as { message?: unknown }).message;
+        if (typeof message === "string" && message) return message;
+    }
+
+    const message = maybeResponse?.message;
+    if (typeof message === "string" && message) return message;
+
+    return fallback;
+};
+
 export interface PropertyState {
     items: Property[] // all property 
     currentProperty?: Property | null // in a detail page make a current property
@@ -102,8 +119,8 @@ export const loadProperties = () => async(dispatch: AppDispatch) => {
         dispatch(fetchPropertyListStart())
         const res = await http.get('/properties')
         dispatch(fetchPropertyListSuccess(res.data?.data) || [])
-    } catch (err: any) {
-        const msg = err?.response?.data?.message || 'Failed to load properties'
+    } catch (err: unknown) {
+        const msg = getErrorMessage(err, 'Failed to load properties')
         dispatch(fetchPropertyDetailFailure(msg))
     }
 }
@@ -113,8 +130,8 @@ export const loadPropertyById = (id: string) => async(dispatch: AppDispatch) => 
         dispatch(fetchPropertyDetailStart())
         const res = await http.get(`/properties/${id}`)
         dispatch(fetchPropertyDetailSuccess(res.data?.data))
-    } catch (e: any) {
-        const msg = e?.response?.data?.message || 'Failed to load property'
+    } catch (err: unknown) {
+        const msg = getErrorMessage(err, 'Failed to load property')
         dispatch(fetchPropertyDetailFailure(msg))
     }
 }
@@ -124,8 +141,8 @@ export const deletePropertyById = (id: string) => async(dispatch: AppDispatch) =
         dispatch(deletePropertyStart())
         await http.delete(`/properties/${id}`)
         dispatch(deletePropertySuccess(id))
-    } catch (err: any) {
-        const msg = err?.response?.message || 'Failed to DeleteProperty'
+    } catch (err: unknown) {
+        const msg = getErrorMessage(err, 'Failed to DeleteProperty')
         dispatch(deletePropertyFailure(msg))
     }
 }

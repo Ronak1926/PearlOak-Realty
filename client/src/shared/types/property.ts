@@ -9,6 +9,7 @@ export interface PropertyOwner {
 export type LikeBy = string | { _id: string };
 
 export interface Property {
+  id: any;
   _id: string;
   owner?: PropertyOwner;
   name?: string;

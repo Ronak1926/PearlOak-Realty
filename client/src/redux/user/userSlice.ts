@@ -31,7 +31,7 @@ const userSlice = createSlice({
       state.loading = false
       state.error = null
     },
-    signInFailure: (state, action: PayloadAction<Record<string, any>>) => {
+    signInFailure: (state, action: PayloadAction<UserState['error']>) => {
       state.error = action.payload
       state.loading = false
     },
@@ -41,7 +41,8 @@ const userSlice = createSlice({
     clearFieldError: (state, action: PayloadAction<string>) => {
       const key = action.payload
       if (state && state.error && typeof state.error === 'object') {
-        const { [key]: _removed, ...rest } = state.error as Record<string, any>
+        const record = state.error as Record<string, string[] | string>
+        const { [key]: _removed, ...rest } = record
         state.error = rest
       }
     },

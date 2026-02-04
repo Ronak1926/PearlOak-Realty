@@ -21,7 +21,7 @@ const axiosBaseQuery = (): BaseQueryFn<AxiosBaseQueryArgs, unknown, unknown> => 
         const result = await http({url, method, data, params, headers})
         return { data: result?.data?.data ?? result.data}
     } catch (axiosError) {
-        const err = axiosError as AxiosError<any>
+        const err = axiosError as AxiosError<unknown>
         return {
             error: {
                 status: err.response?.status || 500,
