@@ -70,10 +70,28 @@ const PropertyDetail: React.FC = () => {
       navigate("/signin");
       return;
     }
-    if (isLikeByCurrentUser) {
-      await unlikeProperty(id).unwrap();
-    } else {
-      await likeProperty(id).unwrap();
+    try {
+      if (isLikeByCurrentUser) {
+        await unlikeProperty(id).unwrap();
+      } else {
+        await likeProperty(id).unwrap();
+      }
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "data" in err
+          ? ((err as { data?: unknown }).data &&
+              typeof (err as { data?: unknown }).data === "object" &&
+              (err as { data?: unknown }).data &&
+              "message" in ((err as { data?: unknown }).data as object)
+              ? (((err as { data?: unknown }).data as { message?: unknown })
+                  .message as unknown)
+              : undefined)
+          : undefined;
+      alert(
+        typeof message === "string" && message
+          ? message
+          : "Failed to update like"
+      );
     }
   };
   if (detailLoading)
