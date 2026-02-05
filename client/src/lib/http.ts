@@ -10,4 +10,17 @@ export const http = axios.create({
   },
 })
 
+http.interceptors.request.use((config) => {
+  try {
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers = config.headers || {}
+      config.headers.Authorization = `Bearer ${token}`
+    }
+  } catch {
+    // ignore
+  }
+  return config
+})
+
 export default http

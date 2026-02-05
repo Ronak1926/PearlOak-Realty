@@ -26,6 +26,7 @@ import PasswordInput from "@/shared/ui/PasswordInput";
 
 type SignInResponse = {
   user?: unknown;
+  token?: unknown;
 };
 
 type BackendError = {
@@ -91,7 +92,17 @@ const SignIn: React.FC = () => {
 
     try {
       const res = await http.post("/auth/signin", values);
-      const user = parseUser((res as { data?: SignInResponse })?.data?.user);
+      const data = (res as { data?: SignInResponse })?.data;
+      const user = parseUser(data?.user);
+
+      const token = typeof data?.token === "string" ? data.token : null;
+      if (token) {
+        try {
+          localStorage.setItem("token", token);
+        } catch {
+          // ignore
+        }
+      }
 
       dispatch(signInSuccess(user));
       navigate("/");

@@ -28,6 +28,15 @@ const OAuth: React.FC = () => {
         }
       )
 
+      const token = typeof res?.data?.token === 'string' ? res.data.token : null
+      if (token) {
+        try {
+          localStorage.setItem('token', token)
+        } catch {
+          // ignore
+        }
+      }
+
       dispatch(signInSuccess(res?.data?.user))
       navigate('/')
     } catch (error: unknown) {

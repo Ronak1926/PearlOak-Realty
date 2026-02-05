@@ -86,6 +86,11 @@ const Profile: React.FC = () => {
             if (confirmType === "delete") {
               await http.delete("/user/me");
             }
+            try {
+              localStorage.removeItem("token");
+            } catch {
+              // ignore
+            }
             await dispatch(signOut());
             navigate("/");
           } catch (e) {

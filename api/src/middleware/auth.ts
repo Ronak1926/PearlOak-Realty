@@ -15,12 +15,18 @@ function parseCookies(cookieHeader: string | undefined) {
     const out : Record<string, string> = {}
     if(!cookieHeader) return out
     for(const part of cookieHeader.split(';')) {
-        const [key, value] = part.split("=")
+        const trimmed = part.trim()
+        if (!trimmed) continue
+
+        const eqIndex = trimmed.indexOf('=')
+        if (eqIndex === -1) continue
+
+        const key = trimmed.slice(0, eqIndex).trim()
+        const value = trimmed.slice(eqIndex + 1).trim()
         if (key && value) {
-            out[key.trim()] = decodeURIComponent(value.trim())
+            out[key] = decodeURIComponent(value)
         }
     }
-    console.log("out : ", out)
     return out
 }
 
@@ -29,11 +35,15 @@ function parseCookies(cookieHeader: string | undefined) {
 export const requireAuth = (req: Request, res: Response, next: NextFunction)=> {
     try {
         const cookies = parseCookies(req.headers.cookie)
-        let token = "";
-        //get jwt from "token" cookie
-        if(cookies) {
-            token = cookies['token']
+        let token = cookies['token']
+
+        if (!token) {
+            const authHeader = req.headers.authorization
+            if (typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')) {
+                token = authHeader.slice(7).trim()
+            }
         }
+
         if(!token)
             return res.status(401).json({success: false, message: "Unauthorized User"})
 

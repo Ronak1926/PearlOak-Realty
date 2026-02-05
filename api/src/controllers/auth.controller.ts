@@ -106,7 +106,7 @@ export const signIn = async (req: Request, res: Response) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
 
-    return res.status(200).json({ message: 'Login successful', user: safeUser })
+    return res.status(200).json({ message: 'Login successful', user: safeUser, token })
   } catch (error: unknown) {
     const message =
       typeof error === 'object' && error && 'message' in error
@@ -161,7 +161,7 @@ export const google = async (req: Request, res: Response) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
 
-    return res.status(200).json({ success: true, message: 'Google authentication successful', user: safeUser })
+    return res.status(200).json({ success: true, message: 'Google authentication successful', user: safeUser, token })
   } catch (error) {
     return res.status(500).json({ success: false, message: 'Google authentication failed', error })
   }
@@ -225,7 +225,7 @@ export const verifyOtp = async (req: Request, res: Response) => {
       maxAge: 7*24*60*60*1000
     })
 
-    return res.status(200).json({success: true, message: 'Email Verified Successfully', user: safeUser})
+    return res.status(200).json({success: true, message: 'Email Verified Successfully', user: safeUser, token})
   }catch(error: unknown) {
     const message =
       typeof error === 'object' && error && 'message' in error
