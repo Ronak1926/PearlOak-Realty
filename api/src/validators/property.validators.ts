@@ -72,6 +72,69 @@ export const listQueryValidation = [
   query('listingType').optional().isIn(['rent', 'sale']),
 ]
 
+export const filterPropertiesValidation = [
+  body('page').optional().isInt({ min: 1 }).toInt(),
+  body('limit').optional().isInt({ min: 1, max: 50 }).toInt(),
+  body('sortBy').optional().isIn(['createdAt', 'updatedAt', 'rentPricePerMonth', 'salePrice', 'sizeSqFt']),
+  body('sortOrder').optional().isIn(['asc', 'desc']),
+
+  body('owner').optional().isMongoId(),
+  body('city').optional().isString().trim(),
+  body('cities').optional().isArray(),
+  body('cities.*').optional().isString().trim(),
+  body('location').optional().isString().trim(),
+  body('pincode').optional().isString().trim(),
+
+  body('types').optional().isArray(),
+  body('types.*').optional().isIn(['bungalow', 'flat', 'villa', 'commercial', 'shop', 'plot']),
+  body('listingTypes').optional().isArray(),
+  body('listingTypes.*').optional().isIn(['rent', 'sale']),
+  body('availabilityStatuses').optional().isArray(),
+  body('availabilityStatuses.*').optional().isIn(['available', 'sold', 'occupied']),
+  body('furnishings').optional().isArray(),
+  body('furnishings.*').optional().isIn(['unfurnished', 'semi-furnished', 'fully-furnished']),
+
+  body('bhk').optional().isArray(),
+  body('bhk.*').optional().isInt({ min: 0 }).toInt(),
+  body('bathrooms').optional().isArray(),
+  body('bathrooms.*').optional().isInt({ min: 0 }).toInt(),
+  body('floors').optional().isArray(),
+  body('floors.*').optional().isInt({ min: 0 }).toInt(),
+
+  body('priceMin').optional().isFloat({ min: 0 }).toFloat(),
+  body('priceMax').optional().isFloat({ min: 0 }).toFloat(),
+  body('rentMin').optional().isFloat({ min: 0 }).toFloat(),
+  body('rentMax').optional().isFloat({ min: 0 }).toFloat(),
+  body('saleMin').optional().isFloat({ min: 0 }).toFloat(),
+  body('saleMax').optional().isFloat({ min: 0 }).toFloat(),
+  body('sizeMin').optional().isFloat({ min: 0 }).toFloat(),
+  body('sizeMax').optional().isFloat({ min: 0 }).toFloat(),
+  body('lotSizeMin').optional().isFloat({ min: 0 }).toFloat(),
+  body('lotSizeMax').optional().isFloat({ min: 0 }).toFloat(),
+
+  body('privateGarden').optional().isBoolean().toBoolean(),
+  body('terrace').optional().isBoolean().toBoolean(),
+  body('hasNaturalLight').optional().isBoolean().toBoolean(),
+  body('hasCrossVentilation').optional().isBoolean().toBoolean(),
+
+  body('amenities').optional().isArray(),
+  body('amenities.*').optional().isString().trim(),
+
+  body('ventilationTypes').optional().isArray(),
+  body('ventilationTypes.*').optional().isIn(['natural', 'mechanical', 'both']),
+
+  body('postedSince').optional().isIn([
+    'today',
+    'yesterday',
+    'lastWeek',
+    'last2Weeks',
+    'last3Weeks',
+    'lastMonth',
+    'last2Months',
+    'last4Months',
+  ]),
+]
+
 
 export const idParamValidation = [param('id').isMongoId()]
 
