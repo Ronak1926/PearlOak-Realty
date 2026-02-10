@@ -65,11 +65,16 @@ html:not(.light) input[type="date"]::-webkit-calendar-picker-indicator {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: var(--pearl-subtle);
   border-radius: 999px;
+  border: 2px solid var(--pearl-card);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--pearl-text);
 }
 
 .custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--pearl-subtle) var(--pearl-card);
+  scrollbar-gutter: stable;
 }
 
 input[type="number"]::-webkit-outer-spin-button,
