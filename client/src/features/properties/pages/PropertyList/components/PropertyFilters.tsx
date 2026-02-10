@@ -333,213 +333,223 @@ const PropertyFilters: React.FC<Props> = ({
             </div>
           </aside>
 
-          <div ref={scrollRef} className="p-4 h-[70vh] overflow-auto custom-scrollbar">
+          <div
+            ref={scrollRef}
+            className="p-4 h-[70vh] overflow-auto custom-scrollbar"
+          >
             <SectionBlock id="budget" title="Budget (₹)">
-            <div className="grid grid-cols-2 gap-3">
-              <NumberInput
-                value={value.priceMin}
-                placeholder="Min"
-                onChange={(v) => set({ priceMin: v })}
-              />
-              <NumberInput
-                value={value.priceMax}
-                placeholder="Max"
-                onChange={(v) => set({ priceMax: v })}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3 mt-3">
-              <NumberInput
-                value={value.rentMin}
-                placeholder="rent Min"
-                onChange={(v) => set({ rentMin: v })}
-              />
-              <NumberInput
-                value={value.rentMax}
-                placeholder="rent Max"
-                onChange={(v) => set({ rentMax: v })}
-              />
-            </div>
+              <div className="grid grid-cols-2 gap-3">
+                <NumberInput
+                  value={value.priceMin}
+                  placeholder="Min"
+                  onChange={(v) => set({ priceMin: v })}
+                />
+                <NumberInput
+                  value={value.priceMax}
+                  placeholder="Max"
+                  onChange={(v) => set({ priceMax: v })}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3 mt-3">
+                <NumberInput
+                  value={value.rentMin}
+                  placeholder="rent Min"
+                  onChange={(v) => set({ rentMin: v })}
+                />
+                <NumberInput
+                  value={value.rentMax}
+                  placeholder="rent Max"
+                  onChange={(v) => set({ rentMax: v })}
+                />
+              </div>
 
-            <div className="grid grid-cols-2 gap-3 mt-3">
-              <NumberInput
-                value={value.saleMin}
-                placeholder="sale Min"
-                onChange={(v) => set({ saleMin: v })}
-              />
-              <NumberInput
-                value={value.saleMax}
-                placeholder="sale Max"
-                onChange={(v) => set({ saleMax: v })}
-              />
-            </div>
+              <div className="grid grid-cols-2 gap-3 mt-3">
+                <NumberInput
+                  value={value.saleMin}
+                  placeholder="sale Min"
+                  onChange={(v) => set({ saleMin: v })}
+                />
+                <NumberInput
+                  value={value.saleMax}
+                  placeholder="sale Max"
+                  onChange={(v) => set({ saleMax: v })}
+                />
+              </div>
             </SectionBlock>
 
-          <SectionBlock id="propertyType" title="Property Type">
-            <div className="flex flex-wrap gap-2">
-              {typeOptions.map((t) => (
-                <Chip
-                  key={t}
-                  label={t.charAt(0).toUpperCase() + t.slice(1)}
-                  active={value.types.includes(t)}
-                  onClick={() => set({ types: toggleInArray(value.types, t) })}
-                />
-              ))}
-            </div>
-          </SectionBlock>
+            <SectionBlock id="propertyType" title="Property Type">
+              <div className="flex flex-wrap gap-2">
+                {typeOptions.map((t) => (
+                  <Chip
+                    key={t}
+                    label={t.charAt(0).toUpperCase() + t.slice(1)}
+                    active={value.types.includes(t)}
+                    onClick={() =>
+                      set({ types: toggleInArray(value.types, t) })
+                    }
+                  />
+                ))}
+              </div>
+            </SectionBlock>
 
-          <SectionBlock id="listingType" title="Listing Type">
-            <div className="flex flex-wrap gap-2">
-              {listingOptions.map((t) => (
-                <Chip
-                  key={t}
-                  label={t === "rent" ? "Rent" : "Sale"}
-                  active={value.listingTypes.includes(t as "rent" | "sale")}
-                  onClick={() =>
-                    set({
-                      listingTypes: toggleInArray(
-                        value.listingTypes,
-                        t as "rent" | "sale"
-                      ),
-                    })
-                  }
-                />
-              ))}
-            </div>
-          </SectionBlock>
+            <SectionBlock id="listingType" title="Listing Type">
+              <div className="flex flex-wrap gap-2">
+                {listingOptions.map((t) => (
+                  <Chip
+                    key={t}
+                    label={t === "rent" ? "Rent" : "Sale"}
+                    active={value.listingTypes.includes(t as "rent" | "sale")}
+                    onClick={() =>
+                      set({
+                        listingTypes: toggleInArray(
+                          value.listingTypes,
+                          t as "rent" | "sale",
+                        ),
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            </SectionBlock>
 
-          <SectionBlock id="city" title="City">
-            <div className="flex flex-wrap gap-2">
-              {cityOpions.map((c) => (
-                <Chip
-                  key={c}
-                  label={c}
-                  active={value.cities.includes(c)}
-                  onClick={() =>
-                    set({ cities: toggleInArray(value.cities, c) })
-                  }
-                />
-              ))}
-            </div>
-          </SectionBlock>
+            <SectionBlock id="city" title="City">
+              <div className="flex flex-wrap gap-2">
+                {cityOpions.map((c) => (
+                  <Chip
+                    key={c}
+                    label={c}
+                    active={value.cities.includes(c)}
+                    onClick={() =>
+                      set({ cities: toggleInArray(value.cities, c) })
+                    }
+                  />
+                ))}
+              </div>
+            </SectionBlock>
 
-          <SectionBlock id="bhk" title="BHK">
-            <div className="flex flex-wrap gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Chip
-                  key={n}
-                  label={`${n}`}
-                  active={value.bhk.includes(n)}
-                  onClick={() => set({ bhk: toggleInArray(value.bhk, n) })}
-                />
-              ))}
-            </div>
-          </SectionBlock>
+            <SectionBlock id="bhk" title="BHK">
+              <div className="flex flex-wrap gap-2">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Chip
+                    key={n}
+                    label={`${n}`}
+                    active={value.bhk.includes(n)}
+                    onClick={() => set({ bhk: toggleInArray(value.bhk, n) })}
+                  />
+                ))}
+              </div>
+            </SectionBlock>
 
-          <SectionBlock id="bathrooms" title="Bathrooms">
-            <div className="flex flex-wrap gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Chip
-                  key={n}
-                  label={`${n}+`}
-                  active={value.bathrooms.includes(n)}
-                  onClick={() =>
-                    set({ bathrooms: toggleInArray(value.bathrooms, n) })
-                  }
-                />
-              ))}
-            </div>
-          </SectionBlock>
+            <SectionBlock id="bathrooms" title="Bathrooms">
+              <div className="flex flex-wrap gap-2">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Chip
+                    key={n}
+                    label={`${n}`}
+                    active={value.bathrooms.includes(n)}
+                    onClick={() =>
+                      set({ bathrooms: toggleInArray(value.bathrooms, n) })
+                    }
+                  />
+                ))}
+              </div>
+            </SectionBlock>
 
-          <SectionBlock id="size" title="Covered Area (sqft)">
-            <div className="grid grid-cols-2 gap-3">
-              <NumberInput
-                value={value.sizeMin}
-                placeholder="Min"
-                onChange={(v) => set({ sizeMin: v })}
+            <SectionBlock id="size" title="Covered Area (sqft)">
+              <div className="grid grid-cols-2 gap-3">
+                <NumberInput
+                  value={value.sizeMin}
+                  placeholder="Min"
+                  onChange={(v) => set({ sizeMin: v })}
+                />
+                <NumberInput
+                  value={value.sizeMax}
+                  placeholder="Max"
+                  onChange={(v) => set({ sizeMax: v })}
+                />
+              </div>
+            </SectionBlock>
+
+            <SectionBlock id="postedSince" title="Posted Since">
+              <div className="flex flex-wrap gap-2">
+                {postedOptions.map((opt) => (
+                  <Chip
+                    key={opt.label}
+                    label={opt.label}
+                    active={value.postedSince === opt.value}
+                    onClick={() => set({ postedSince: opt.value })}
+                  />
+                ))}
+              </div>
+            </SectionBlock>
+
+            <SectionBlock id="furnishing" title="Furnishing">
+              <div className="flex flex-wrap gap-2">
+                {furnishingOptions.map((opt) => (
+                  <Chip
+                    key={opt.label}
+                    label={opt.label}
+                    active={value.furnishings.includes(opt.value)}
+                    onClick={() =>
+                      set({
+                        furnishings: toggleInArray(
+                          value.furnishings,
+                          opt.value,
+                        ),
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            </SectionBlock>
+
+            <SectionBlock id="amenities" title="Amenities">
+              <div className="grid grid-cols-2 gap-2">
+                {amenitiesOptions.map((a) => {
+                  const checked = value.amenities.includes(a);
+                  return (
+                    <label
+                      key={a}
+                      className="flex items-center gap-2 text-sm text-pearl-text"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          set({ amenities: toggleInArray(value.amenities, a) })
+                        }
+                        className="accent-pearl-primary"
+                      />
+                      <span className="text-pearl-subtle">{a}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </SectionBlock>
+
+            <SectionBlock id="more" title="More">
+              <Toggle
+                label="Private Garden"
+                checked={Boolean(value.privateGarden)}
+                onChange={(v) => set({ privateGarden: v })}
               />
-              <NumberInput
-                value={value.sizeMax}
-                placeholder="Max"
-                onChange={(v) => set({ sizeMax: v })}
+              <Toggle
+                label="Terrace"
+                checked={Boolean(value.terrace)}
+                onChange={(v) => set({ terrace: v })}
               />
-            </div>
-          </SectionBlock>
-
-          <SectionBlock id="postedSince" title="Posted Since">
-            <div className="flex flex-wrap gap-2">
-              {postedOptions.map((opt) => (
-                <Chip
-                  key={opt.label}
-                  label={opt.label}
-                  active={value.postedSince === opt.value}
-                  onClick={() => set({ postedSince: opt.value })}
-                />
-              ))}
-            </div>
-          </SectionBlock>
-
-           <SectionBlock id="furnishing" title="Furnishing">
-            <div className="flex flex-wrap gap-2">
-              {furnishingOptions.map((opt) => (
-                <Chip
-                  key={opt.label}
-                  label={opt.label}
-                  active={value.furnishings.includes(opt.value)}
-                  onClick={() => set({ 
-                    furnishings: toggleInArray(value.furnishings, opt.value)
-                   })}
-                />
-              ))}
-            </div>
-          </SectionBlock>
-
-          <SectionBlock id="amenities" title="Amenities">
-            <div className="grid grid-cols-2 gap-2">
-              {amenitiesOptions.map((a) => {
-                const checked = value.amenities.includes(a);
-                return (
-                  <label
-                    key={a}
-                    className="flex items-center gap-2 text-sm text-pearl-text"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() =>
-                        set({ amenities: toggleInArray(value.amenities, a) })
-                      }
-                      className="accent-pearl-primary"
-                    />
-                    <span className="text-pearl-subtle">{a}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </SectionBlock>
-
-          <SectionBlock id="more" title="More">
-            <Toggle
-              label="Private Garden"
-              checked={Boolean(value.privateGarden)}
-              onChange={(v) => set({ privateGarden: v })}
-            />
-            <Toggle
-              label="Terrace"
-              checked={Boolean(value.terrace)}
-              onChange={(v) => set({ terrace: v })}
-            />
-            <Toggle
-              label="Natural Light"
-              checked={Boolean(value.hasNaturalLight)}
-              onChange={(v) => set({ hasNaturalLight: v })}
-            />
-            <Toggle
-              label="Cross Ventilation"
-              checked={Boolean(value.hasCrossVentilation)}
-              onChange={(v) => set({ hasCrossVentilation: v })}
-            />
-          </SectionBlock>
-        </div>
+              <Toggle
+                label="Natural Light"
+                checked={Boolean(value.hasNaturalLight)}
+                onChange={(v) => set({ hasNaturalLight: v })}
+              />
+              <Toggle
+                label="Cross Ventilation"
+                checked={Boolean(value.hasCrossVentilation)}
+                onChange={(v) => set({ hasCrossVentilation: v })}
+              />
+            </SectionBlock>
+          </div>
         </div>
 
         <div className="p-4 border-t border-pearl-border flex items-center justify-between">
