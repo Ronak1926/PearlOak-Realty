@@ -170,12 +170,26 @@ const PropertiesList: React.FC = () => {
     [filters],
   );
 
+  const draftPreviewQueryArg = useMemo(
+    () => buildRequestBody(draft),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [draft],
+  );
+
   const {
     data: filterData,
     isLoading,
     isFetching,
     error,
   } = useFilterPropertiesQuery(filterQueryArg);
+
+  const {
+    data: draftPreviewData,
+    isFetching: isDraftPreviewFetching,
+    isLoading: isDraftPreviewLoading,
+  } = useFilterPropertiesQuery(draftPreviewQueryArg, {
+    skip: activePopup !== "more",
+  });
 
   useEffect(() => {
     const nextItems = (filterData?.items ?? []) as Property[];
@@ -507,13 +521,13 @@ const PropertiesList: React.FC = () => {
                       {v === "rent" ? "Rent" : "Buy"}
                     </button>
                   ))}
-                  <button
+                  {/* <button
                     type="button"
                     onClick={() => setDraft({ ...draft, listingTypes: [] })}
                     className="rounded-full border border-pearl-border bg-pearl-card px-4 py-2 text-sm text-pearl-subtle hover:bg-pearl-surface"
                   >
                     PG
-                  </button>
+                  </button> */}
                 </div>
               </div>
 
@@ -872,8 +886,14 @@ const PropertiesList: React.FC = () => {
             onClear={async () => {
               setDraft(defaultFilters);
             }}
-            totalCount={totalCount}
-            busy={isLoading}
+            totalCount={
+              typeof draftPreviewData?.meta?.total === "number"
+                ? draftPreviewData.meta.total
+                : draftPreviewData?.items
+                  ? draftPreviewData.items.length
+                  : 0
+            }
+            busy={isDraftPreviewLoading || isDraftPreviewFetching}
           />
         </PopupShell>
       ) : null}
