@@ -3,7 +3,7 @@ import { requireAuth } from "../middleware/auth"
 import { uploadPropertyImages } from "../middleware/upload"
 import { createPropertyValidation, idParamValidation, listQueryValidation, updatePropertyValidation, filterPropertiesValidation } from "../validators/property.validators"
 import { validationResult } from "express-validator"
-import { createProperty, getProperty, likeProperty, listProperties, unlikeProperty, updateProperty } from "../controllers/property.controller"
+import { createProperty, filterProperties, getProperty, likeProperty, listProperties, unlikeProperty, updateProperty } from "../controllers/property.controller"
 import { deleteProperty } from "../controllers/property.controller"
 const router = express.Router()
 
@@ -102,5 +102,5 @@ router.post("/filter", filterPropertiesValidation, (req: Request, res: Response)
             fieldErrors: errors.mapped()
         })
     }
-    return listProperties(req, res)
+    return filterProperties(req, res)
 })
