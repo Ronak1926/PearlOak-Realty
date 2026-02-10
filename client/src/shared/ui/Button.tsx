@@ -32,7 +32,7 @@ const Button = React.forwardRef<HTMLButtonElement, Props>(
     const base =
       "transition-all disabled:opacity-70 inline-flex items-center justify-center gap-2 rounded-lg";
 
-    const sizeClass = size === "sm" ? "px-3 py-1 text-sm" : "p-3";
+    const sizeClass = size === "sm" ? "px-4 py-2 text-sm" : "px-6 py-3";
 
     const variantClass =
       variant === "secondary"
@@ -42,7 +42,7 @@ const Button = React.forwardRef<HTMLButtonElement, Props>(
           : variant === "ghost"
             ? "bg-transparent hover:bg-pearl-surface text-pearl-text"
             : variant === "icon"
-              ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text p-2"
+              ? "border border-pearl-border bg-pearl-card hover:bg-pearl-surface text-pearl-text px-3 py-1"
               : "bg-pearl-primary text-pearl-bg hover:bg-pearl-primaryHover";
 
     const widthClass = fullWidth ? "w-full" : "";
