@@ -267,7 +267,7 @@ const PropertyFilters: React.FC<Props> = ({
     if (!root) return;
     const el = root.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
     if (!el) return;
-    root.scrollTo({ top: el.offsetTop - 50, behavior: "smooth" }); // for how much top it should be when click on the section
+    root.scrollTo({ top: el.offsetTop - 45, behavior: "smooth" }); // for how much top it should be when click on the section
     setActiveSection(id);
   };
 
@@ -283,7 +283,7 @@ const PropertyFilters: React.FC<Props> = ({
       for (const id of ids) {
         const el = root.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
         if (!el) continue;
-        if (el.offsetTop - 50 <= top) next = id; // for the current active session
+        if (el.offsetTop - 54 <= top) next = id; // for the current active session
       }
       setActiveSection(next);
     };
