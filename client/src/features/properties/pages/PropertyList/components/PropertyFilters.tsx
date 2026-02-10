@@ -1,5 +1,5 @@
 import Button from "@/shared/ui/Button";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export type PostedSince =
   | "today"
@@ -123,6 +123,18 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({
   );
 };
 
+const SectionBlock: React.FC<{
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}> = ({ id, title, children }) => {
+  return (
+    <div id={id} className="scroll-mt-6">
+      <Section title={title}>{children}</Section>
+    </div>
+  );
+};
+
 const NumberInput: React.FC<{
   value?: number;
   placeholder: string;
@@ -156,6 +168,8 @@ const PropertyFilters: React.FC<Props> = ({
   busy,
 }) => {
   const [toast, setToast] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string>("budget");
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const typeOptions = useMemo(
     () => ["bungalow", "flat", "villa", "commercial", "shop", "plot"],
@@ -228,6 +242,55 @@ const PropertyFilters: React.FC<Props> = ({
     onApply();
   };
 
+  const sections = useMemo(
+    () =>
+      [
+        { id: "budget", label: "Budget (₹)" },
+        { id: "propertyType", label: "Property Type" },
+        { id: "listingType", label: "Listing Type" },
+        { id: "city", label: "City" },
+        { id: "bhk", label: "BHK" },
+        { id: "bathrooms", label: "Bathrooms" },
+        { id: "size", label: "Covered Area" },
+        { id: "postedSince", label: "Posted Since" },
+        { id: "furnishing", label: "Furnishing" },
+        { id: "amenities", label: "Amenities" },
+        { id: "more", label: "More" },
+      ] as const,
+    [],
+  );
+
+  const scrollToSection = (id: string) => {
+    const root = scrollRef.current;
+    if (!root) return;
+    const el = root.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+    if (!el) return;
+    root.scrollTo({ top: el.offsetTop - 50, behavior: "smooth" });
+    setActiveSection(id);
+  };
+
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root) return;
+
+    const ids = sections.map((s) => s.id);
+    const handler = () => {
+      const top = root.scrollTop;
+      let next = ids[0] ?? "budget";
+
+      for (const id of ids) {
+        const el = root.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+        if (!el) continue;
+        if (el.offsetTop - 24 <= top) next = id;
+      }
+      setActiveSection(next);
+    };
+
+    root.addEventListener("scroll", handler, { passive: true });
+    handler();
+    return () => root.removeEventListener("scroll", handler);
+  }, [sections]);
+
   return (
     <div className="relative">
       {toast ? (
@@ -250,8 +313,28 @@ const PropertyFilters: React.FC<Props> = ({
           </button>
         </div>
 
-        <div className="p-4 max-h-[70vh] overflow-auto">
-          <Section title="Budget (₹)">
+        <div className="md:grid md:grid-cols-[240px_1fr] md:gap-0">
+          <aside className="hidden md:block border-r border-pearl-border bg-pearl-card">
+            <div className="h-[70vh] overflow-auto custom-scrollbar">
+              {sections.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => scrollToSection(s.id)}
+                  className={`w-full text-left px-4 py-3 border-b border-pearl-border text-sm transition-colors ${
+                    activeSection === s.id
+                      ? "bg-pearl-surface text-pearl-text"
+                      : "text-pearl-subtle hover:bg-pearl-surface"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div ref={scrollRef} className="p-4 h-[70vh] overflow-auto custom-scrollbar">
+            <SectionBlock id="budget" title="Budget (₹)">
             <div className="grid grid-cols-2 gap-3">
               <NumberInput
                 value={value.priceMin}
@@ -289,9 +372,9 @@ const PropertyFilters: React.FC<Props> = ({
                 onChange={(v) => set({ saleMax: v })}
               />
             </div>
-          </Section>
+            </SectionBlock>
 
-          <Section title="Property Type">
+          <SectionBlock id="propertyType" title="Property Type">
             <div className="flex flex-wrap gap-2">
               {typeOptions.map((t) => (
                 <Chip
@@ -302,9 +385,9 @@ const PropertyFilters: React.FC<Props> = ({
                 />
               ))}
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="Listing Type">
+          <SectionBlock id="listingType" title="Listing Type">
             <div className="flex flex-wrap gap-2">
               {listingOptions.map((t) => (
                 <Chip
@@ -322,9 +405,9 @@ const PropertyFilters: React.FC<Props> = ({
                 />
               ))}
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="City">
+          <SectionBlock id="city" title="City">
             <div className="flex flex-wrap gap-2">
               {cityOpions.map((c) => (
                 <Chip
@@ -337,9 +420,9 @@ const PropertyFilters: React.FC<Props> = ({
                 />
               ))}
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="BHK">
+          <SectionBlock id="bhk" title="BHK">
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Chip
@@ -350,9 +433,9 @@ const PropertyFilters: React.FC<Props> = ({
                 />
               ))}
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="Bathrooms">
+          <SectionBlock id="bathrooms" title="Bathrooms">
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Chip
@@ -365,9 +448,9 @@ const PropertyFilters: React.FC<Props> = ({
                 />
               ))}
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="Covered Area (sqft)">
+          <SectionBlock id="size" title="Covered Area (sqft)">
             <div className="grid grid-cols-2 gap-3">
               <NumberInput
                 value={value.sizeMin}
@@ -380,9 +463,9 @@ const PropertyFilters: React.FC<Props> = ({
                 onChange={(v) => set({ sizeMax: v })}
               />
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="Posted Since">
+          <SectionBlock id="postedSince" title="Posted Since">
             <div className="flex flex-wrap gap-2">
               {postedOptions.map((opt) => (
                 <Chip
@@ -393,9 +476,9 @@ const PropertyFilters: React.FC<Props> = ({
                 />
               ))}
             </div>
-          </Section>
+          </SectionBlock>
 
-           <Section title="Furnishingg">
+           <SectionBlock id="furnishing" title="Furnishing">
             <div className="flex flex-wrap gap-2">
               {furnishingOptions.map((opt) => (
                 <Chip
@@ -408,9 +491,9 @@ const PropertyFilters: React.FC<Props> = ({
                 />
               ))}
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="Amenities">
+          <SectionBlock id="amenities" title="Amenities">
             <div className="grid grid-cols-2 gap-2">
               {amenitiesOptions.map((a) => {
                 const checked = value.amenities.includes(a);
@@ -432,9 +515,9 @@ const PropertyFilters: React.FC<Props> = ({
                 );
               })}
             </div>
-          </Section>
+          </SectionBlock>
 
-          <Section title="More">
+          <SectionBlock id="more" title="More">
             <Toggle
               label="Private Garden"
               checked={Boolean(value.privateGarden)}
@@ -455,7 +538,8 @@ const PropertyFilters: React.FC<Props> = ({
               checked={Boolean(value.hasCrossVentilation)}
               onChange={(v) => set({ hasCrossVentilation: v })}
             />
-          </Section>
+          </SectionBlock>
+        </div>
         </div>
 
         <div className="p-4 border-t border-pearl-border flex items-center justify-between">
