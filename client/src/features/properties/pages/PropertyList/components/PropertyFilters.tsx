@@ -209,6 +209,8 @@ const PropertyFilters: React.FC<Props> = ({
       "Park",
       "Power Back Up",
       "Kids play area",
+      "Gym",
+      "Swimming Pool",
     ],
     [],
   );
@@ -561,7 +563,12 @@ const PropertyFilters: React.FC<Props> = ({
           >
             Clear All
           </button>
-          <Button onClick={apply} loading={busy} loadingText="Loading...">
+          <Button
+            onClick={apply}
+            loading={busy}
+            loadingText="Loading..."
+            size="sm"
+          >
             {typeof totalCount === "number"
               ? `View ${totalCount} Properties`
               : "Done"}
