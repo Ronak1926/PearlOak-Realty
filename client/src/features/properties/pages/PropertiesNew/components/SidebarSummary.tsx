@@ -9,7 +9,12 @@ type Props = {
   canSubmit: () => boolean;
 };
 
-const SidebarSummary: React.FC<Props> = ({ form, isEdit, submitting, canSubmit }) => {
+const SidebarSummary: React.FC<Props> = ({
+  form,
+  isEdit,
+  submitting,
+  canSubmit,
+}) => {
   return (
     <aside className="space-y-6 lg:pt-1">
       <div className="bg-pearl-card border border-pearl-border rounded-2xl p-6 shadow-lg sticky top-20">
@@ -29,7 +34,9 @@ const SidebarSummary: React.FC<Props> = ({ form, isEdit, submitting, canSubmit }
           </div>
           <div className="flex justify-between">
             <span className="text-pearl-subtle">Listing:</span>
-            <span className="font-medium capitalize">{form.listingType || "—"}</span>
+            <span className="font-medium capitalize">
+              {form.listingType || "—"}
+            </span>
           </div>
           {form.sizeSqFt && (
             <div className="flex justify-between">
@@ -46,8 +53,19 @@ const SidebarSummary: React.FC<Props> = ({ form, isEdit, submitting, canSubmit }
         </div>
 
         <div className="mt-6 space-y-3">
-          <Button type="submit" disabled={!canSubmit() || submitting} loading={submitting} fullWidth>
-            {isEdit ? (submitting ? "Updating..." : "Update Property") : submitting ? "Creating..." : "Create Property"}
+          <Button
+            type="submit"
+            //  disabled={!canSubmit() || submitting}
+            loading={submitting}
+            fullWidth
+          >
+            {isEdit
+              ? submitting
+                ? "Updating..."
+                : "Update Property"
+              : submitting
+                ? "Creating..."
+                : "Create Property"}
           </Button>
         </div>
       </div>
