@@ -272,7 +272,7 @@ const PropertiesList: React.FC = () => {
     <main className="min-h-screen bg-pearl-bg text-pearl-text">
       <div className="sticky top-0 z-30 bg-pearl-card shadow-pearl border-b border-pearl-border">
         <div className="max-w-7xl mx-auto px-4 py-3">
-          <div className="flex items-center gap-3 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-3 overflow-x-auto overflow-y-visible py-0.5 no-scrollbar">
             <Pill
               label={
                 filters.listingTypes[0] === "rent"
@@ -282,6 +282,7 @@ const PropertiesList: React.FC = () => {
                     : "Rent"
               }
               active={Boolean(filters.listingTypes.length)}
+              count={filters.listingTypes.length}
               onClick={() => openPopup("listingType")}
               onClear={
                 filters.listingTypes.length
@@ -485,7 +486,7 @@ const PropertiesList: React.FC = () => {
 
       {activePopup === "listingType" ? (
         <PopupShell title="Rent" onClose={closePopup}>
-          <div className="bg-pearl-card border border-pearl-border rounded-2xl p-4">
+          <div className="bg-pearl-card border border-pearl-border rounded-b-2xl p-4">
             <div className="space-y-6">
               <div>
                 <h3 className="text-base font-semibold text-pearl-text mb-3">
@@ -565,7 +566,7 @@ const PropertiesList: React.FC = () => {
 
       {activePopup === "localities" ? (
         <PopupShell title="Top Localities" onClose={closePopup}>
-          <div className="bg-pearl-card border border-pearl-border rounded-2xl p-4">
+          <div className="bg-pearl-card border border-pearl-border rounded-b-2xl p-4">
             <div className="flex flex-wrap gap-2">
               {[
                 "Shela",
@@ -653,7 +654,7 @@ const PropertiesList: React.FC = () => {
 
       {activePopup === "budget" ? (
         <PopupShell title="Budget" onClose={closePopup}>
-          <div className="bg-pearl-card border border-pearl-border rounded-2xl p-4">
+          <div className="bg-pearl-card border border-pearl-border rounded-b-2xl p-4">
             <div className="grid grid-cols-2 gap-3">
               <input
                 inputMode="numeric"
@@ -700,7 +701,7 @@ const PropertiesList: React.FC = () => {
 
       {activePopup === "propertyType" ? (
         <PopupShell title="Property Type" onClose={closePopup}>
-          <div className="bg-pearl-card border border-pearl-border rounded-2xl p-4">
+          <div className="bg-pearl-card border border-pearl-border rounded-b-2xl p-4">
             <div className="space-y-6">
               <div>
                 <h3 className="text-base font-semibold text-pearl-text mb-3">
@@ -830,7 +831,7 @@ const PropertiesList: React.FC = () => {
 
       {activePopup === "bhk" ? (
         <PopupShell title="BHK" onClose={closePopup}>
-          <div className="bg-pearl-card border border-pearl-border rounded-2xl p-4">
+          <div className="bg-pearl-card border border-pearl-border rounded-b-2xl p-4">
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button

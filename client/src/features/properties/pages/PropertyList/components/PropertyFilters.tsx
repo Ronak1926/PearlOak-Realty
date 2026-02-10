@@ -301,7 +301,7 @@ const PropertyFilters: React.FC<Props> = ({
         </div>
       ) : null}
 
-      <div className="bg-pearl-card border border-pearl-border rounded-2xl overflow-hidden">
+      <div className="bg-pearl-card border border-pearl-border rounded-b-2xl overflow-hidden">
         <div className="px-4 py-3 border-b border-pearl-border flex items-center justify-between">
           <div className="text-sm font-semibold text-pearl-text">Filters</div>
           <button
@@ -552,7 +552,8 @@ const PropertyFilters: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="p-4 border-t border-pearl-border flex items-center justify-between">
+        <div className="relative p-4 flex items-center justify-between">
+          <div className="absolute left-4 right-4 top-0 h-px bg-pearl-border" />
           <button
             type="button"
             onClick={onClear}
