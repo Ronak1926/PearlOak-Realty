@@ -8,11 +8,14 @@
   --pearl-bg: #0b0b0c;
   --pearl-surface: #121213;
   --pearl-card: #171718;
-  --pearl-border: #FFFFFF40;
+  --pearl-border: #ffffff40;
   --pearl-text: #e5e5e5;
   --pearl-subtle: #d0d0d0;
   --pearl-primary: #ffffff;
   --pearl-primary-hover: #e5e5e5;
+
+  --pearl-activeBg: #303030;
+  --pearl-activeText: #c9c9cb;
 
   --pearl-muted-btn: #1f1f20;
   --pearl-muted-text: #b9b9c0;
@@ -32,6 +35,10 @@
   --pearl-subtle: #51555d;
   --pearl-primary: #111827;
   --pearl-primary-hover: #000000;
+
+  --pearl-activeBg: #cacaca;
+  --pearl-activeText: #1b1b1b;
+
   --pearl-muted-btn: #ffffff;
   --pearl-muted-text: #9ca3af;
   --pearl-muted-hover: #f3f4f6;

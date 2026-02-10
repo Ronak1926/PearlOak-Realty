@@ -14,9 +14,13 @@ export default {
           border: "var(--pearl-border)",
           text: "var(--pearl-text)",
           subtle: "var(--pearl-subtle)",
-
           primary: "var(--pearl-primary)",
           primaryHover: "var(--pearl-primary-hover)",
+
+          activeText: "var(--pearl-activeText)",
+          activeBg: "var(--pearl-activeBg)",
+
+
           mutedBtn: "var(--pearl-muted-btn)",
           mutedText: "var(--pearl-muted-text)",
           mutedHover: "var(--pearl-muted-hover)",

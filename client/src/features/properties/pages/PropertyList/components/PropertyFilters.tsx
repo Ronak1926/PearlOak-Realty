@@ -267,7 +267,7 @@ const PropertyFilters: React.FC<Props> = ({
     if (!root) return;
     const el = root.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
     if (!el) return;
-    root.scrollTo({ top: el.offsetTop - 50, behavior: "smooth" });
+    root.scrollTo({ top: el.offsetTop - 50, behavior: "smooth" }); // for how much top it should be when click on the section
     setActiveSection(id);
   };
 
@@ -283,7 +283,7 @@ const PropertyFilters: React.FC<Props> = ({
       for (const id of ids) {
         const el = root.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
         if (!el) continue;
-        if (el.offsetTop - 24 <= top) next = id;
+        if (el.offsetTop - 50 <= top) next = id; // for the current active session
       }
       setActiveSection(next);
     };
@@ -325,7 +325,7 @@ const PropertyFilters: React.FC<Props> = ({
                   onClick={() => scrollToSection(s.id)}
                   className={`w-full text-left px-4 py-3 border-b border-pearl-border text-sm transition-colors ${
                     activeSection === s.id
-                      ? "bg-pearl-surface text-pearl-text"
+                      ? "bg-pearl-activeBg text-pearl-activeText"
                       : "text-pearl-subtle hover:bg-pearl-surface"
                   }`}
                 >
