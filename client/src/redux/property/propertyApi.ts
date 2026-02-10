@@ -5,6 +5,7 @@ import {http} from "@/lib/http"
 import type {AxiosRequestConfig, AxiosError} from 'axios'
 import type { RootState } from '../store'
 
+
 const getLikeId = (like: LikeBy): string =>
     typeof like === "string" ? like : String(like?._id);
 
@@ -32,6 +33,56 @@ const axiosBaseQuery = (): BaseQueryFn<AxiosBaseQueryArgs, unknown, unknown> => 
     
 }
 
+export type PropertyFilterRequest = {
+    page?: number
+    limit?: number
+    sortBy?: string
+    sortOrder?: 'asc' | 'desc'
+    owner?: string
+    city?: string
+    cities?: string[]
+    location?: string
+    pincode?: string
+    types?: string[]
+    listingTypes?: ('rent' | 'sale')[]
+    availabilityStatuses?: ('available' | 'sold' | 'occupied')[]
+    furnishings?: ('unfurnished' | 'semi-furnished' | 'fully-furnished')[]
+    bhk?: number[]
+    bathrooms?: number[]
+    floors?: number[]
+    priceMin?: number
+    priceMax?: number
+    rentMin?: number
+    rentMax?: number
+    saleMin?: number
+    saleMax?: number
+    sizeMin?: number
+    sizeMax?: number
+    lotSizeMin?: number
+    lotSizeMax?: number
+    privateGarden?: boolean
+    terrace?: boolean
+    hasNaturalLight?: boolean
+    hasCrossVentilation?: boolean
+    amenities?: string[]
+    ventilationTypes?: ('natural' | 'mechanical' | 'both')[]
+    postedSince?: string
+}
+
+export type PropertyFilterMeta = {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+    sortBy: string
+    sortOrder: 'asc' | 'desc'
+}
+
+export type PropertyFilterResponse = {
+    items: Property[]
+    meta?: PropertyFilterMeta
+}
+
 export const propertyApi = createApi({
     reducerPath: 'propertyApi',
     baseQuery: axiosBaseQuery(),
@@ -52,6 +103,38 @@ export const propertyApi = createApi({
         getProperty: builder.query<Property, string>({
             query:(id) => ({url:`/properties/${id}`, method: 'GET'}),
             providesTags:(_result, _err, id) => [{type: 'Property', id}]
+        }),
+
+        filterProperties: builder.query<PropertyFilterResponse, PropertyFilterRequest>({
+            async queryFn(body) {
+                try {
+                    const res = await http.post('/properties/filter', body)
+                    return {
+                        data: {
+                            items: (res.data?.data ?? []) as Property[],
+                            meta: res.data?.meta as PropertyFilterMeta | undefined,
+                        },
+                    }
+                } catch (err) {
+                    const e = err as AxiosError<unknown>
+                    return {
+                        error: {
+                            status: e.response?.status || 500,
+                            data: e.response?.data || e.message,
+                        },
+                    }
+                }
+            },
+            providesTags: (result) =>
+                result?.items
+                    ? [
+                          ...result.items.map((property) => ({
+                              type: 'Property' as const,
+                              id: property._id,
+                          })),
+                          { type: 'propertyList', id: 'List' },
+                      ]
+                    : [{ type: 'propertyList', id: 'List' }],
         }),
         
         // create property
@@ -181,6 +264,7 @@ export const propertyApi = createApi({
 export const {
     useGetPropertiesQuery,
     useGetPropertyQuery,
+    useFilterPropertiesQuery,
     useCreatePropertyMutation,
     useUpdatePropertyMutation,
     useDeletePropertyMutation,
@@ -188,10 +272,7 @@ export const {
     useUnlikePropertyMutation
 } = propertyApi
 
-/* 
-Note : RTK does not know the axios so we provided the information to the axiosBaseQuery that can run any type of http request so to use axios we created that custom wrapper so it convert the axios request in that way so rtk query can understand it
-
-so first 
+/*
 url
 
 The endpoint you're calling.
@@ -227,20 +308,7 @@ Custom headers (e.g. Authorization)
 
 headers: { Authorization: 'Bearer JWT' }
 
-why that formate becuase rtk expact in data or error formate
-
-*/
-
-
-/* 
-
-
-Great — let me explain exactly what that means, how RTK Query passes parameters into invalidatesTags, and why _result, _err, id exist.
-
-✅ What is this function?
-invalidatesTags: (_result, _err, id) => [
-  { type: 'Property', id },
-  { type: 'PropertyList', id: 'LIST' },
+why that format because rtk expects in data or error format
 ]
 
 

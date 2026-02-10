@@ -16,6 +16,7 @@ const Header: React.FC = () => {
   const location = useLocation();
 
   const isHome = location.pathname === "/";
+  const isProperties = location.pathname === "/properties";
 
   useEffect(() => {
     try {
@@ -29,6 +30,8 @@ const Header: React.FC = () => {
 
   const headerStyle = isHome
     ? "absolute top-0 left-0 right-0 bg-transparent border-transparent"
+    : isProperties
+    ? "relative bg-pearl-bg border-b border-white/10"
     : "sticky top-0 bg-pearl-bg border-b border-white/10 shadow-pearl";
 
   const textColor = isHome ? "text-white" : "text-pearl-text";
