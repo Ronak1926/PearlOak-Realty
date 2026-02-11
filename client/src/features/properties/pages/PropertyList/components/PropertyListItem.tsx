@@ -11,6 +11,7 @@ import {
 import { formatNumber } from "@/shared/utils";
 import type { Property } from "@/shared/types";
 import Button from "@/shared/ui/Button";
+import ImageScrolller from "@/components/ImageScroller";
 
 type Props = {
   property: Property;
@@ -55,72 +56,7 @@ const PropertyListItem: React.FC<Props> = ({
       <div className="flex flex-col md:flex-row">
         <div className="md:w-80 w-full p-4">
           <div className="relative w-full h-48 md:h-40 rounded-xl overflow-hidden bg-pearl-surface border border-pearl-border">
-            <Link
-              to={`/properties/${property._id}`}
-              className="block w-full h-full"
-            >
-              {activeImageUrl ? (
-                <img
-                  src={activeImageUrl}
-                  alt={property.name || property.type}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-pearl-surface">
-                  <ImagePlaceholderIcon className="w-16 h-16 text-pearl-border" />
-                </div>
-              )}
-            </Link>
-
-            {photosCount > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    goPrevImage();
-                  }}
-                  aria-label="Previous photo"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors"
-                >
-                  <ChevronLeftIcon className="w-5 h-5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    goNextImage();
-                  }}
-                  aria-label="Next photo"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors"
-                >
-                  <ChevronRightIcon className="w-5 h-5" />
-                </button>
-
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
-                  {images.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setActiveImageIndex(idx);
-                      }}
-                      aria-label={`Go to photo ${idx + 1}`}
-                      className={`h-1.5 rounded-full transition-all ${
-                        idx === activeImageIndex
-                          ? "w-5 bg-white"
-                          : "w-1.5 bg-white/60 hover:bg-white/80"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
+            <ImageScrolller property={property} />
           </div>
         </div>
 
