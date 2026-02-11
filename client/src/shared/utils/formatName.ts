@@ -4,10 +4,10 @@
  */
 const removeGibberishSuffix = (str: string): string => {
   if (str.length < 6) return str; // Don't modify short strings
-  
+
   const consonants = "bcdfghjklmnpqrstvwxyz";
   let result = str;
-  
+
   // Remove trailing sequences that have unusual consonant patterns
   // e.g., "sojitraahkx" -> look for the last vowel, then check consonants after it
   for (let i = result.length - 1; i >= 0; i--) {
@@ -17,20 +17,25 @@ const removeGibberishSuffix = (str: string): string => {
       const afterVowel = result.slice(i + 1).toLowerCase();
       // If what follows is 3+ chars of mostly/all consonants, it's likely gibberish
       if (afterVowel.length >= 3) {
-        const consonantRatio = (afterVowel.match(/[bcdfghjklmnpqrstvwxyz]/g) || []).length / afterVowel.length;
+        const consonantRatio =
+          (afterVowel.match(/[bcdfghjklmnpqrstvwxyz]/g) || []).length /
+          afterVowel.length;
         if (consonantRatio >= 0.75) {
           // It's likely gibberish, remove it
           return result.slice(0, i + 1);
         }
       }
       // If 2+ consecutive consonants at the end after vowel, might still be gibberish
-      if (afterVowel.length >= 2 && /^[bcdfghjklmnpqrstvwxyz]{2,}$/.test(afterVowel)) {
+      if (
+        afterVowel.length >= 2 &&
+        /^[bcdfghjklmnpqrstvwxyz]{2,}$/.test(afterVowel)
+      ) {
         return result.slice(0, i + 1);
       }
       break;
     }
   }
-  
+
   return result;
 };
 
@@ -64,12 +69,14 @@ export const formatName = (nameOrEmail: string): string => {
     .map((part) => {
       // Remove any remaining gibberish from individual segments
       part = removeGibberishSuffix(part);
-      
+
       // Check if it's camelCase and split it
       const camelCaseSplit = part.replace(/([a-z])([A-Z])/g, "$1 $2");
       return camelCaseSplit
         .split(" ")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .map(
+          (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+        )
         .join(" ");
     });
 
@@ -80,10 +87,7 @@ export const formatName = (nameOrEmail: string): string => {
  * Gets display name from user object
  * Prefers formatted username if available, otherwise formats email
  */
-export const getDisplayName = (
-  username?: string,
-  email?: string
-): string => {
+export const getDisplayName = (username?: string, email?: string): string => {
   if (username) {
     return formatName(username);
   }

@@ -16,35 +16,41 @@ import ShowAllImages from './pages/ShowAllImages'
 const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <Header />
-      <Routes>
-        <Route path='/' element={<Home />} />
+      <div className="min-h-screen flex flex-col">
+        <Header />
 
-        <Route path='/signin' element={<SignIn />} />
+        <div className="flex-1">
+          <Routes>
+            <Route path='/' element={<Home />} />
 
-        <Route path='/signup' element={<SignUp />} />
+            <Route path='/signin' element={<SignIn />} />
 
-        <Route path='/verify-email' element={<VerifyEmail />} />
+            <Route path='/signup' element={<SignUp />} />
 
-        <Route path='/about' element={<About />} />
+            <Route path='/verify-email' element={<VerifyEmail />} />
 
-        <Route path='/properties' element={<PropertiesList />} />
+            <Route path='/about' element={<About />} />
 
-        <Route path='/properties/:id' element={<PropertyDetail />} />
-        <Route path='/properties/:id/photos' element={<ShowAllImages />} />
+            <Route path='/properties' element={<PropertiesList />} />
 
-        <Route element={<PrivateRoute />} >
-          <Route path='/properties/new' element={<PropertiesNew />} />
-          <Route path='/properties/:id/edit' element={<PropertiesNew />} />
-        </Route>
+            <Route path='/properties/:id' element={<PropertyDetail />} />
+            <Route path='/properties/:id/photos' element={<ShowAllImages />} />
 
-        <Route element={<PrivateRoute />}>
-          <Route path='/profile' element={<Profile />} /> 
-        </Route>
+            <Route element={<PrivateRoute />} >
+              <Route path='/properties/new' element={<PropertiesNew />} />
+              <Route path='/properties/:id/edit' element={<PropertiesNew />} />
+            </Route>
 
-        <Route path='/profile' element={<Profile />} />
-      </Routes>
-      <Footer />
+            <Route element={<PrivateRoute />}>
+              <Route path='/profile' element={<Profile />} /> 
+            </Route>
+
+            <Route path='/profile' element={<Profile />} />
+          </Routes>
+        </div>
+
+        <Footer />
+      </div>
     </BrowserRouter>
   )
 }
