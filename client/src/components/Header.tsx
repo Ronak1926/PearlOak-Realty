@@ -16,6 +16,8 @@ const Header: React.FC = () => {
   const location = useLocation();
 
   const isHome = location.pathname === "/";
+  const isProfile = location.pathname === "/profile";
+
   const isProperties = location.pathname === "/properties";
 
   useEffect(() => {
@@ -28,21 +30,22 @@ const Header: React.FC = () => {
     }
   }, []);
 
-  const headerStyle = isHome
-    ? "absolute top-0 left-0 right-0 bg-transparent border-transparent"
-    : isProperties
-    ? "relative bg-pearl-bg border-b border-white/10"
-    : "sticky top-0 bg-pearl-bg border-b border-white/10 shadow-pearl";
+  const headerStyle =
+    isHome || isProfile
+      ? "absolute top-0 left-0 right-0 bg-transparent border-transparent"
+      : isProperties
+        ? "relative bg-pearl-bg border-b border-white/10"
+        : "sticky top-0 bg-pearl-bg border-b border-white/10 shadow-pearl";
 
-  const textColor = isHome ? "text-white" : "text-pearl-text";
-  const iconColor = isHome ? "text-white" : "text-pearl-text";
-  const hoverColor = isHome
+  const textColor = isHome || isProfile ? "text-white" : "text-pearl-text";
+  const iconColor = isHome || isProfile ? "text-white" : "text-pearl-text";
+  const hoverColor = isHome || isProfile
     ? "hover:text-white"
     : isLight
-    ? "hover:text-pearl-primary"
-    : "hover:text-pearl-text/80";
+      ? "hover:text-pearl-primary"
+      : "hover:text-pearl-text/80";
 
-  const searchBox = isHome
+  const searchBox = isHome || isProfile
     ? `bg-white/10 ${
         isLight ? "border-black/25" : "border-white/30"
       } focus-within:ring-white`
@@ -50,15 +53,15 @@ const Header: React.FC = () => {
         isLight ? "border-black/25" : "border-white/20"
       } focus-within:ring-pearl-primary`;
 
-  const searchPlaceholder = isHome
+  const searchPlaceholder = isHome || isProfile
     ? "placeholder:text-white/70"
     : "placeholder:text-lux-subtle";
 
-  const LightDarkIcon = isHome
+  const LightDarkIcon = isHome || isProfile
     ? "text-white border-white/25 hover:border-white/40"
     : "";
 
-  const mobileMenuBg = isHome
+  const mobileMenuBg = isHome || isProfile
     ? "bg-black/40 backdrop-blur text-white"
     : "bg-pearl-card text-pearl-text";
   const handleToggleTheme = () => {
@@ -111,7 +114,7 @@ const Header: React.FC = () => {
 
         <div className="col-span-6 sm:col-span-3 flex items-center justify-end gap-3">
           <form
-            className={`hidden sm:flex px-3 py-2 rounded-full items-center border shadow-lux ${searchBox} ${isHome ? 'border-white/25': ''}`}
+            className={`hidden sm:flex px-3 py-2 rounded-full items-center border shadow-lux ${searchBox} ${isHome || isProfile ? "border-white/25" : ""}`}
           >
             <SearchRoundedIcon className={`${iconColor}`} fontSize="small" />
 
@@ -129,7 +132,7 @@ const Header: React.FC = () => {
               isLight
                 ? "border-black/25 hover:border-black/40"
                 : "border-white/25 hover:border-white/40"
-            } ${isHome ? LightDarkIcon : ""}`}
+            } ${isHome || isProfile ? LightDarkIcon : ""}`}
             title={isLight ? "Switch to dark" : "Switch to light"}
           >
             {isLight ? (
