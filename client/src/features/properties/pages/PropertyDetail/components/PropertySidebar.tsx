@@ -2,6 +2,7 @@ import React from "react";
 import { EditIcon, MailIcon, PhoneIcon } from "@/components/icons";
 import Button from "@/shared/ui/Button";
 import type { Property } from "@/shared/types";
+import { getDisplayName } from "@/shared/utils";
 
 type Props = {
   data: Property;
@@ -28,12 +29,11 @@ const PropertySidebar: React.FC<Props> = ({ data, isOwner, onEdit, onDelete }) =
                 PO
               </div>
             )}
-
             <div>
               <p className="font-semibold text-pearl-text">Property Owner</p>
               <p className="text-sm text-pearl-subtle">
                 {data.owner?.username
-                  ? `Listed By ${data.owner.username}`
+                  ? `Listed By ${getDisplayName(data.owner.username)}`
                   : "Listed By Owner"}
               </p>
             </div>
