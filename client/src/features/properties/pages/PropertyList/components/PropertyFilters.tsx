@@ -206,11 +206,13 @@ const PropertyFilters: React.FC<Props> = ({
       "Reserved Parking",
       "Piped Gas",
       "Lift",
+      "Elevator",
       "Park",
       "Power Back Up",
       "Kids play area",
       "Gym",
       "Swimming Pool",
+      "Security",
     ],
     [],
   );
