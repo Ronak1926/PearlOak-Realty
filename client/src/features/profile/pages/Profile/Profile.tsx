@@ -16,6 +16,8 @@ import { getDisplayName } from "@/shared/utils";
 import ProfileAboutCard from "./components/ProfileAboutCard";
 import ProfileHeaderCard from "./components/ProfileHeaderCard";
 import ProfileListingsSection from "./components/ProfileListingsSection";
+import ChangePasswordModal from "./components/ChangePasswordModal";
+import EditProfileModal from "./components/EditProfileModal";
 
 const Profile: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -26,6 +28,8 @@ const Profile: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
     "listings" | "active" | "sold" | "likes" | "views"
   >("listings");
+
+  const [profileModal, setProfileModal] = useState<null | 'edit' | 'password'>(null,);
 
   const { currentUser } = useSelector((state: RootState) => state.user);
 
@@ -94,8 +98,8 @@ const Profile: React.FC = () => {
           name={name}
           email={email}
           avatar={avatar}
-          onEditProfile={() => {}}
-          onChangePassword={() => {}}
+          onEditProfile={() => setProfileModal('edit')}
+          onChangePassword={() => setProfileModal('password')}
           onLogout={() => setConfirmType("signout")}
         />
 
@@ -177,6 +181,18 @@ const Profile: React.FC = () => {
             );
           }
         }}
+      />
+      <EditProfileModal
+        open={profileModal === "edit"}
+        name={name}
+        email={email}
+        avatar={avatar}
+        onClose={() => setProfileModal(null)}
+      />
+
+      <ChangePasswordModal
+        open={profileModal === 'password'}
+        onClose={() => setProfileModal(null)}
       />
     </div>
   );
