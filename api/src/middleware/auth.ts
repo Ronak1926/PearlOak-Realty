@@ -38,25 +38,74 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction)=> {
         let token = cookies['token']
 
         if (!token) {
-            const authHeader = req.headers.authorization
-            if (typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')) {
-                token = authHeader.slice(7).trim()
+            const queryToken = (req.query as Record<string, unknown> | undefined)?.token
+            if (typeof queryToken === 'string' && queryToken.trim()) {
+                token = queryToken.trim()
             }
         }
 
-        if(!token)
-            return res.status(401).json({success: false, message: "Unauthorized User"})
+        if (!token) {
+            const xAuthToken = req.headers['x-auth-token']
+            if (typeof xAuthToken === 'string' && xAuthToken.trim()) {
+                token = xAuthToken.trim()
+            }
+        }
+
+        if (!token) {
+            const tokenHeader = req.headers['token']
+            if (typeof tokenHeader === 'string' && tokenHeader.trim()) {
+                token = tokenHeader.trim()
+            }
+        }
+
+        if (!token) {
+            const authHeader = req.headers.authorization
+            if (typeof authHeader === 'string' && authHeader.trim()) {
+                if (authHeader.toLowerCase().startsWith('bearer ')) {
+                    token = authHeader.slice(7).trim()
+                } else {
+                    token = authHeader.trim()
+                }
+            }
+        }
+
+        if (!token) {
+            const isProd = process.env.NODE_ENV === 'production'
+            const authHeader = req.headers.authorization
+            const xAuthToken = req.headers['x-auth-token']
+            return res.status(401).json({
+                success: false,
+                isAuthenticated: false,
+                message: "Missing authentication token",
+                ...(isProd
+                    ? {}
+                    : {
+                        debug: {
+                            hasCookieHeader: Boolean(req.headers.cookie),
+                            hasTokenCookie: Boolean(cookies['token']),
+                            hasAuthorizationHeader: typeof authHeader === 'string' && Boolean(authHeader.trim()),
+                            authorizationHeaderPrefix: typeof authHeader === 'string' ? authHeader.slice(0, 12) : null,
+                            hasXAuthTokenHeader: typeof xAuthToken === 'string' && Boolean(xAuthToken.trim()),
+                        },
+                    }),
+            })
+        }
+
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({ success: false, message: "JWT secret not configured" })
+        }
 
         // now verify that token
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as {id?: string}
+        const decoded = jwt.verify(token, process.env.JWT_SECRET) as {id?: string}
 
         // check if token contains the user Id 
 
         if(!decoded?.id) {
             return res.status(401).json({
                 success: false,
-                message: 'Unauthorized User'
+                isAuthenticated: false,
+                message: 'Invalid authentication token'
             })
         }
 
@@ -67,7 +116,8 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction)=> {
     } catch {
         return res.status(401).json({
             success: false, 
-            message: 'Unauthrized User'
+            isAuthenticated: false,
+            message: 'Invalid authentication token'
         })
     }
 }

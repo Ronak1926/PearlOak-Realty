@@ -14,8 +14,30 @@ http.interceptors.request.use((config) => {
   try {
     const token = localStorage.getItem('token')
     if (token) {
-      config.headers = config.headers || {}
-      config.headers.Authorization = `Bearer ${token}`
+      const anyHeaders = config.headers as unknown
+
+      if (
+        anyHeaders &&
+        typeof anyHeaders === 'object' &&
+        'set' in anyHeaders &&
+        typeof (anyHeaders as { set?: unknown }).set === 'function'
+      ) {
+        ;(anyHeaders as { set: (k: string, v: string) => void }).set(
+          'Authorization',
+          `Bearer ${token}`,
+        )
+        ;(anyHeaders as { set: (k: string, v: string) => void }).set(
+          'x-auth-token',
+          token,
+        )
+        config.headers = anyHeaders as never
+      } else {
+        config.headers = {
+          ...(config.headers as Record<string, unknown> | undefined),
+          Authorization: `Bearer ${token}`,
+          'x-auth-token': token,
+        } as never
+      }
     }
   } catch {
     // ignore

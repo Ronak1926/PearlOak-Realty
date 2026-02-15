@@ -1,6 +1,10 @@
 import http from "@/lib/http";
 import { AppDispatch } from "@/redux/store";
-import { signInFailure, signInStart, signInSuccess } from "@/redux/user/userSlice";
+import {
+  signInFailure,
+  signInStart,
+  signInSuccess,
+} from "@/redux/user/userSlice";
 import React, { FormEvent, useEffect, useState } from "react";
 import type { AxiosError } from "axios";
 import { useDispatch } from "react-redux";
@@ -11,9 +15,13 @@ import Field from "@/shared/ui/Field";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
 import type { User } from "@/redux/user/userSlice";
+import { persistor } from "@/redux/store";
+import { propertyApi } from "@/redux/property/propertyApi";
+import { userApi } from "@/redux/user/userApi";
 
 type VerifyResponse = {
   user?: unknown;
+  token?: unknown;
 };
 
 type BackendError = {
@@ -69,7 +77,29 @@ const VerifyEmail = () => {
         email,
         otp,
       });
-      dispatch(signInSuccess(parseUser((res as { data?: VerifyResponse })?.data?.user)));
+      const data = (res as { data?: VerifyResponse })?.data;
+      const token = typeof data?.token === "string" ? data.token : null;
+      dispatch(propertyApi.util.resetApiState());
+      dispatch(userApi.util.resetApiState());
+      await persistor.purge();
+
+      try {
+        localStorage.removeItem("token");
+      } catch {}
+
+      if (token) {
+        try {
+          localStorage.setItem("token", token);
+        } catch {}
+      }
+      dispatch(
+        signInSuccess(
+          parseUser((res as { data?: VerifyResponse })?.data?.user),
+        ),
+      );
+      persistor.persist();
+      await persistor.flush();
+
       navigate("/");
     } catch (err: unknown) {
       const data = (err as AxiosError<BackendError>)?.response?.data;
@@ -107,7 +137,9 @@ const VerifyEmail = () => {
       subtitle={
         <>
           We sent a 6-digit code to
-          <span className="text-pearl-text fond-medium">{email || "your email"}</span>
+          <span className="text-pearl-text fond-medium">
+            {email || "your email"}
+          </span>
         </>
       }
     >

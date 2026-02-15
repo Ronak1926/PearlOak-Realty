@@ -5,6 +5,7 @@ export interface IUser extends Document {
   email: string
   password: string
   avatar?: string
+  authProvider?: 'local' | 'google'
   isVerified: boolean
   optCode?:string
   otpExpires?:Date
@@ -20,6 +21,7 @@ const userSchema = new Schema<IUser>(
       default:
         'https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-image-182145777.jpg',
     },
+    authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
     isVerified: {type: Boolean, default: false},
     optCode: {type: String},
     otpExpires: {type: Date}

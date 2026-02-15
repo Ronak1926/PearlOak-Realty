@@ -11,11 +11,14 @@ import {
   clearFieldError,
 } from "@/redux/user/userSlice";
 import OAuth from "@/components/OAuth";
-import type { AppDispatch, RootState } from "@/redux/store";
+import { persistor, type AppDispatch, type RootState } from "@/redux/store";
 import type { User } from "@/redux/user/userSlice";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema, type SignInSchema } from "@/shared/validation/authSchemas";
+import {
+  signInSchema,
+  type SignInSchema,
+} from "@/shared/validation/authSchemas";
 import AuthCard from "@/shared/ui/AuthCard";
 import Button from "@/shared/ui/Button";
 import Field from "@/shared/ui/Field";
@@ -23,6 +26,9 @@ import FieldError from "@/shared/ui/FieldError";
 import FieldLabel from "@/shared/ui/FieldLabel";
 import Input from "@/shared/ui/Input";
 import PasswordInput from "@/shared/ui/PasswordInput";
+import { Persistor } from "redux-persist";
+import { propertyApi } from "@/redux/property/propertyApi";
+import { userApi } from "@/redux/user/userApi";
 
 type SignInResponse = {
   user?: unknown;
@@ -95,6 +101,15 @@ const SignIn: React.FC = () => {
       const data = (res as { data?: SignInResponse })?.data;
       const user = parseUser(data?.user);
 
+      dispatch(propertyApi.util.resetApiState());
+      dispatch(userApi.util.resetApiState());
+      await persistor.purge();
+      try {
+        localStorage.removeItem("token");
+      } catch {
+        // ignore
+      }
+
       const token = typeof data?.token === "string" ? data.token : null;
       if (token) {
         try {
@@ -105,6 +120,9 @@ const SignIn: React.FC = () => {
       }
 
       dispatch(signInSuccess(user));
+      persistor.persist();
+      await persistor.flush();
+
       navigate("/");
     } catch (err) {
       const axiosError = err as AxiosError<BackendError>;
@@ -178,7 +196,12 @@ const SignIn: React.FC = () => {
           {renderFieldErrors("password")}
         </Field>
 
-        <Button type="submit" loading={loading} loadingText="Signing In" fullWidth>
+        <Button
+          type="submit"
+          loading={loading}
+          loadingText="Signing In"
+          fullWidth
+        >
           Sign In
         </Button>
 

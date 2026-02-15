@@ -44,6 +44,7 @@ export const signup = async (req: Request, res: Response) => {
       username,
       email,
       password: hashedPassword,
+      authProvider: 'local',
       isVerified: false,
       optCode: otp,
       otpExpires: new Date(Date.now() + 10 * 60 * 1000),
@@ -71,6 +72,17 @@ export const signup = async (req: Request, res: Response) => {
   }
 };
 
+export const signOut = async (req: Request, res: Response) => {
+  const isProd = process.env.NODE_ENV === 'production'
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    path: '/',
+  })
+  return res.status(200).json({ success: true, message: 'Signed out' })
+}
+
 
 export const signIn = async (req: Request, res: Response) => {
   try {
@@ -85,7 +97,7 @@ export const signIn = async (req: Request, res: Response) => {
       return res.status(403).json({
         success: false,
         fieldErrors: {
-          emails: ['Email not verified.Please verify your email']
+          email: ['Email not verified. Please verify your email']
         }
       })
     }
@@ -103,6 +115,7 @@ export const signIn = async (req: Request, res: Response) => {
       httpOnly: true,
       secure: isProd,
       sameSite: isProd ? 'none' : 'lax',
+      path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
 
@@ -143,11 +156,32 @@ export const google = async (req: Request, res: Response) => {
       const salt = bcrypt.genSaltSync(10)
       const hashedPassword = bcrypt.hashSync(randomPassword, salt)
 
-      const newUser = new User({ username: candidate, email, password: hashedPassword, avatar: photo || '' })
+      const newUser = new User({
+        username: candidate,
+        email,
+        password: hashedPassword,
+        avatar: photo || '',
+        authProvider: 'google',
+        isVerified: true,
+      })
       user = await newUser.save()
-    } else if (!user.avatar && photo) {
-      user.avatar = photo
-      await user.save()
+    } else {
+      let changed = false
+      if ((user as unknown as { authProvider?: unknown }).authProvider !== 'google') {
+        ;(user as unknown as { authProvider?: string }).authProvider = 'google'
+        changed = true
+      }
+      if (!user.isVerified) {
+        user.isVerified = true
+        changed = true
+      }
+      if (!user.avatar && photo) {
+        user.avatar = photo
+        changed = true
+      }
+      if (changed) {
+        await user.save()
+      }
     }
 
     const safeUser = await User.findById(user._id).select('-password')
@@ -158,6 +192,7 @@ export const google = async (req: Request, res: Response) => {
       httpOnly: true,
       secure: isProd,
       sameSite: isProd ? 'none' : 'lax',
+      path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
 
@@ -222,6 +257,7 @@ export const verifyOtp = async (req: Request, res: Response) => {
       httpOnly: true,
       secure: isProd,
       sameSite: isProd ? 'none' : 'lax',
+      path: '/',
       maxAge: 7*24*60*60*1000
     })
 

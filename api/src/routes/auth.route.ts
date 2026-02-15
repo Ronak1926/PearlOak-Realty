@@ -1,5 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express';
-import { signup, signIn, google, verifyOtp, resendOtp } from '../controllers/auth.controller';
+import { signup, signIn, signOut, google, verifyOtp, resendOtp } from '../controllers/auth.controller';
 import { verifyOtpValidation, resendOtpValidation } from '../validators/auth.validator';
 import { validationResult } from 'express-validator';
 
@@ -11,6 +11,10 @@ router.post('/signup', (req: Request, res: Response) => {
 
 router.post('/signin', (req: Request, res: Response) => {
   signIn(req, res);
+});
+
+router.post('/signout', (req: Request, res: Response) => {
+  signOut(req, res);
 });
 
 router.post('/google', (req: Request, res: Response) => {

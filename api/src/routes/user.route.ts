@@ -1,9 +1,12 @@
 import express from 'express'
-import { test, deleteMe } from '../controllers/user.controller'
+import { test, deleteMe, getMe } from '../controllers/user.controller'
 import { requireAuth } from '../middleware/auth'
-
+import { changePassword } from '../controllers/user.controller'
 const router = express.Router()
 
 router.get('/test', test)
 router.delete('/me' , requireAuth, deleteMe)
+router.get('/getme', requireAuth, getMe)
+
+router.post('/change-password', requireAuth, changePassword)
 export default router
