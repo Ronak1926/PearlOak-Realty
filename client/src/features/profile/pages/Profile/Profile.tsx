@@ -39,8 +39,6 @@ const Profile: React.FC = () => {
 
   const { currentUser } = useSelector((state: RootState) => state.user);
 
-  const canChangePassword = currentUser?.authProvider !== "google";
-
   const name =
     getDisplayName(currentUser?.username, currentUser?.email) || "User";
   const email = currentUser?.email || "ronak@email.com";
@@ -107,11 +105,7 @@ const Profile: React.FC = () => {
           email={email}
           avatar={avatar}
           onEditProfile={() => setProfileModal("edit")}
-          canChangePassword={canChangePassword}
-          onChangePassword={() => {
-            if (!canChangePassword) return;
-            setProfileModal("password");
-          }}
+          onChangePassword={() => setProfileModal("password")}
           onLogout={() => setConfirmType("signout")}
         />
 
@@ -212,7 +206,7 @@ const Profile: React.FC = () => {
       />
 
       <ChangePasswordModal
-        open={canChangePassword && profileModal === "password"}
+        open={profileModal === "password"}
         onClose={() => setProfileModal(null)}
       />
     </div>

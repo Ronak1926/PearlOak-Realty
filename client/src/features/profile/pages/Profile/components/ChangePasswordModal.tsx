@@ -6,6 +6,12 @@ import { useChangePasswordMutation } from "@/redux/user/userApi";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import PasswordInput from "@/shared/ui/PasswordInput";
 import Button from "@/shared/ui/Button";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  changePasswordSchema,
+  type ChangePasswordSchema,
+} from "@/shared/validation/authSchemas";
 
 type Props = {
   open: boolean;
@@ -13,11 +19,28 @@ type Props = {
 };
 
 const ChangePasswordModal = ({ open, onClose }: Props) => {
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const [changePassword, { isLoading }] = useChangePasswordMutation();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<ChangePasswordSchema>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+    mode: "onSubmit",
+  });
+
+  const currentPassword = watch("currentPassword");
+  const newPassword = watch("newPassword");
+  const confirmPassword = watch("confirmPassword");
 
   const rules = useMemo(() => {
     const min8 = newPassword.length >= 8;
@@ -47,30 +70,17 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
   const handleClose = () => {
     if (isLoading) return;
     setLocalError(null);
+    reset();
     onClose();
   };
 
-  const handleSubmit = async () => {
+  const onSubmit = async (values: ChangePasswordSchema) => {
     setLocalError(null);
-
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setLocalError("Please fill all fields");
-      return;
-    }
-    if (!strong) {
-      setLocalError("New password is not strong enough");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setLocalError("Passwords do not match");
-      return;
-    }
-
     try {
       const res = await changePassword({
-        currentPassword,
-        newPassword,
-        confirmPassword,
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+        confirmPassword: values.confirmPassword,
       }).unwrap();
 
       if (res && typeof res === "object" && "success" in res && !res.success) {
@@ -95,9 +105,7 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
         return;
       }
 
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+      reset();
       handleClose();
     } catch (err: unknown) {
       const message =
@@ -129,7 +137,7 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
       onClose={handleClose}
       maxWidthClassName="max-w-xl"
     >
-      <div className="space-y-4">
+      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         {localError ? (
           <div className="rounded-xl border border-pearl-border bg-pearl-mutedBtn px-4 py-3 text-sm text-pearl-text">
             {localError}
@@ -142,11 +150,13 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
           />
           <PasswordInput
             placeholder="Current Password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
+            {...register("currentPassword")}
             className="w-full px-4 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
           />
         </div>
+        {errors.currentPassword?.message ? (
+          <div className="text-xs text-red-500">{errors.currentPassword.message}</div>
+        ) : null}
 
         <div className="relative">
           <LockOutlinedIcon
@@ -155,11 +165,13 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
           />
           <PasswordInput
             placeholder="New Password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
+            {...register("newPassword")}
             className="w-full px-4 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
           />
         </div>
+        {errors.newPassword?.message ? (
+          <div className="text-xs text-red-500">{errors.newPassword.message}</div>
+        ) : null}
 
         <div className="relative">
           <LockOutlinedIcon
@@ -168,11 +180,13 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
           />
           <PasswordInput
             placeholder="Confirm New Password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            {...register("confirmPassword")}
             className="w-full px-4 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
           />
         </div>
+        {errors.confirmPassword?.message ? (
+          <div className="text-xs text-red-500">{errors.confirmPassword.message}</div>
+        ) : null}
 
         <div className="rounded-xl border border-pearl-border bg-pearl-mutedBtn p-4">
           <div className="flex items-center gap-2 text-sm font-medium">
@@ -224,12 +238,12 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
             loading={isLoading}
             loadingText="Updating..."
             disabled={submitDisabled}
-            onClick={handleSubmit}
+            type="submit"
           >
             Update Password
           </Button>
         </div>
-      </div>
+      </form>
     </ModalShell>
   );
 };

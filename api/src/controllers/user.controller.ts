@@ -1,6 +1,9 @@
 import type { Request, Response } from "express";
 import User from "../models/user.model";
 import bcrypt from "bcryptjs";
+import { isStrongPassword } from "../utills/strongpassword";
+
+
 export const test = (req: Request, res: Response) => {
   res.send("Hello");
 };
@@ -82,10 +85,10 @@ export const changePassword = async (req: Request, res: Response) => {
     if (!confirmPassword)
       fieldErrors.confirmPassword = ["New password is required"];
 
-    if (newPassword && currentPassword.length < 8) {
+    if (newPassword && !isStrongPassword(String(newPassword))) {
       fieldErrors.newPassword = [
         ...(fieldErrors.newPassword || []),
-        "password must be at least 8 characters",
+        "Password must be at least 8 characters and include 1 uppercase letter, 1 number and 1 special character",
       ];
     }
 
@@ -110,6 +113,7 @@ export const changePassword = async (req: Request, res: Response) => {
         message: "User not found",
       });
     }
+
     const ok = bcrypt.compareSync(String(currentPassword), user.password);
 
     if (!ok) {

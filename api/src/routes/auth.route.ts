@@ -1,24 +1,49 @@
 import express, { Request, Response, NextFunction } from 'express';
-import { signup, signIn, signOut, google, verifyOtp, resendOtp } from '../controllers/auth.controller';
-import { verifyOtpValidation, resendOtpValidation } from '../validators/auth.validator';
+import { signup, signIn, signOut, google, googleComplete, verifyOtp, resendOtp } from '../controllers/auth.controller';
+import { verifyOtpValidation, resendOtpValidation, signupValidation, signinValidation } from '../validators/auth.validator';
 import { validationResult } from 'express-validator';
 
 const router = express.Router();
 
-router.post('/signup', (req: Request, res: Response) => {
+router.post('/signup',signupValidation, (req: Request, res: Response) => {
+  const errors = validationResult(req)
+    if(!errors.isEmpty()){
+        return res.status(400).json({
+            success: false,
+            fieldErrors: errors.mapped()
+        })
+    }
   signup(req, res);
 });
 
-router.post('/signin', (req: Request, res: Response) => {
+router.post('/signin',signinValidation, (req: Request, res: Response) => {
+  const errors = validationResult(req)
+    if(!errors.isEmpty()){
+        return res.status(400).json({
+            success: false,
+            fieldErrors: errors.mapped()
+        })
+    }
   signIn(req, res);
 });
 
 router.post('/signout', (req: Request, res: Response) => {
+  const errors = validationResult(req)
+    if(!errors.isEmpty()){
+        return res.status(400).json({
+            success: false,
+            fieldErrors: errors.mapped()
+        })
+    }
   signOut(req, res);
 });
 
 router.post('/google', (req: Request, res: Response) => {
   google(req, res);
+});
+
+router.post('/google/complete', (req: Request, res: Response) => {
+  googleComplete(req, res);
 });
 
 

@@ -1,12 +1,46 @@
 import User from '../models/user.model'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import crypto from 'crypto'
 import type { Request, Response } from 'express'
 import { otpEmailTemplate, sendEmail } from '../utills/mailer'
+import { isStrongPassword } from '../utills/strongpassword'
+
+const generateStrongPassword = (length = 14): string => {
+  const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  const lower = 'abcdefghijklmnopqrstuvwxyz'
+  const digits = '0123456789'
+  const special = '!@#$%^&*()_+-=[]{}|;:,.<>?'
+  const all = upper + lower + digits + special
+
+  const pick = (chars: string) => chars[crypto.randomInt(0, chars.length)]
+
+  const buf: string[] = [pick(upper), pick(lower), pick(digits), pick(special)]
+  while (buf.length < length) buf.push(pick(all))
+
+  for (let i = buf.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(0, i + 1)
+    ;[buf[i], buf[j]] = [buf[j], buf[i]]
+  }
+
+  const out = buf.join('')
+  return isStrongPassword(out) ? out : generateStrongPassword(length)
+}
 
 export const signup = async (req: Request, res: Response) => {
   try {
     const { username, email, password } = req.body;
+
+    if (typeof password !== 'string' || !isStrongPassword(password)) {
+      return res.status(400).json({
+        success: false,
+        fieldErrors: {
+          password: [
+            'Password must be at least 8 characters and include 1 uppercase letter, 1 number and 1 special character',
+          ],
+        },
+      })
+    }
 
     const existing = await User.findOne({ 
       $or: [{ email }, { username }] 
@@ -152,19 +186,27 @@ export const google = async (req: Request, res: Response) => {
         attempts++
       }
 
-      const randomPassword = Math.random().toString(36).slice(-12) + Math.random().toString(36).slice(-12)
-      const salt = bcrypt.genSaltSync(10)
-      const hashedPassword = bcrypt.hashSync(randomPassword, salt)
+      if (!process.env.JWT_SECRET) {
+        return res.status(500).json({ success: false, message: 'JWT secret not configured' })
+      }
 
-      const newUser = new User({
-        username: candidate,
-        email,
-        password: hashedPassword,
-        avatar: photo || '',
-        authProvider: 'google',
-        isVerified: true,
+      const pendingToken = jwt.sign(
+        {
+          email,
+          username: candidate,
+          avatar: photo || '',
+          authProvider: 'google',
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: '10m' },
+      )
+
+      return res.status(200).json({
+        success: true,
+        needsCompletion: true,
+        suggestedUsername: candidate,
+        pendingToken,
       })
-      user = await newUser.save()
     } else {
       let changed = false
       if ((user as unknown as { authProvider?: unknown }).authProvider !== 'google') {
@@ -196,9 +238,101 @@ export const google = async (req: Request, res: Response) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
 
-    return res.status(200).json({ success: true, message: 'Google authentication successful', user: safeUser, token })
+    return res.status(200).json({ success: true, needsCompletion: false, message: 'Google authentication successful', user: safeUser, token })
   } catch (error) {
     return res.status(500).json({ success: false, message: 'Google authentication failed', error })
+  }
+}
+
+export const googleComplete = async (req: Request, res: Response) => {
+  try {
+    const { pendingToken, username, password, confirmPassword } = (req.body || {}) as {
+      pendingToken?: string
+      username?: string
+      password?: string
+      confirmPassword?: string
+    }
+
+    const fieldErrors: Record<string, string[]> = {}
+
+    if (!pendingToken) fieldErrors.pendingToken = ['Missing pending token']
+    if (!username || !username.trim()) fieldErrors.username = ['Username is required']
+    if (!password) fieldErrors.password = ['Password is required']
+    if (!confirmPassword) fieldErrors.confirmPassword = ['Confirm password is required']
+
+    if (password && !isStrongPassword(password)) {
+      fieldErrors.password = [
+        ...(fieldErrors.password || []),
+        'Password must be at least 8 characters and include 1 uppercase letter, 1 number and 1 special character',
+      ]
+    }
+
+    if (password && confirmPassword && password !== confirmPassword) {
+      fieldErrors.confirmPassword = [
+        ...(fieldErrors.confirmPassword || []),
+        'Passwords do not match',
+      ]
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
+      return res.status(400).json({ success: false, fieldErrors })
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({ success: false, message: 'JWT secret not configured' })
+    }
+
+    const decoded = jwt.verify(pendingToken as string, process.env.JWT_SECRET) as {
+      email?: string
+      username?: string
+      avatar?: string
+      authProvider?: string
+    }
+
+    if (!decoded?.email) {
+      return res.status(400).json({ success: false, message: 'Invalid pending token' })
+    }
+
+    const normalizedUsername = String(username).trim()
+
+    const existingEmail = await User.findOne({ email: decoded.email })
+    if (existingEmail) {
+      return res.status(409).json({ success: false, message: 'Email is already registered' })
+    }
+
+    const existingUsername = await User.findOne({ username: normalizedUsername })
+    if (existingUsername) {
+      return res.status(409).json({ success: false, fieldErrors: { username: ['Username is already taken'] } })
+    }
+
+    const hashedPassword = bcrypt.hashSync(String(password), bcrypt.genSaltSync(10))
+
+    const newUser = new User({
+      username: normalizedUsername,
+      email: decoded.email,
+      password: hashedPassword,
+      avatar: decoded.avatar || '',
+      authProvider: 'google',
+      isVerified: true,
+    })
+
+    const saved = await newUser.save()
+    const safeUser = await User.findById(saved._id).select('-password')
+
+    const token = jwt.sign({ id: safeUser!._id }, process.env.JWT_SECRET as string, { expiresIn: '7d' })
+
+    const isProd = process.env.NODE_ENV === 'production'
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? 'none' : 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    })
+
+    return res.status(201).json({ success: true, message: 'Google signup completed', user: safeUser, token })
+  } catch {
+    return res.status(500).json({ success: false, message: 'Failed to complete Google signup' })
   }
 }
 
