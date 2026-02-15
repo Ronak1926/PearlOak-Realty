@@ -6,6 +6,7 @@ import { persistor, store } from './redux/store'
 import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import { propertyApi } from './redux/property/propertyApi'
+import { userApi } from './redux/user/userApi'
 
 const rootEl = document.getElementById('root') as HTMLElement
 
@@ -16,6 +17,8 @@ createRoot(rootEl).render(
       persistor={persistor}
       onBeforeLift={() => {
         store.dispatch(propertyApi.util.resetApiState())
+        store.dispatch(userApi.util.resetApiState())
+
       }}
     >
       <StrictMode>

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import ModalShell from "@/shared/ui/ModalShell";
 
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { useChangePasswordMutation } from "@/redux/user/userApi";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import PasswordInput from "@/shared/ui/PasswordInput";
 import Button from "@/shared/ui/Button";
@@ -15,6 +16,8 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [changePassword, { isLoading }] = useChangePasswordMutation();
 
   const rules = useMemo(() => {
     const min8 = newPassword.length >= 8;
@@ -33,15 +36,105 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
   const strong = rules.every((r) => r.ok);
   const match = confirmPassword.length > 0 && confirmPassword === newPassword;
 
+  const submitDisabled =
+    isLoading ||
+    !currentPassword ||
+    !newPassword ||
+    !confirmPassword ||
+    !strong ||
+    !match;
+
+  const handleClose = () => {
+    if (isLoading) return;
+    setLocalError(null);
+    onClose();
+  };
+
+  const handleSubmit = async () => {
+    setLocalError(null);
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setLocalError("Please fill all fields");
+      return;
+    }
+    if (!strong) {
+      setLocalError("New password is not strong enough");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setLocalError("Passwords do not match");
+      return;
+    }
+
+    try {
+      const res = await changePassword({
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      }).unwrap();
+
+      if (res && typeof res === "object" && "success" in res && !res.success) {
+        const fieldErrors =
+          "fieldErrors" in res &&
+          res.fieldErrors &&
+          typeof res.fieldErrors === "object"
+            ? res.fieldErrors
+            : undefined;
+
+        const firstFieldMessage = fieldErrors
+          ? Object.values(fieldErrors)
+              .flat()
+              .find((m) => typeof m === "string" && m)
+          : undefined;
+
+        setLocalError(
+          typeof firstFieldMessage === "string" && firstFieldMessage
+            ? firstFieldMessage
+            : res.message || "Failed to update password",
+        );
+        return;
+      }
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      handleClose();
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "data" in err
+          ? (err as { data?: unknown }).data &&
+            typeof (err as { data?: unknown }).data === "object" &&
+            (err as { data?: unknown }).data &&
+            "message" in ((err as { data?: unknown }).data as object)
+            ? String(
+                ((err as { data?: unknown }).data as { message?: unknown })
+                  .message,
+              )
+            : undefined
+          : undefined;
+
+      setLocalError(
+        typeof message === "string" && message
+          ? message
+          : "Failed to update password",
+      );
+    }
+  };
+
   return (
     <ModalShell
       open={open}
       title="Change Password"
       description="Enter your current password below to create a new password."
-      onClose={onClose}
+      onClose={handleClose}
       maxWidthClassName="max-w-xl"
     >
       <div className="space-y-4">
+        {localError ? (
+          <div className="rounded-xl border border-pearl-border bg-pearl-mutedBtn px-4 py-3 text-sm text-pearl-text">
+            {localError}
+          </div>
+        ) : null}
         <div className="relative">
           <LockOutlinedIcon
             sx={{ fontSize: 18, opacity: 0.85 }}
@@ -119,14 +212,19 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <Button variant="secondary" onClick={onClose}>
+          <Button
+            variant="secondary"
+            onClick={handleClose}
+            disabled={isLoading}
+          >
             Cancel
           </Button>
           <Button
             variant="primary"
-            onClick={() => {
-              onClose();
-            }}
+            loading={isLoading}
+            loadingText="Updating..."
+            disabled={submitDisabled}
+            onClick={handleSubmit}
           >
             Update Password
           </Button>

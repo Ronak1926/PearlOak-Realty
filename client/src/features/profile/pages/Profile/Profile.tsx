@@ -1,11 +1,15 @@
 import React, { useMemo, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import type { RootState } from "@/redux/store";
+import { persistor, type RootState } from "@/redux/store";
 import type { AppDispatch } from "@/redux/store";
 import { signOut } from "@/redux/user/userSlice";
 import { useNavigate } from "react-router-dom";
 import ConfirmModal from "@/components/ConfirmModal";
 import type { Property } from "@/shared/types";
+import { Persistor } from "redux-persist";
+import { propertyApi } from "@/redux/property/propertyApi";
+import { userApi } from "@/redux/user/userApi";
+import http from "@/lib/http";
 import {
   useDeletePropertyMutation,
   useFilterPropertiesQuery,
@@ -29,9 +33,13 @@ const Profile: React.FC = () => {
     "listings" | "active" | "sold" | "likes" | "views"
   >("listings");
 
-  const [profileModal, setProfileModal] = useState<null | 'edit' | 'password'>(null,);
+  const [profileModal, setProfileModal] = useState<null | "edit" | "password">(
+    null,
+  );
 
   const { currentUser } = useSelector((state: RootState) => state.user);
+
+  const canChangePassword = currentUser?.authProvider !== "google";
 
   const name =
     getDisplayName(currentUser?.username, currentUser?.email) || "User";
@@ -98,8 +106,12 @@ const Profile: React.FC = () => {
           name={name}
           email={email}
           avatar={avatar}
-          onEditProfile={() => setProfileModal('edit')}
-          onChangePassword={() => setProfileModal('password')}
+          onEditProfile={() => setProfileModal("edit")}
+          canChangePassword={canChangePassword}
+          onChangePassword={() => {
+            if (!canChangePassword) return;
+            setProfileModal("password");
+          }}
           onLogout={() => setConfirmType("signout")}
         />
 
@@ -134,10 +146,19 @@ const Profile: React.FC = () => {
         onConfirm={async () => {
           try {
             try {
+              await http.post("/auth/signout");
+            } catch {
+              // ignore
+            }
+            try {
               localStorage.removeItem("token");
             } catch {
               // ignore
             }
+            dispatch(propertyApi.util.resetApiState());
+            dispatch(userApi.util.resetApiState());
+            persistor.pause();
+            await persistor.purge();
             await dispatch(signOut());
             navigate("/");
           } catch {
@@ -191,7 +212,7 @@ const Profile: React.FC = () => {
       />
 
       <ChangePasswordModal
-        open={profileModal === 'password'}
+        open={canChangePassword && profileModal === "password"}
         onClose={() => setProfileModal(null)}
       />
     </div>

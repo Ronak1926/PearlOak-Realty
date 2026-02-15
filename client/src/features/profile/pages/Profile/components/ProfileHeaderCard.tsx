@@ -10,6 +10,7 @@ type Props = {
   name: string;
   email: string;
   avatar: string;
+  canChangePassword?: boolean;
   onEditProfile: () => void;
   onChangePassword: () => void;
   onLogout: () => void;
@@ -19,6 +20,7 @@ const ProfileHeaderCard: React.FC<Props> = ({
   name,
   email,
   avatar,
+  canChangePassword = true,
   onEditProfile,
   onChangePassword,
   onLogout,
@@ -67,9 +69,11 @@ const ProfileHeaderCard: React.FC<Props> = ({
           <Button variant="secondary" onClick={onEditProfile}>
             Edit Profile
           </Button>
-          <Button variant="secondary" onClick={onChangePassword}>
-            Change Password
-          </Button>
+          {canChangePassword ? (
+            <Button variant="secondary" onClick={onChangePassword}>
+              Change Password
+            </Button>
+          ) : null}
           <Button variant="secondary" onClick={onLogout}>
             Logout
           </Button>
