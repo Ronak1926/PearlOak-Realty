@@ -1,48 +1,38 @@
-import axios from 'axios'
-
+import axios from "axios";
 
 export const http = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env.VITE_API_URL || "/api",
   withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-})
+});
 
 http.interceptors.request.use((config) => {
   try {
-    const token = localStorage.getItem('token')
-    if (token) {
-      const anyHeaders = config.headers as unknown
+    const token = localStorage.getItem("token");
 
-      if (
-        anyHeaders &&
-        typeof anyHeaders === 'object' &&
-        'set' in anyHeaders &&
-        typeof (anyHeaders as { set?: unknown }).set === 'function'
-      ) {
-        ;(anyHeaders as { set: (k: string, v: string) => void }).set(
-          'Authorization',
-          `Bearer ${token}`,
-        )
-        ;(anyHeaders as { set: (k: string, v: string) => void }).set(
-          'x-auth-token',
-          token,
-        )
-        config.headers = anyHeaders as never
-      } else {
-        config.headers = {
-          ...(config.headers as Record<string, unknown> | undefined),
-          Authorization: `Bearer ${token}`,
-          'x-auth-token': token,
-        } as never
-      }
+    // Ensure headers object exists
+    if (!config.headers) {
+      return config;
     }
+
+    // Attach token
+    if (token) {
+      config.headers.set("Authorization", `Bearer ${token}`);
+      config.headers.set("x-auth-token", token);
+    }
+
+    // Handle FormData vs JSON
+    if (config.data instanceof FormData) {
+      // Let browser set multipart boundary
+      config.headers.delete("Content-Type");
+    } else {
+      config.headers.set("Content-Type", "application/json");
+    }
+
   } catch {
     // ignore
   }
-  return config
-})
 
-export default http
+  return config;
+});
+
+export default http;

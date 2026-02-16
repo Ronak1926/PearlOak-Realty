@@ -78,6 +78,13 @@ type UpdateMeResponse = {
   fieldErrors?: Record<string, string[]>;
 };
 
+type UploadAvatarResponse = {
+  success: boolean;
+  user?: unknown;
+  message?: string;
+  fieldErrors?: Record<string, string[]>;
+};
+
 export const userApi = createApi({
   reducerPath: "userApi",
   baseQuery: axiosBaseQuery(),
@@ -105,8 +112,16 @@ export const userApi = createApi({
         data: body
       }),
       invalidatesTags: [{ type: "User", id: "ME" }],
+    }),
+    uploadAvatar: builder.mutation<UploadAvatarResponse, FormData>({
+      query: (body) => ({
+        url: "/user/editme/avatar",
+        method: "POST",
+        data: body,
+      }),
+      invalidatesTags: [{ type: "User", id: "ME" }],
     })
   }),
 });
 
-export const { useGetMeQuery, useChangePasswordMutation, useUpdateMeMutation } = userApi;
+export const { useGetMeQuery, useChangePasswordMutation, useUpdateMeMutation, useUploadAvatarMutation} = userApi;

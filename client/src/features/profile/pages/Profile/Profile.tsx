@@ -39,8 +39,10 @@ const Profile: React.FC = () => {
 
   const { currentUser } = useSelector((state: RootState) => state.user);
 
+  // const name =getDisplayName(currentUser?.username, currentUser?.email) || "User";
   const name =
-    getDisplayName(currentUser?.username, currentUser?.email) || "User";
+    currentUser?.fullName ??
+    (getDisplayName(currentUser?.username, currentUser?.email) || "User");
   const email = currentUser?.email || "ronak@email.com";
   const avatar =
     currentUser?.avatar ||
