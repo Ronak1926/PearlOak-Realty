@@ -1,13 +1,27 @@
 import { type UploadApiErrorResponse, type UploadApiResponse, v2 as cloudinary } from 'cloudinary'
 
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-})
+let isConfigured = false
+
+function configureCloudinaryOnce() {
+    if (isConfigured) return
+
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim()
+    const apiKey = process.env.CLOUDINARY_API_KEY?.trim()
+    const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim()
+
+    if (cloudName && apiKey && apiSecret) {
+        cloudinary.config({
+            cloud_name: cloudName,
+            api_key: apiKey,
+            api_secret: apiSecret,
+        })
+        isConfigured = true
+    }
+}
 
 export function assertCloudinaryConfigured() {
-    if(!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    configureCloudinaryOnce()
+    if(!process.env.CLOUDINARY_CLOUD_NAME?.trim() || !process.env.CLOUDINARY_API_KEY?.trim() || !process.env.CLOUDINARY_API_SECRET?.trim()) {
         throw new Error("Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET in .env")
     }
 }

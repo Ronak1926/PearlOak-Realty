@@ -197,6 +197,7 @@ export const getMe = async (req: Request, res: Response) => {
   }
 };
 
+
 interface UpdateMeBody {
   username?: string;
   avatar?: string;
@@ -207,6 +208,65 @@ interface UpdateMeBody {
   bio?: string;
   email?: string;
 }
+
+
+export const uploadAvatar = async (req: Request, res: Response) => {
+  try {
+    const userId = req.userId as string | undefined;
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized User",
+      });
+    }
+    const file = (req as unknown as { file?: Express.Multer.File }).file;
+    if (!file || !file.buffer) {
+      return res.status(400).json({
+        success: false,
+        fieldErrors: { avatar: ["No Image provided"] },
+      });
+    }
+    const uploaded = await uploadBuffer(file.buffer, "avatars");
+
+    const updated = await User.findByIdAndUpdate(
+      userId,
+      { avatar: uploaded.url },
+      { new: true, runValidators: true, select: "-password" },
+    );
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      user: {
+        id: String(updated._id),
+        email: updated.email,
+        username: updated.username,
+        avatar:
+          (updated as unknown as { avatar?: unknown }).avatar ?? undefined,
+        fullName: updated.fullName ?? undefined,
+        phone: updated.phone ?? undefined,
+        dob: updated.dob ?? undefined,
+        address: updated.address ?? undefined,
+        bio: updated.bio ?? undefined,
+        authProvider: updated.authProvider ?? "local",
+      },
+    });
+  } catch (error: unknown) {
+    const message =
+      typeof error === "object" && error && "message" in error
+        ? String((error as { message?: unknown }).message)
+        : undefined;
+    return res.status(500).json({
+      success: false,
+      message: message || "Failed to upload avatar",
+    });
+  }
+};
 
 export const updateMe = async (req: Request, res: Response) => {
   try {
@@ -352,12 +412,12 @@ export const updateMe = async (req: Request, res: Response) => {
     });
   } catch (error: unknown) {
     const message =
-      typeof error === 'object' && error && 'message' in error
+      typeof error === "object" && error && "message" in error
         ? String((error as { message?: unknown }).message)
-        : undefined
+        : undefined;
     return res.status(500).json({
       success: false,
-      message: message || 'Failed to update profile',
-    })
+      message: message || "Failed to update profile",
+    });
   }
 };
