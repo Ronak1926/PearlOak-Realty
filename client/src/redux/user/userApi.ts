@@ -60,6 +60,24 @@ type MeResponse = {
   message?: string;
 };
 
+
+type UpdateMeRequest = {
+  username?: string;
+  avatar?: string;
+  fullName?: string;
+  phone?: string;
+  dob?: string;
+  address?: string;
+  bio?: string;
+};
+
+type UpdateMeResponse = {
+  success: boolean;
+  user?: unknown;
+  message?: string;
+  fieldErrors?: Record<string, string[]>;
+};
+
 export const userApi = createApi({
   reducerPath: "userApi",
   baseQuery: axiosBaseQuery(),
@@ -80,7 +98,15 @@ export const userApi = createApi({
       }),
       invalidatesTags: [{ type: "User", id: "ME" }],
     }),
+    updateMe: builder.mutation<UpdateMeResponse, UpdateMeRequest>({
+      query:(body) => ({
+        url: "/user/editme",
+        method: 'PATCH',
+        data: body
+      }),
+      invalidatesTags: [{ type: "User", id: "ME" }],
+    })
   }),
 });
 
-export const { useGetMeQuery, useChangePasswordMutation } = userApi;
+export const { useGetMeQuery, useChangePasswordMutation, useUpdateMeMutation } = userApi;

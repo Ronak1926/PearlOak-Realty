@@ -4,6 +4,11 @@ export interface User {
   _id?: string
   username?: string
   email?: string
+  fullName?: string
+  phone?: string
+  dob?: string
+  address?: string
+  bio?: string
   avatar?: string
   authProvider?: 'local' | 'google'
 }

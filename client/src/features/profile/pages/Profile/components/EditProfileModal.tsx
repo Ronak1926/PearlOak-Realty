@@ -1,7 +1,14 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import ModalShell from "@/shared/ui/ModalShell";
 import Input from "@/shared/ui/Input";
 import Button from "@/shared/ui/Button";
+import { useUpdateMeMutation } from "@/redux/user/userApi";
+import { signInSuccess } from "@/redux/user/userSlice";
+import type { RootState } from "@/redux/store";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
@@ -18,24 +25,123 @@ type Props = {
   onClose: () => void;
 };
 
+const editProfileSchema = z.object({
+  fullName: z.string().trim().min(2, "Full name is required"),
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (v) => !v || /^\+?[0-9\s-]{7,20}$/.test(v),
+      "Enter a valid phone number",
+    ),
+  dob: z.string().trim().optional(),
+  address: z.string().trim().optional(),
+  bio: z.string().trim().max(300, "Bio must be 300 characters or less").optional(),
+});
+
+type EditProfileFormValues = z.infer<typeof editProfileSchema>;
+
 const EditProfileModal = ({ open, name, email, avatar, onClose }: Props) => {
-  const [fullName, setFullName] = useState(name);
-  const [emailValue, setEmailValue] = useState(email);
-  const [phone, setPhone] = useState("+91 9876543210");
-  const [dob, setDob] = useState("");
-  const [address, setAddress] = useState(
-    "123 Oakwood Lane, Ahmedabad, Gujarat",
-  );
-  const [bio, setBio] = useState(
-    "Real estate investor and agent with over 8 years of experience helping clients buy, sell, and invest in properties in Ahmedabad.",
-  );
+  const dispatch = useDispatch();
+  const { currentUser } = useSelector((state: RootState) => state.user);
+
+  const [emailValue] = useState(email);
+
+  const [updateMe, { isLoading }] = useUpdateMeMutation();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+    watch,
+  } = useForm<EditProfileFormValues>({
+    resolver: zodResolver(editProfileSchema),
+    defaultValues: {
+      fullName: name,
+      phone: currentUser?.phone || "",
+      dob: currentUser?.dob || "",
+      address: currentUser?.address || "",
+      bio: currentUser?.bio || "",
+    },
+    mode: "onChange",
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    reset({
+      fullName: currentUser?.fullName || name,
+      phone: currentUser?.phone || "",
+      dob: currentUser?.dob || "",
+      address: currentUser?.address || "",
+      bio: currentUser?.bio || "",
+    });
+  }, [open, currentUser, name, email]);
 
   const initials = useMemo(() => {
-    const parts = (fullName || "User").split(" ").filter(Boolean);
+    const fullName = watch("fullName") || "User";
+    const parts = fullName.split(" ").filter(Boolean);
     const first = parts[0]?.[0] || "U";
     const last = parts.length > 1 ? parts[parts.length - 1]?.[0] : "";
     return `${first}${last}`.toUpperCase();
-  }, [fullName]);
+  }, [watch]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      const res = await updateMe({
+        fullName: values.fullName,
+        phone: values.phone,
+        dob: values.dob,
+        address: values.address,
+        bio: values.bio,
+        avatar,
+      }).unwrap();
+
+      const nextUser = (res as { user?: any }).user;
+      if (nextUser) {
+        dispatch(
+          signInSuccess({
+            ...(currentUser || {}),
+            ...nextUser,
+            _id: nextUser.id || nextUser._id || currentUser?._id,
+          }),
+        );
+      }
+      onClose();
+    } catch (err: unknown) {
+      if (err && typeof err === "object" && "data" in err) {
+        const data = (err as { data?: any }).data;
+        const fieldErrors =
+          data && typeof data === "object" ? (data as any).fieldErrors : undefined;
+        if (fieldErrors && typeof fieldErrors === "object") {
+          for (const [key, messages] of Object.entries(fieldErrors)) {
+            const msg = Array.isArray(messages)
+              ? messages.filter((m) => typeof m === "string").join("\n")
+              : typeof messages === "string"
+                ? messages
+                : "Invalid value";
+            if (key === "fullName" || key === "phone" || key === "dob" || key === "address" || key === "bio") {
+              setError(key as keyof EditProfileFormValues, {
+                type: "server",
+                message: msg,
+              });
+            }
+          }
+          return;
+        }
+      }
+
+      const message =
+        err && typeof err === "object" && "data" in err
+          ? (err as { data?: any }).data?.message
+          : undefined;
+      alert(
+        typeof message === "string" && message ? message : "Failed to update profile",
+      );
+    }
+  });
 
   return (
     <ModalShell
@@ -45,22 +151,27 @@ const EditProfileModal = ({ open, name, email, avatar, onClose }: Props) => {
       onClose={onClose}
       maxWidthClassName="max-w-4xl"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+      <form onSubmit={onSubmit} className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
         <div className="space-y-4">
-          <div className="relative">
+          <div>
+            <div className="relative">
             <PersonOutlineIcon
               sx={{ fontSize: 18, opacity: 0.85 }}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-pearl-subtle"
             />
             <Input
               placeholder="Full Name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              {...register("fullName")}
               className="w-full px-10 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
             />
+            </div>
+            {errors.fullName?.message ? (
+              <div className="mt-1 text-xs text-red-500">{errors.fullName.message}</div>
+            ) : null}
           </div>
 
-          <div className="relative">
+          <div>
+            <div className="relative">
             <MailOutlineIcon
               sx={{ fontSize: 18, opacity: 0.85 }}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-pearl-subtle"
@@ -68,60 +179,76 @@ const EditProfileModal = ({ open, name, email, avatar, onClose }: Props) => {
             <Input
               placeholder="Email"
               value={emailValue}
-              onChange={(e) => setEmailValue(e.target.value)}
+              disabled
+              readOnly
               className="w-full px-10 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
             />
           </div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="relative">
+            <div>
+              <div className="relative">
               <PhoneOutlinedIcon
                 sx={{ fontSize: 18, opacity: 0.85 }}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-pearl-subtle"
               />
               <Input
                 placeholder="Phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                {...register("phone")}
                 className="w-full px-10 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
               />
             </div>
+              {errors.phone?.message ? (
+                <div className="mt-1 text-xs text-red-500">{errors.phone.message}</div>
+              ) : null}
+            </div>
 
-            <div className="relative">
+            <div>
+              <div className="relative">
               <CalendarMonthOutlinedIcon
                 sx={{ fontSize: 18, opacity: 0.85 }}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-pearl-subtle"
               />
               <Input
                 type="date"
-                value={dob}
-                onChange={(e) => setDob(e.target.value)}
+                {...register("dob")}
                 className="w-full px-10 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
               />
             </div>
+              {errors.dob?.message ? (
+                <div className="mt-1 text-xs text-red-500">{errors.dob.message}</div>
+              ) : null}
+            </div>
           </div>
 
-          <div className="relative">
+          <div>
+            <div className="relative">
             <LocationOnOutlinedIcon
               sx={{ fontSize: 18, opacity: 0.85 }}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-pearl-subtle"
             />
             <Input
               placeholder="Address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              {...register("address")}
               className="w-full px-10 py-2.5 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all"
             />
+          </div>
+            {errors.address?.message ? (
+              <div className="mt-1 text-xs text-red-500">{errors.address.message}</div>
+            ) : null}
           </div>
 
           <div>
             <div className="text-xs text-pearl-subtle mb-2">Bio</div>
             <textarea
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
+              {...register("bio")}
               rows={4}
               className="w-full px-4 py-3 rounded-lg bg-pearl-mutedBtn border border-pearl-border focus:outline-none focus:ring-2 focus:ring-pearl-primary focus:border-transparent transition-all resize-none"
             />
+            {errors.bio?.message ? (
+              <div className="mt-1 text-xs text-red-500">{errors.bio.message}</div>
+            ) : null}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2">
@@ -130,9 +257,9 @@ const EditProfileModal = ({ open, name, email, avatar, onClose }: Props) => {
             </Button>
             <Button
               variant="primary"
-              onClick={() => {
-                onClose();
-              }}
+              type="submit"
+              loading={isLoading || isSubmitting}
+              loadingText="Saving..."
             >
               Save Changes
             </Button>
@@ -181,7 +308,7 @@ const EditProfileModal = ({ open, name, email, avatar, onClose }: Props) => {
             </div>
           </div>
         </div>
-      </div>
+      </form>
     </ModalShell>
   );
 };
