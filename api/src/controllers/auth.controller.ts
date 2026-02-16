@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken'
 import crypto from 'crypto'
 import type { Request, Response } from 'express'
 import { otpEmailTemplate, sendEmail } from '../utills/mailer'
-import { isStrongPassword } from '../utills/strongpassword'
+import { isStrongPassword } from '../utills/strongPassword'
 
 const generateStrongPassword = (length = 14): string => {
   const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'

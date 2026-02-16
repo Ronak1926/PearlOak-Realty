@@ -5,6 +5,11 @@ export interface IUser extends Document {
   email: string
   password: string
   avatar?: string
+  fullName?: string
+  phone?: string
+  dob?: Date
+  address?: string
+  bio?: string
   authProvider?: 'local' | 'google'
   isVerified: boolean
   optCode?:string
@@ -21,6 +26,11 @@ const userSchema = new Schema<IUser>(
       default:
         'https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-image-182145777.jpg',
     },
+    fullName: {type: String, trim: true},
+    phone: {type: String, trim: true},
+    dob: {type: Date, trim: true},
+    address: {type: String, trim: true},
+    bio: {type: String, trim: true},
     authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
     isVerified: {type: Boolean, default: false},
     optCode: {type: String},
