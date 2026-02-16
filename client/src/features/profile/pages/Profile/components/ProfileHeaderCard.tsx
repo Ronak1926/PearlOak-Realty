@@ -9,6 +9,7 @@ import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 type Props = {
   name: string;
   email: string;
+  phone: string | undefined;
   avatar: string;
   onEditProfile: () => void;
   onChangePassword: () => void;
@@ -18,6 +19,7 @@ type Props = {
 const ProfileHeaderCard: React.FC<Props> = ({
   name,
   email,
+  phone,
   avatar,
   onEditProfile,
   onChangePassword,
@@ -46,7 +48,7 @@ const ProfileHeaderCard: React.FC<Props> = ({
               </div>
               <div className="flex items-center gap-2">
                 <PhoneOutlinedIcon sx={{ fontSize: 16, opacity: 0.85 }} />
-                <span>+91 98765 43210</span>
+                <span>{"+91 " + phone || "+91 98765 43210"}</span>
               </div>
               <div className="flex items-center gap-2">
                 <LocationOnOutlinedIcon sx={{ fontSize: 16, opacity: 0.85 }} />

@@ -237,7 +237,7 @@ const ChangePasswordModal = ({ open, onClose }: Props) => {
             variant="primary"
             loading={isLoading}
             loadingText="Updating..."
-            disabled={submitDisabled}
+            // disabled={submitDisabled}
             type="submit"
           >
             Update Password

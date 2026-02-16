@@ -32,7 +32,7 @@ const Button = React.forwardRef<HTMLButtonElement, Props>(
     const base =
       "transition-all disabled:opacity-70 inline-flex items-center justify-center gap-2 rounded-lg";
 
-    const sizeClass = size === "sm" ? "px-4 py-2 text-sm" : "px-6 py-3";
+    const sizeClass = size === "sm" ? "px-4 py-2 text-sm" : "px-10 py-3";
 
     const variantClass =
       variant === "secondary"

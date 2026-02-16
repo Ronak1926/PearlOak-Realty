@@ -105,6 +105,7 @@ const Profile: React.FC = () => {
         <ProfileHeaderCard
           name={name}
           email={email}
+          phone={currentUser?.phone}
           avatar={avatar}
           onEditProfile={() => setProfileModal("edit")}
           onChangePassword={() => setProfileModal("password")}
@@ -113,7 +114,15 @@ const Profile: React.FC = () => {
 
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6">
           <div className="space-y-6">
-            <ProfileAboutCard name={name} email={email} />
+            <ProfileAboutCard
+              name={name}
+              email={email}
+              username={currentUser?.username}
+              dob={currentUser?.dob}
+              bio={currentUser?.bio}
+              phone={currentUser?.phone}
+              address={currentUser?.address}
+            />
           </div>
 
           <div className="space-y-6">

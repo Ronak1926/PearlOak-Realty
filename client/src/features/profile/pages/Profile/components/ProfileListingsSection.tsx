@@ -39,7 +39,7 @@ const ProfileListingsSection: React.FC<Props> = ({
                 key={t.id}
                 type="button"
                 onClick={() => onTabChange(t.id)}
-                className={`px-3 py-2 rounded-lg text-sm border transition-colors ${
+                className={`px-5 py-2 rounded-lg text-md border transition-colors ${
                   activeTab === t.id
                     ? "border-pearl-primary bg-pearl-primary/15 text-pearl-text"
                     : "border-pearl-border bg-pearl-card text-pearl-subtle hover:bg-pearl-surface"
@@ -53,13 +53,13 @@ const ProfileListingsSection: React.FC<Props> = ({
           <div className="flex items-center gap-2 md:justify-end">
             <button
               type="button"
-              className="px-3 py-2 rounded-lg text-sm border border-pearl-border bg-pearl-card text-pearl-subtle hover:bg-pearl-surface"
+              className="px-5 py-2 rounded-lg text-md border border-pearl-border bg-pearl-card text-pearl-subtle hover:bg-pearl-surface"
             >
               Grid
             </button>
             <button
               type="button"
-              className="px-3 py-2 rounded-lg text-sm border border-pearl-border bg-pearl-card text-pearl-subtle hover:bg-pearl-surface"
+              className="px-5 py-2 rounded-lg text-md border border-pearl-border bg-pearl-card text-pearl-subtle hover:bg-pearl-surface"
             >
               Week
             </button>
